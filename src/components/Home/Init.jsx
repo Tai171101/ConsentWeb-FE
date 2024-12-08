@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Input, Modal, Radio, Select, Space, Upload } from 'antd'
+import { Button, Checkbox, Input, Modal, Radio, Select, Space, Upload } from 'antd'
 import { ClearOutlined, UploadOutlined } from '@ant-design/icons'
 import TextArea from 'antd/es/input/TextArea'
 import axios from 'axios'
@@ -9,9 +9,11 @@ import { useUI } from '../../common/UIProvider'
 
 const Init = () => {
   const ui = useUI()
+
   const showModal = () => {
     setIsModalOpen(true)
   }
+
   const showModalResubmit = () => {
     setIsModalOpenResubmit(true)
   }
@@ -24,13 +26,15 @@ const Init = () => {
     })
     setInputValuesPage2({
       productInput: '',
-      lotNumberInput: '',
-      quantityInput: ''
+      quantityInput: '',
+      batchNumberInput: '',
+      manufacturingDateInput: ''
     })
     setInputValuesPage3({
       issueDescriptionInput: '',
       requestInput: ''
     })
+    setMobileCountryCode('')
     setFileList([])
     setValue('')
     setCurrent(1)
@@ -68,11 +72,13 @@ const Init = () => {
   const handleCancel = () => {
     setIsModalOpen(false)
   }
+
   const handleCancelResubmit = () => {
     setIsModalOpenResubmit(false)
   }
 
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isModalOpenPolicy, setIsModalOpenPolicy] = useState(false)
   const [isModalOpenResubmit, setIsModalOpenResubmit] = useState(false)
   const [inputDisplayStatusPage1, setInputDisplayStatusPage1] = useState({
     nameInput: true,
@@ -88,40 +94,53 @@ const Init = () => {
     requestInput: false
   })
 
-  const [selectedLanguage, setSelectedLanguage] = useState('Vietnamese')
-  const [selectedPlaceholderLanguage, setSelectedPlaceholderLanguage] = useState(
-    'Nhập câu trả lời của bạn'
-  )
-  const [selectedNull, setSelectedNull] = useState('Câu hỏi này là bắt buộc.')
+  const [selectedLanguage, setSelectedLanguage] = useState('English')
+  const [inputPlaceholderLanguage, setinputPlaceholderLanguage] = useState('Enter your answer')
+  const [selectPlaceholderLanguage, setSelectPlaceholderLanguage] = useState('Select your answer')
+  const [selectedNull, setSelectedNull] = useState('This field is required')
   const [value, setValue] = useState(0)
   const [showNotePage1, setShowNotePage1] = useState(false)
   const [showNotePage2, setShowNotePage2] = useState(false)
   const [showNotePage3, setShowNotePage3] = useState(false)
+  const [mobileCountryCode, setMobileCountryCode] = useState()
 
   const [inputValuesPage1, setInputValuesPage1] = useState({
     nameInput: '',
     phoneInput: '',
     emailInput: '',
     regionInput: '',
-    companyInput: ''
+    companyInput: '',
+    youareInput: ''
   })
   const [inputValuesPage2, setInputValuesPage2] = useState({
     productInput: '',
-    lotNumberInput: '',
-    quantityInput: ''
+    quantityInput: '',
+    batchNumberInput: '',
+    manufacturingDateInput: ''
   })
   const [inputValuesPage3, setInputValuesPage3] = useState({
     issueDescriptionInput: '',
-    requestInput: ''
+    requestInput: '',
+    policyChecked: false
   })
+
+  const showModalPolicy = () => {
+    setIsModalOpenPolicy(true)
+  }
+
+  const handleCancelModalPolicy = () => {
+    setIsModalOpenPolicy(false)
+  }
 
   const handleSelectChangeLanguage = (value) => {
     setSelectedLanguage(value)
     if (value === 'Vietnamese') {
-      setSelectedPlaceholderLanguage('Nhập câu trả lời của bạn')
+      setinputPlaceholderLanguage('Nhập câu trả lời của bạn')
+      setSelectPlaceholderLanguage('Chọn câu trả lời của bạn')
       setSelectedNull('Câu trả lời bắt buộc.')
     } else if (value === 'English') {
-      setSelectedPlaceholderLanguage('Enter your answer')
+      setinputPlaceholderLanguage('Enter your answer')
+      setSelectPlaceholderLanguage('Select your answer')
       setSelectedNull('Answer is required.')
     }
   }
@@ -129,7 +148,27 @@ const Init = () => {
   const handleSelectChangeCountry = (value) => {
     setInputValuesPage1({
       ...inputValuesPage1,
-      ['regionInput']: value
+      regionInput: value.labelENG
+    })
+
+    setMobileCountryCode(value.countryMobileCode)
+  }
+
+  const handleCheckboxChange = (e) => {
+    console.log(e.target.checked)
+    setInputValuesPage3({
+      ...inputValuesPage3,
+      policyChecked: e.target.checked
+    })
+  }
+
+  const handleSelectChangeYouAre = (value) => {
+    console.log(value)
+    const selectedYouAre = value
+
+    setInputValuesPage1({
+      ...inputValuesPage1,
+      youareInput: selectedYouAre.labelENG
     })
   }
 
@@ -138,6 +177,7 @@ const Init = () => {
     if (
       !inputValuesPage3.issueDescriptionInput ||
       !inputValuesPage3.requestInput ||
+      !inputValuesPage3.policyChecked ||
       !isRecaptchaVerified
     ) {
       return
@@ -176,8 +216,8 @@ const Init = () => {
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         'application/vnd.ms-excel',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/vnd.ms-powerpoint',
-        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        // 'application/vnd.ms-powerpoint',
+        // 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         'application/pdf',
         'video/mp4',
         'video/avi',
@@ -191,28 +231,19 @@ const Init = () => {
       const isValidSize = file.size < maxFileSize
 
       if (fileList.length >= maxFileCount) {
-        const warningMessage =
-          selectedLanguage === 'Vietnamese'
-            ? `Bạn chỉ có thể tải lên tối đa ${maxFileCount} tệp`
-            : `You can only upload up to ${maxFileCount} files`
+        const warningMessage = `You can only upload up to ${maxFileCount} files`
         ui.notiWarning(warningMessage)
         return false
       }
 
       if (!isValidFormat) {
-        const warningMessage =
-          selectedLanguage === 'Vietnamese'
-            ? 'Loại tệp cho phép: Word, Excel, PowerPoint, PDF, Hình ảnh, Video'
-            : 'Allowed file type: Word, Excel, PowerPoint, PDF, Picture, Video'
+        const warningMessage = 'Allowed file type: Word, Excel, PowerPoint, PDF, Picture, Video'
         ui.notiWarning(warningMessage)
         return false
       }
 
       if (!isValidSize) {
-        const warningMessage =
-          selectedLanguage === 'Vietnamese'
-            ? 'Kích thước tệp tối đa là 10MB'
-            : 'Maximum file size is 10MB'
+        const warningMessage = 'Maximum file size is 10MB'
         ui.notiWarning(warningMessage)
         return false
       }
@@ -244,8 +275,9 @@ const Init = () => {
         company: inputValuesPage1.companyInput,
         productChoiceInput: valueToTextMapping[value] || value,
         productInput: inputValuesPage2.productInput,
-        lotNumberInput: inputValuesPage2.lotNumberInput,
         quantityInput: inputValuesPage2.quantityInput,
+        batchNumberInput: inputValuesPage2.batchNumberInput,
+        manufacturingDateInput: inputValuesPage2.manufacturingDateInput,
         issueDescriptionInput: inputValuesPage3.issueDescriptionInput,
         requestInput: inputValuesPage3.requestInput,
         attachmentsbase64: uploadbase64,
@@ -276,8 +308,9 @@ const Init = () => {
     if (inputDisplayStatusPage2[inputName]) {
       return (
         inputName === 'productInput' ||
-        inputName === 'lotNumberInput' ||
-        inputName === 'quantityInput'
+        inputName === 'quantityInput' ||
+        inputName === 'batchNumberInput' ||
+        inputName === 'manufacturingDateInput'
       )
     }
   }
@@ -309,8 +342,9 @@ const Init = () => {
       }
     } else if (
       inputName === 'productInput' ||
-      inputName === 'lotNumberInput' ||
-      inputName === 'quantityInput'
+      inputName === 'quantityInput' ||
+      inputName === 'batchNumberInput' ||
+      inputName === 'manufacturingDateInput'
     ) {
       setInputValuesPage2({
         ...inputValuesPage2,
@@ -332,8 +366,9 @@ const Init = () => {
       }
     } else if (
       inputName === 'productInput' ||
-      inputName === 'lotNumberInput' ||
-      inputName === 'quantityInput'
+      inputName === 'quantityInput' ||
+      inputName === 'batchNumberInput' ||
+      inputName === 'manufacturingDateInput'
     ) {
       if (isVisiblePage2(inputName)) {
         setInputDisplayStatusPage2({
@@ -354,7 +389,7 @@ const Init = () => {
   const [inputCheckEmail, setInputCheckEmail] = useState()
 
   const handleCheckInputEmail = (email) => {
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
     setInputCheckEmail(emailPattern.test(email))
     return emailPattern.test(email)
   }
@@ -363,23 +398,29 @@ const Init = () => {
     if (
       inputName === 'nameInput' ||
       inputName === 'emailInput' ||
+      inputName === 'phoneInput' ||
       inputName === 'regionInput' ||
-      inputName === 'companyInput'
+      inputName === 'companyInput' ||
+      inputName === 'youareInput'
     ) {
       if (showNotePage1 && !inputValuesPage1[inputName]) {
         return <p className="note-null">{selectedNull}</p>
       }
     }
+    // if (
+    //   inputName === 'productInput' ||
+    //   inputName === 'lotNumberInput' ||
+    //   inputName === 'quantityInput'
+    // ) {
+    //   if (showNotePage2 && !inputValuesPage2[inputName]) {
+    //     return <p className="note-null">{selectedNull}</p>
+    //   }
+    // }
     if (
-      inputName === 'productInput' ||
-      inputName === 'lotNumberInput' ||
-      inputName === 'quantityInput'
+      inputName === 'issueDescriptionInput' ||
+      inputName === 'requestInput' ||
+      inputName === 'policyChecked'
     ) {
-      if (showNotePage2 && !inputValuesPage2[inputName]) {
-        return <p className="note-null">{selectedNull}</p>
-      }
-    }
-    if (inputName === 'issueDescriptionInput' || inputName === 'requestInput') {
       if (showNotePage3 && !inputValuesPage3[inputName]) {
         return <p className="note-null">{selectedNull}</p>
       }
@@ -399,9 +440,7 @@ const Init = () => {
     if (!isRecaptchaVerified) {
       return (
         <p className="note-null" style={{ paddingLeft: '5%' }}>
-          {selectedLanguage === 'Vietnamese'
-            ? 'Vui lòng xác nhận rằng bạn không phải là một robot.'
-            : 'Please verify that you are not a robot.'}
+          Please verify that you are not a robot.
         </p>
       )
     }
@@ -432,6 +471,7 @@ const Init = () => {
         !inputValuesPage1.emailInput ||
         !inputValuesPage1.regionInput ||
         !inputValuesPage1.companyInput ||
+        !inputValuesPage1.youareInput ||
         !isEmailValid
       ) {
         console.log('No Valid')
@@ -442,22 +482,7 @@ const Init = () => {
     }
     if (newPage === 3) {
       setShowNotePage2(true)
-      if (value === 1) {
-        if (
-          !inputValuesPage2.productInput ||
-          !inputValuesPage2.lotNumberInput ||
-          !inputValuesPage2.quantityInput
-        ) {
-          console.log('No Valid')
-          return
-        } else {
-          setCurrent(newPage)
-        }
-      } else if (value === 2 || value === 3 || value === 4) {
-        setCurrent(newPage)
-      } else {
-        return
-      }
+      setCurrent(newPage)
     }
   }
 
@@ -478,22 +503,12 @@ const Init = () => {
   const contactForm = () => {
     return (
       <div className="home-page-content-contact" style={{}}>
-        <p>{selectedLanguage === 'Vietnamese' ? 'Thông tin liên hệ:' : 'Contact us:'}</p>
+        <p>Contact us:</p>
         <p style={{ fontWeight: 'bold' }}>
-          {selectedLanguage === 'Vietnamese'
-            ? 'CÔNG TY CỔ PHẦN DẦU NHỚT VÀ HÓA CHẤT VIỆT NAM '
-            : 'Vietnam Lubricants & Chemicals J/S Company (Vilube Corp.)'}
+          Vietnam Lubricants & Chemicals J/S Company (Vilube Corp.)
         </p>
-        <p>
-          {selectedLanguage === 'Vietnamese'
-            ? 'Địa chỉ: Lầu 29, Tòa nhà Pearl Plaza, 561A Điện Biên Phủ, Phường 25, Quận Bình Thạnh, Thành phố Hồ Chí Minh, Việt Nam'
-            : 'Pearl Plaza Building, 29th Fl, 561A Dien Bien Phu Street, Ward 25,'}
-        </p>
-        <p>
-          {selectedLanguage === 'Vietnamese'
-            ? 'Hotline : +84 (28) 3513 6026'
-            : 'Hotline : +84 (28) 3513 6026'}
-        </p>
+        <p>Pearl Plaza Building, 29th Fl, 561A Dien Bien Phu Street, Ward 25,</p>
+        <p>Hotline : +84 (28) 3513 6026</p>
         <p>
           <span>Email: </span>
           <a href="mailto:customerservice@vilube.com.vn">customerservice@vilube.com.vn</a>
@@ -509,22 +524,12 @@ const Init = () => {
   const contactForm1 = () => {
     return (
       <div className="home-page-content-contact-1" style={{}}>
-        <p>{selectedLanguage === 'Vietnamese' ? 'Thông tin liên hệ:' : 'Contact us:'}</p>
+        <p>Contact us:</p>
         <p style={{ fontWeight: 'bold' }}>
-          {selectedLanguage === 'Vietnamese'
-            ? 'CÔNG TY CỔ PHẦN DẦU NHỚT VÀ HÓA CHẤT VIỆT NAM '
-            : 'Vietnam Lubricants & Chemicals J/S Company (Vilube Corp.)'}
+          Vietnam Lubricants & Chemicals J/S Company (Vilube Corp.)
         </p>
-        <p>
-          {selectedLanguage === 'Vietnamese'
-            ? 'Địa chỉ: Lầu 29, Tòa nhà Pearl Plaza, 561A Điện Biên Phủ, Phường 25, Quận Bình Thạnh, Thành phố Hồ Chí Minh, Việt Nam'
-            : 'Pearl Plaza Building, 29th Fl, 561A Dien Bien Phu Street, Ward 25,'}
-        </p>
-        <p>
-          {selectedLanguage === 'Vietnamese'
-            ? 'Hotline : +84 (28) 3513 6026'
-            : 'Hotline : +84 (28) 3513 6026'}
-        </p>
+        <p>Pearl Plaza Building, 29th Fl, 561A Dien Bien Phu Street, Ward 25,</p>
+        <p>Hotline : +84 (28) 3513 6026</p>
         <p>
           <span>Email: </span>
           <a href="mailto:customerservice@vilube.com.vn">customerservice@vilube.com.vn</a>
@@ -540,37 +545,102 @@ const Init = () => {
   const headerForm = () => {
     return (
       <div className="home-page-title">
-        <p>
-          {selectedLanguage === 'Vietnamese'
-            ? 'BẠN CHIA SẺ, MOTUL LẮNG NGHE'
-            : 'YOU FEEDBACK, MOTUL LISTENS'}
-        </p>
+        <p>YOU FEEDBACK, MOTUL LISTENS</p>
       </div>
     )
   }
 
   const itemRegion = [
+    { labelENG: 'Afghanistan', labelVIE: 'Afghanistan', countryMobileCode: '+93' },
+    { labelENG: 'Albania', labelVIE: 'Albania', countryMobileCode: '+355' },
+    { labelENG: 'Algeria', labelVIE: 'Algeria', countryMobileCode: '+213' },
+    { labelENG: 'Andorra', labelVIE: 'Andorra', countryMobileCode: '+376' },
+    { labelENG: 'Angola', labelVIE: 'Angola', countryMobileCode: '+244' },
     {
-      label: 'Mê Kông',
-      value: 'Mê Kông'
+      labelENG: 'Antigua and Barbuda',
+      labelVIE: 'Antigua và Barbuda',
+      countryMobileCode: '+1-268'
     },
+    { labelENG: 'Argentina', labelVIE: 'Argentina', countryMobileCode: '+54' },
+    { labelENG: 'Armenia', labelVIE: 'Armenia', countryMobileCode: '+374' },
+    { labelENG: 'Australia', labelVIE: 'Úc', countryMobileCode: '+61' },
+    { labelENG: 'Austria', labelVIE: 'Áo', countryMobileCode: '+43' },
+    { labelENG: 'Azerbaijan', labelVIE: 'Azerbaijan', countryMobileCode: '+994' },
+    { labelENG: 'Bahamas', labelVIE: 'Bahamas', countryMobileCode: '+1-242' },
+    { labelENG: 'Bahrain', labelVIE: 'Bahrain', countryMobileCode: '+973' },
+    { labelENG: 'Bangladesh', labelVIE: 'Bangladesh', countryMobileCode: '+880' },
+    { labelENG: 'Barbados', labelVIE: 'Barbados', countryMobileCode: '+1-246' },
+    { labelENG: 'Belarus', labelVIE: 'Belarus', countryMobileCode: '+375' },
+    { labelENG: 'Belgium', labelVIE: 'Bỉ', countryMobileCode: '+32' },
+    { labelENG: 'Belize', labelVIE: 'Belize', countryMobileCode: '+501' },
+    { labelENG: 'Benin', labelVIE: 'Benin', countryMobileCode: '+229' },
+    { labelENG: 'Bhutan', labelVIE: 'Bhutan', countryMobileCode: '+975' },
+    { labelENG: 'Bolivia', labelVIE: 'Bolivia', countryMobileCode: '+591' },
     {
-      label: 'HCM',
-      value: 'HCM'
+      labelENG: 'Bosnia and Herzegovina',
+      labelVIE: 'Bosnia và Herzegovina',
+      countryMobileCode: '+387'
     },
+    { labelENG: 'Botswana', labelVIE: 'Botswana', countryMobileCode: '+267' },
+    { labelENG: 'Brazil', labelVIE: 'Brazil', countryMobileCode: '+55' },
+    { labelENG: 'Brunei', labelVIE: 'Brunei', countryMobileCode: '+673' },
+    { labelENG: 'Bulgaria', labelVIE: 'Bulgaria', countryMobileCode: '+359' },
+    { labelENG: 'Burkina Faso', labelVIE: 'Burkina Faso', countryMobileCode: '+226' },
+    { labelENG: 'Burundi', labelVIE: 'Burundi', countryMobileCode: '+257' },
+    { labelENG: 'Cabo Verde', labelVIE: 'Cabo Verde', countryMobileCode: '+238' },
+    { labelENG: 'Cambodia', labelVIE: 'Campuchia', countryMobileCode: '+855' },
+    { labelENG: 'Cameroon', labelVIE: 'Cameroon', countryMobileCode: '+237' },
+    { labelENG: 'Canada', labelVIE: 'Canada', countryMobileCode: '+1' },
     {
-      label: 'Miền Đông',
-      value: 'Miền Đông'
+      labelENG: 'Central African Republic',
+      labelVIE: 'Cộng hòa Trung Phi',
+      countryMobileCode: '+236'
     },
+    { labelENG: 'Chad', labelVIE: 'Chad', countryMobileCode: '+235' },
+    { labelENG: 'Chile', labelVIE: 'Chile', countryMobileCode: '+56' },
+    { labelENG: 'China', labelVIE: 'Trung Quốc', countryMobileCode: '+86' },
+    { labelENG: 'Colombia', labelVIE: 'Colombia', countryMobileCode: '+57' },
+    { labelENG: 'Comoros', labelVIE: 'Comoros', countryMobileCode: '+269' },
     {
-      label: 'Miền Trung',
-      value: 'Miền Trung'
+      labelENG: 'Congo (Congo-Brazzaville)',
+      labelVIE: 'Congo',
+      countryMobileCode: '+242'
     },
+    { labelENG: 'Costa Rica', labelVIE: 'Costa Rica', countryMobileCode: '+506' },
+    { labelENG: 'Croatia', labelVIE: 'Croatia', countryMobileCode: '+385' },
+    { labelENG: 'Cuba', labelVIE: 'Cuba', countryMobileCode: '+53' },
+    { labelENG: 'Cyprus', labelVIE: 'Cyprus', countryMobileCode: '+357' },
+    { labelENG: 'Czech Republic', labelVIE: 'Cộng hòa Séc', countryMobileCode: '+420' },
+    { labelENG: 'Denmark', labelVIE: 'Đan Mạch', countryMobileCode: '+45' },
+    { labelENG: 'Djibouti', labelVIE: 'Djibouti', countryMobileCode: '+253' },
+    { labelENG: 'Dominica', labelVIE: 'Dominica', countryMobileCode: '+1-767' },
     {
-      label: 'Miền Bắc',
-      value: 'Miền Bắc'
-    }
+      labelENG: 'Dominican Republic',
+      labelVIE: 'Cộng hòa Dominica',
+      countryMobileCode: '+1-809'
+    },
+    { labelENG: 'Ecuador', labelVIE: 'Ecuador', countryMobileCode: '+593' },
+    { labelENG: 'Egypt', labelVIE: 'Ai Cập', countryMobileCode: '+20' }
   ]
+
+  const itemYouAre = [
+    { labelENG: 'Retailer', labelVIE: 'Nhà bán lẻ', ID: 1 },
+    { labelENG: 'Distributor', labelVIE: 'Nhà phân phối', ID: 2 },
+    { labelENG: 'Internal Motul', labelVIE: 'Nhân viên Motul', ID: 3 }
+  ]
+  const renderCountryOptions = () => {
+    return itemRegion.map((region) => ({
+      label: region.labelENG,
+      value: region.countryMobileCode
+    }))
+  }
+
+  const renderYouAreOptions = () =>
+    itemYouAre.map((youare) => ({
+      label: youare.labelENG,
+      value: youare.ID
+    }))
+
   const sizemedium = 'medium'
   const sizelarge = 'large'
 
@@ -629,31 +699,34 @@ const Init = () => {
                   flexDirection: 'row',
                   justifyContent: 'flex-end'
                 }}>
-                <Radio.Group
+                {/* <Radio.Group
                   value={sizemedium}
                   onChange={(e) => handleSelectChangeLanguage(e.target.value)}>
                   <Radio.Button value="Vietnamese">VIE</Radio.Button>
                   <Radio.Button value="English">ENG</Radio.Button>
-                </Radio.Group>
+                </Radio.Group> */}
               </div>
             </div>
             <div className="home-page-header">
               <div style={{ marginTop: 'auto', marginBottom: 'auto' }}>
-                <p className="home-page-header-start-title">
-                  {selectedLanguage === 'Vietnamese' ? 'BẠN CHIA SẺ,' : 'YOUR FEEDBACK,'}
-                </p>
-                <p className="home-page-header-start-title">
-                  {selectedLanguage === 'Vietnamese' ? 'MOTUL LẮNG NGHE' : 'MOTUL LISTENS'}
-                </p>
+                <p className="home-page-header-start-title">YOUR FEEDBACK</p>
+                <p className="home-page-header-start-title">MOTUL LISTENS</p>
               </div>
             </div>
           </div>
           <div className="home-page-content-start">
             <div className="home-page-content-start-screen">
               <p className="home-page-content-start-screen-title">
-                {selectedLanguage === 'Vietnamese'
-                  ? 'Với mong muốn không ngừng nâng cao chất lượng sản phẩm, dịch vụ và thấu hiểu khách hàng, Motul - Vilube trân trọng giới thiệu kênh tiếp nhận ý kiến và ghi nhận những trải nghiệm của khách hàng đối với sản phẩm và dịch vụ của chúng tôi. Hãy dành 5 phút để chia sẻ ý kiến và trải nghiệm của bạn bằng cách điền thông tin vào các mục sau.'
-                  : 'With an unwavering commitment to continuously enhance product quality, services, and customer understanding, Motul - Vilube is delighted to introduce a channel for receiving feedback and capturing customer experiences with our products and services. We sincerely invite you to spare 5 minutes to share your opinions and experiences by filling in the following information.'}
+                Thank you for choosing MOTUL. We value your opinion and strive to provide the best
+                possible service to our customers. Your feedback is essential to us as it provides
+                valuable insights into your experience and helps us enhance our offerings.
+              </p>
+              <p className="home-page-content-start-screen-title">
+                We invite you to take a moment to share your thoughts. Your input is crucial in
+                helping us maintain our high standards and ensure your continued satisfaction.
+              </p>
+              <p className="home-page-content-start-screen-title">
+                Thank you for your time and for being a valued customer.
               </p>
 
               <nav>
@@ -664,7 +737,7 @@ const Init = () => {
                       className="btn btn-light"
                       style={{ backgroundColor: '#ed1d24', color: 'white' }}
                       onClick={onChangeScreen('Content')}>
-                      {selectedLanguage === 'Vietnamese' ? 'Bắt đầu' : 'Start now'}
+                      Start now
                     </button>
                   </li>
                 </ul>
@@ -679,9 +752,7 @@ const Init = () => {
           {headerForm()}
           <div className="home-page-content">
             <p className="home-page-content-title" style={{ textAlign: 'center' }}>
-              {selectedLanguage === 'Vietnamese'
-                ? 'Cảm ơn bạn. Nội dung phản ánh đã được gửi đến Motul. Chúng tôi sẽ phản hồi trong thời gian sớm nhất'
-                : 'Your feedback has been sent to Motul. We will response as soon as possible. Thank you!'}
+              Your feedback has been sent to Motul. We will response as soon as possible. Thank you!
             </p>
             <nav>
               <ul className="pagination">
@@ -691,9 +762,7 @@ const Init = () => {
                     className="btn btn-light"
                     style={{ backgroundColor: '#ed1d24', color: 'white' }}
                     onClick={showModalResubmit}>
-                    {selectedLanguage === 'Vietnamese'
-                      ? 'Gửi ý kiến phản hồi khác'
-                      : 'Submit Other Feedback'}
+                    Submit Other Feedback
                   </button>
                 </li>
               </ul>
@@ -701,27 +770,19 @@ const Init = () => {
           </div>
           {contactForm()}
           <Modal
-            title={
-              selectedLanguage === 'Vietnamese'
-                ? 'Gửi ý kiến phản hồi khác'
-                : 'Submit Other Feedback'
-            }
+            title="Submit Other Feedback"
             open={isModalOpenResubmit}
             onOk={handleOkResubmit}
             onCancel={handleCancelResubmit}
             centered
             bodyStyle={{ fontSize: '16px' }}
-            okText={selectedLanguage === 'Vietnamese' ? 'Đồng ý' : 'OK'}
-            cancelText={selectedLanguage === 'Vietnamese' ? 'Hủy bỏ' : 'Cancel'}
+            okText="OK"
+            cancelText="Cancel"
             okButtonProps={{ style: { background: '#ed1d24', color: 'white' } }}
             cancelButtonProps={{
               style: { background: 'white', color: 'black', borderColor: 'gray' }
             }}>
-            <p>
-              {selectedLanguage === 'Vietnamese'
-                ? 'Bạn có chắc chắn muốn gửi thêm phản hồi khác không?'
-                : 'Are you sure to send a new feedback?'}
-            </p>
+            <p>Are you sure to send a new feedback?</p>
           </Modal>
         </div>
       )}
@@ -730,7 +791,7 @@ const Init = () => {
           {headerForm()}
           <div className="home-page-content">
             <div className="home-page-title-language-selector" style={{ color: 'white' }}>
-              <Select
+              {/* <Select
                 className="home-page-title-language-selector-header"
                 defaultValue={selectedLanguage}
                 onChange={handleSelectChangeLanguage}
@@ -741,99 +802,122 @@ const Init = () => {
                   },
                   {
                     value: 'English',
-                    label: 'English (United States)'
+                    label: 'English'
                   }
                 ]}
-              />
+              /> */}
               {isSmallScreen ? (
                 <Button onClick={showModal} icon={<ClearOutlined />}></Button>
               ) : (
                 <Button onClick={showModal} icon={<ClearOutlined />}>
-                  {selectedLanguage === 'Vietnamese' ? 'Xoá biểu mẫu' : 'Clear form'}
+                  Clear form
                 </Button>
               )}
             </div>
 
             <p style={{ marginLeft: '40px' }}>
               <span>* </span>
-              {selectedLanguage === 'Vietnamese' ? 'Bắt buộc' : 'Required'}
+              Required
             </p>
             {current === 1 && (
               <div>
                 <div className="home-page-content-title">
                   <h5>
-                    {selectedLanguage === 'Vietnamese' ? '1. Tên của bạn:' : '1. Your name:'}
+                    1. Your name:
                     <span> *</span>
                   </h5>
                   <Input
-                    placeholder={selectedPlaceholderLanguage}
+                    placeholder={inputPlaceholderLanguage}
                     value={inputValuesPage1.nameInput}
                     onChange={(e) => handleInputChange('nameInput', e.target.value)}></Input>
                   {renderNoteNull('nameInput')}
                 </div>
                 <div className="home-page-content-title">
                   <h5>
-                    {selectedLanguage === 'Vietnamese'
-                      ? '2. Số điện thoại của bạn:'
-                      : '2. Your phone number:'}
-                  </h5>
-                  <Input
-                    placeholder={selectedPlaceholderLanguage}
-                    value={inputValuesPage1.phoneInput}
-                    onChange={(e) => handleInputChange('phoneInput', e.target.value)}></Input>
-                </div>
-                <div className="home-page-content-title">
-                  <h5>
-                    {selectedLanguage === 'Vietnamese' ? '3. Email của bạn:' : '3. Your email:'}
+                    2. Your country
                     <span> *</span>
                   </h5>
-                  <Input
-                    placeholder={selectedPlaceholderLanguage}
-                    value={inputValuesPage1.emailInput}
-                    onChange={(e) => handleInputChange('emailInput', e.target.value)}></Input>
-                  {renderNoteNull('emailInput')}
-                  {inputCheckEmail === false && (
-                    <p className="note-null">
-                      {selectedLanguage === 'Vietnamese'
-                        ? 'Định dạng email không hợp lệ.'
-                        : 'Invalid email format.'}
-                    </p>
-                  )}
-                </div>
-                <div className="home-page-content-title">
-                  <h5>
-                    {selectedLanguage === 'Vietnamese' ? '4. Khu vực của bạn:' : '4. Your country:'}
-                    <span> *</span>
-                  </h5>
-                  {selectedLanguage === 'Vietnamese' ? (
-                    <Select
-                      size={isSmallScreen ? sizemedium : sizelarge}
-                      placeholder="(Trống)"
-                      options={itemRegion}
-                      className="ant-select-selection"
-                      onChange={handleSelectChangeCountry}
-                    />
-                  ) : (
-                    <Input
-                      placeholder={selectedPlaceholderLanguage}
-                      value={inputValuesPage1.regionInput}
-                      onChange={(e) => handleInputChange('regionInput', e.target.value)}></Input>
-                  )}
+                  <Select
+                    size={isSmallScreen ? sizemedium : sizelarge}
+                    value={inputValuesPage1.regionInput}
+                    fontSize="15px"
+                    placeholder={selectPlaceholderLanguage}
+                    options={renderCountryOptions(selectedLanguage)} // Tạo options động theo ngôn ngữ
+                    className="ant-select-selection"
+                    onChange={(value) => {
+                      const selectedOption = itemRegion.find(
+                        (region) => region.countryMobileCode === value
+                      )
+
+                      if (selectedOption) {
+                        handleSelectChangeCountry(selectedOption)
+                      }
+                    }}
+                  />
 
                   {renderNoteNull('regionInput')}
                 </div>
                 <div className="home-page-content-title">
                   <h5>
-                    {selectedLanguage === 'Vietnamese'
-                      ? '5. Nơi công tác:'
-                      : '5. Your company name:'}
+                    3. Email:
                     <span> *</span>
                   </h5>
                   <Input
-                    placeholder={selectedPlaceholderLanguage}
+                    placeholder={inputPlaceholderLanguage}
+                    value={inputValuesPage1.emailInput}
+                    onChange={(e) => handleInputChange('emailInput', e.target.value)}></Input>
+                  {renderNoteNull('emailInput')}
+                  {inputCheckEmail === false && <p className="note-null">Invalid email format</p>}
+                </div>
+                <div className="home-page-content-title">
+                  <h5>
+                    4. Mobile number:
+                    <span> *</span>
+                  </h5>
+                  <div style={{ display: 'flex' }}>
+                    <Input value={mobileCountryCode} readOnly style={{ width: '70px' }}></Input>
+                    <Input
+                      placeholder={inputPlaceholderLanguage}
+                      style={{ width: '300px' }}
+                      value={inputValuesPage1.phoneInput}
+                      onChange={(e) => handleInputChange('phoneInput', e.target.value)}></Input>
+                  </div>
+                  {renderNoteNull('phoneInput')}
+                </div>
+                <div className="home-page-content-title">
+                  <h5>
+                    5. Company name
+                    <span> *</span>
+                  </h5>
+                  <Input
+                    placeholder={inputPlaceholderLanguage}
                     value={inputValuesPage1.companyInput}
                     onChange={(e) => handleInputChange('companyInput', e.target.value)}></Input>
                   {renderNoteNull('companyInput')}
+                </div>
+
+                <div className="home-page-content-title">
+                  <h5>
+                    6. You are:
+                    <span> *</span>
+                  </h5>
+                  <Select
+                    size={isSmallScreen ? sizemedium : sizelarge}
+                    fontSize="15px"
+                    value={inputValuesPage1.youareInput}
+                    placeholder={selectPlaceholderLanguage}
+                    options={renderYouAreOptions(selectedLanguage)}
+                    className="ant-select-selection"
+                    onChange={(value) => {
+                      const selectedOption = itemYouAre.find((youare) => youare.ID === value)
+
+                      if (selectedOption) {
+                        handleSelectChangeYouAre(selectedOption)
+                      }
+                    }}
+                  />
+
+                  {renderNoteNull('youareInput')}
                 </div>
                 <nav>
                   <ul className="pagination">
@@ -842,7 +926,7 @@ const Init = () => {
                         className="page-link"
                         style={{ backgroundColor: 'white', color: 'black' }}
                         onClick={onChangeScreen('Start')}>
-                        {selectedLanguage === 'Vietnamese' ? 'Quay lại' : 'Previous'}
+                        Previous
                       </button>
                     </li>
                     <li>
@@ -850,7 +934,7 @@ const Init = () => {
                         className="page-link"
                         style={{ backgroundColor: '#ed1d24', color: 'white' }}
                         onClick={onChangePage(current + 1)}>
-                        {selectedLanguage === 'Vietnamese' ? 'Tiếp' : 'Next'}
+                        Next
                       </button>
                     </li>
                   </ul>
@@ -862,26 +946,22 @@ const Init = () => {
                 <div className="home-page-content-title">
                   <div className="feedback-topic-radio-container">
                     <h5>
-                      {selectedLanguage === 'Vietnamese'
-                        ? '6. Phản ánh liên quan đến vấn đề:'
-                        : '6. Feedback topic'}
+                      7. Feedback topic
                       <span> *</span>
                     </h5>
                     <Radio.Group className="home-page-radio" onChange={onChangeValue} value={value}>
                       <Space direction="vertical">
                         <Radio className="home-page-content-radio" value={1}>
-                          {selectedLanguage === 'Vietnamese' ? 'Sản phẩm' : 'Product'}
+                          Product
                         </Radio>
                         <Radio className="home-page-content-radio" value={2}>
-                          {selectedLanguage === 'Vietnamese' ? 'Dịch vụ' : 'Service'}
+                          Service
                         </Radio>
                         <Radio className="home-page-content-radio" value={3}>
-                          {selectedLanguage === 'Vietnamese'
-                            ? 'Chương trình khuyến mãi'
-                            : 'Promotion program'}
+                          Promotion program
                         </Radio>
                         <Radio className="home-page-content-radio" value={4}>
-                          {selectedLanguage === 'Vietnamese' ? 'Khác' : 'Others'}
+                          Others
                         </Radio>
                       </Space>
                     </Radio.Group>
@@ -891,45 +971,38 @@ const Init = () => {
                 {value === 1 && (
                   <div>
                     <div className="home-page-content-title">
-                      <h5>
-                        {selectedLanguage === 'Vietnamese'
-                          ? '7. Tên sản phẩm:'
-                          : '7. Product Name:'}
-                        <span> *</span>
-                      </h5>
+                      <h5>8. Product Name:</h5>
                       <Input
-                        placeholder={selectedPlaceholderLanguage}
+                        placeholder={inputPlaceholderLanguage}
                         value={inputValuesPage2.productInput}
                         onChange={(e) => handleInputChange('productInput', e.target.value)}></Input>
-                      {renderNoteNull('productInput')}
                     </div>
                     <div className="home-page-content-title">
-                      <h5>
-                        {selectedLanguage === 'Vietnamese'
-                          ? '8. Số lô và ngày sản xuất:'
-                          : '8. Lot number & Manufacturing date:'}
-                        <span> *</span>
-                      </h5>
+                      <h5>9. Quantity:</h5>
                       <Input
-                        placeholder={selectedPlaceholderLanguage}
-                        value={inputValuesPage2.lotNumberInput}
-                        onChange={(e) =>
-                          handleInputChange('lotNumberInput', e.target.value)
-                        }></Input>
-                      {renderNoteNull('lotNumberInput')}
-                    </div>
-                    <div className="home-page-content-title">
-                      <h5>
-                        {selectedLanguage === 'Vietnamese' ? '9. Số lượng:' : '9. Quantity:'}
-                        <span> *</span>
-                      </h5>
-                      <Input
-                        placeholder={selectedPlaceholderLanguage}
+                        placeholder={inputPlaceholderLanguage}
                         value={inputValuesPage2.quantityInput}
                         onChange={(e) =>
                           handleInputChange('quantityInput', e.target.value)
                         }></Input>
-                      {renderNoteNull('quantityInput')}
+                    </div>
+                    <div className="home-page-content-title">
+                      <h5>10. Batch number:</h5>
+                      <Input
+                        placeholder={inputPlaceholderLanguage}
+                        value={inputValuesPage2.batchNumberInput}
+                        onChange={(e) =>
+                          handleInputChange('batchNumberInput', e.target.value)
+                        }></Input>
+                    </div>
+                    <div className="home-page-content-title">
+                      <h5>11. Manufacturing date:</h5>
+                      <Input
+                        placeholder={inputPlaceholderLanguage}
+                        value={inputValuesPage2.manufacturingDateInput}
+                        onChange={(e) =>
+                          handleInputChange('manufacturingDateInput', e.target.value)
+                        }></Input>
                     </div>
                   </div>
                 )}
@@ -941,7 +1014,7 @@ const Init = () => {
                           className="page-link"
                           style={{ backgroundColor: 'white', color: 'black' }}
                           onClick={onChangePage(current - 1)}>
-                          {selectedLanguage === 'Vietnamese' ? 'Quay lại' : 'Previous'}
+                          Previous
                         </button>
                       )}
                     </li>
@@ -951,7 +1024,7 @@ const Init = () => {
                           className="page-link"
                           style={{ backgroundColor: '#ed1d24', color: 'white' }}
                           onClick={onChangePage(current + 1)}>
-                          {selectedLanguage === 'Vietnamese' ? 'Tiếp' : 'Next'}
+                          Next
                         </button>
                       )}
                     </li>
@@ -965,21 +1038,16 @@ const Init = () => {
                   <div>
                     <div className="home-page-content-title">
                       <h5>
-                        {selectedLanguage === 'Vietnamese'
-                          ? '10. File đính kèm (Word, Excel, PowerPoint, PDF, Hình ảnh, Video, dung lượng tối đa 10MB/mỗi file):'
-                          : '10. Attachments (Word, Excel, PowerPoint, PDF, Picture, Video, max 10MB/file, max 5 files):'}
+                        12. Attachment (Word, Excel, PDF, Picture, Video, max 10MB/file, max 5
+                        files):
                       </h5>
                       <Upload {...propsUpload}>
-                        <Button icon={<UploadOutlined />}>
-                          {selectedLanguage === 'Vietnamese' ? 'Đính kèm file' : 'Upload file'}
-                        </Button>
+                        <Button icon={<UploadOutlined />}>Upload file</Button>
                       </Upload>
                     </div>
                     <div className="home-page-content-title">
                       <h5>
-                        {selectedLanguage === 'Vietnamese'
-                          ? '11. Mô tả vấn đề (tối đa 255 ký tự):'
-                          : '11. Issue description (max 255 characters):'}
+                        13. Issue description:
                         <span> *</span>
                       </h5>
                       <TextArea
@@ -987,15 +1055,13 @@ const Init = () => {
                         onChange={(e) => handleInputChange('issueDescriptionInput', e.target.value)}
                         maxLength={255}
                         value={inputValuesPage3.issueDescriptionInput}
-                        placeholder={selectedPlaceholderLanguage}
+                        placeholder={inputPlaceholderLanguage}
                       />
                       {renderNoteNull('issueDescriptionInput')}
                     </div>
                     <div className="home-page-content-title">
                       <h5>
-                        {selectedLanguage === 'Vietnamese'
-                          ? '12. Yêu cầu, đề nghị của bạn (tối đa 255 ký tự): '
-                          : '12. Your request/suggestion (max 255 characters):'}
+                        14. Your request/suggestion
                         <span> *</span>
                       </h5>
                       <TextArea
@@ -1003,7 +1069,7 @@ const Init = () => {
                         onChange={(e) => handleInputChange('requestInput', e.target.value)}
                         maxLength={255}
                         value={inputValuesPage3.requestInput}
-                        placeholder={selectedPlaceholderLanguage}
+                        placeholder={inputPlaceholderLanguage}
                       />
                       {renderNoteNull('requestInput')}
                     </div>
@@ -1013,21 +1079,16 @@ const Init = () => {
                   <div>
                     <div className="home-page-content-title">
                       <h5>
-                        {selectedLanguage === 'Vietnamese'
-                          ? '7. File đính kèm (Word, Excel, PowerPoint, PDF, Hình ảnh, Video, tối đa 10MB/file, tối đa 5 files):'
-                          : '7. Attachments (Word, Excel, PowerPoint, PDF, Picture, Video, max 10MB/file, max 5 files):'}
+                        8. Attachment (Word, Excel, PDF, Picture, Video, max 10MB/file, max 5
+                        files):
                       </h5>
                       <Upload {...propsUpload}>
-                        <Button icon={<UploadOutlined />}>
-                          {selectedLanguage === 'Vietnamese' ? 'Đính kèm file' : 'Upload file'}
-                        </Button>
+                        <Button icon={<UploadOutlined />}>Upload file</Button>
                       </Upload>
                     </div>
                     <div className="home-page-content-title">
                       <h5>
-                        {selectedLanguage === 'Vietnamese'
-                          ? '8. Mô tả vấn đề (tối đa 255 ký tự):'
-                          : '8. Issue description (max 255 characters):'}
+                        9. Issue description:
                         <span> *</span>
                       </h5>
                       <TextArea
@@ -1035,15 +1096,13 @@ const Init = () => {
                         onChange={(e) => handleInputChange('issueDescriptionInput', e.target.value)}
                         value={inputValuesPage3.issueDescriptionInput}
                         maxLength={255}
-                        placeholder={selectedPlaceholderLanguage}
+                        placeholder={inputPlaceholderLanguage}
                       />
                       {renderNoteNull('issueDescriptionInput')}
                     </div>
                     <div className="home-page-content-title">
                       <h5>
-                        {selectedLanguage === 'Vietnamese'
-                          ? '9. Yêu cầu, đề nghị của bạn (tối đa 255 ký tự):'
-                          : '9. Your request/suggestion (max 255 characters):'}
+                        10. Your request/suggestion:
                         <span> *</span>
                       </h5>
                       <TextArea
@@ -1051,12 +1110,24 @@ const Init = () => {
                         onChange={(e) => handleInputChange('requestInput', e.target.value)}
                         value={inputValuesPage3.requestInput}
                         maxLength={255}
-                        placeholder={selectedPlaceholderLanguage}
+                        placeholder={inputPlaceholderLanguage}
                       />
                       {renderNoteNull('requestInput')}
+                      <br></br>
+                      <Checkbox onChange={handleCheckboxChange}>
+                        I have read and agree to{' '}
+                        <span className="terms-policy" onClick={showModalPolicy}>
+                          Motul Asia Pacific Pte. Ltd.’s Terms of Service &
+                        </span>{' '}
+                        <span className="privacy-policy" onClick={showModalPolicy}>
+                          Privacy Policy
+                        </span>
+                      </Checkbox>
+                      {renderNoteNull('policyChecked')}
                     </div>
                   </div>
                 )}
+
                 <ReCAPTCHA
                   className="home-page-captcha"
                   sitekey="6LfNFs4nAAAAADWqU8JwkeJF7ZQ6Hqg1ga4kBiDj"
@@ -1067,7 +1138,7 @@ const Init = () => {
                   <ul className="pagination">
                     <li>
                       <button className="page-link" onClick={onChangePage(current - 1)}>
-                        {selectedLanguage === 'Vietnamese' ? 'Quay lại' : 'Previous'}
+                        Previous
                       </button>
                     </li>
                     <li>
@@ -1076,30 +1147,86 @@ const Init = () => {
                         className="btn btn-light"
                         style={{ backgroundColor: '#ed1d24', color: 'white' }}
                         onClick={handleSubmit}>
-                        {selectedLanguage === 'Vietnamese' ? 'Gửi' : 'Submit'}
+                        Submit
                       </button>
                     </li>
                   </ul>
                 </nav>
               </div>
             )}
+
             <Modal
-              title={selectedLanguage === 'Vietnamese' ? 'Xóa biểu mẫu' : 'Clear Form'}
+              title="Terms of Service & Privacy Policy"
+              open={isModalOpenPolicy}
+              onCancel={handleCancelModalPolicy}
+              bodyStyle={{ fontSize: '16px' }}
+              centered
+              width={'80%'}
+              footer={null}
+              headerStyle={{ color: '#ed1d24', fontWeight: 'bold' }}>
+              <h5>1. GENERAL INFORMATION</h5>
+              <p>
+                This website, referred to as “the Site”, is owned and edited by{' '}
+                <strong>MOTUL ASIA PACIFIC PTE. LTD.</strong>, referred to as “MOTUL”, “us”, “we”,
+                and “our” in these Terms of Use.
+              </p>
+              <p>
+                These Terms of Use apply to any website, platforms, webpage, and application that
+                are owned and edited by MOTUL and its group of companies.
+              </p>
+              <p>IMPORTANT NOTICE:</p>
+              <p>
+                Your use of the Site is subject to the following Terms of use (“Terms of Use”) that
+                includes the following Content Terms and Conditions (“Content Terms and Conditions”)
+                and the following Privacy and Cookies Policy (“Privacy and Cookies Policy”) as well
+                as to all applicable laws, rules, acts, and regulations.
+              </p>
+              <p>
+                PLEASE READ THESE TERMS OF USE AS WELL AS THE CONTENT TERMS AND CONDITIONS AND THE
+                PRIVACY AND COOKIES POLICIES CAREFULLY BEFORE USING THE SITE, AS THEY EXPLAIN HOW
+                YOU ARE LICENSED TO USE THE SITE. IF YOU HAVE QUERIES CONCERNING THESE TERMS OF USE
+                YOU MAY CONTACT US AT <a href="mailto:privacy@MOTUL.com">privacy@MOTUL.com</a>
+              </p>
+              <p>
+                BY USING MOTUL YOU ARE TELLING US THAT YOU ACCEPT AND AGREE TO BE BOUND BY THESE
+                TERMS OF USE, THE CONTENT TERMS AND POLICIES AND THE PRIVACY AND COOKIES POLICIES.
+                IF YOU DO NOT ACCEPT OR UNDERSTAND THESE TERMS OF USE OR ANY PART OF THEM, YOU
+                SHOULD NOT USE OR ACCESS THE SITE OR ANY PART OF IT. THESE TERMS OF USE FORM A
+                LEGALLY BINDING AGREEMENT.
+              </p>
+              <p>
+                IF YOU ARE UNDER THE AGE OF 18 AND DO NOT UNDERSTAND THIS DOCUMENT PLEASE ASK A
+                PARENT OR GUARDIAN TO EXPLAIN ITS MEANING TO YOU. IF YOU ARE UNDER THE AGE OF 13 YOU
+                MAY NOT USE THE SITE.
+              </p>
+              <p>
+                When using the Site you are expected to comply with these Terms of Use, and we may,
+                in addition to any other legal right or remedy, revoke your access or delete the
+                content you uploaded for any breach of these Terms of Use.
+              </p>
+              <p>
+                We may update the Terms of Use from time to time and will bring any updates to your
+                attention. Your continued use of the Site will be deemed your acceptance of any
+                update to the Terms of Use.{' '}
+              </p>
+              <p>Publisher manager : Theodo, 48 boulevard des Batignolles, 75017 Paris </p>
+            </Modal>
+            <Modal
+              title="Clear Form"
               open={isModalOpen}
               onOk={handleOk}
               onCancel={handleCancel}
               centered
               bodyStyle={{ fontSize: '16px' }}
-              okText={selectedLanguage === 'Vietnamese' ? 'Xoá biểu mẫu' : 'Clear Form'}
-              cancelText={selectedLanguage === 'Vietnamese' ? 'Hủy bỏ' : 'Cancel'}
+              okText="Clear Form"
+              cancelText="Cancel"
               okButtonProps={{ style: { background: '#ed1d24', color: 'white' } }}
               cancelButtonProps={{
                 style: { background: 'white', color: 'black', borderColor: 'gray' }
               }}>
               <p>
-                {selectedLanguage === 'Vietnamese'
-                  ? 'Việc xóa biểu mẫu sẽ xóa vĩnh viễn mọi thông tin bạn đã nhập. Bạn có chắc chắn muốn tiếp tục không?'
-                  : 'Clearing form will permanently erase any information you have entered. Are you sure you want to proceed?'}
+                Clearing form will permanently erase any information you have entered. Are you sure
+                you want to proceed?
               </p>
             </Modal>
           </div>
