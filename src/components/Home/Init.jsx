@@ -20,21 +20,25 @@ const Init = () => {
 
   const handleOk = () => {
     setInputValuesPage1({
-      nameInput: '',
-      phoneNumberInput: '',
-      emailInput: ''
+      nameInput: null,
+      phoneInput: null,
+      emailInput: null,
+      regionInput: null,
+      companyInput: null,
+      youareInput: null
     })
     setInputValuesPage2({
-      productInput: '',
-      quantityInput: '',
-      batchNumberInput: '',
-      manufacturingDateInput: ''
+      productInput: null,
+      quantityInput: null,
+      batchNumberInput: null,
+      manufacturingDateInput: null
     })
     setInputValuesPage3({
-      issueDescriptionInput: '',
-      requestInput: ''
+      issueDescriptionInput: null,
+      requestInput: null,
+      policyChecked: false
     })
-    setMobileCountryCode('')
+    setMobileCountryCode(null)
     setFileList([])
     setValue('')
     setCurrent(1)
@@ -105,22 +109,22 @@ const Init = () => {
   const [mobileCountryCode, setMobileCountryCode] = useState()
 
   const [inputValuesPage1, setInputValuesPage1] = useState({
-    nameInput: '',
-    phoneInput: '',
-    emailInput: '',
-    regionInput: '',
-    companyInput: '',
-    youareInput: ''
+    nameInput: null,
+    phoneInput: null,
+    emailInput: null,
+    regionInput: null,
+    companyInput: null,
+    youareInput: null
   })
   const [inputValuesPage2, setInputValuesPage2] = useState({
-    productInput: '',
-    quantityInput: '',
-    batchNumberInput: '',
-    manufacturingDateInput: ''
+    productInput: null,
+    quantityInput: null,
+    batchNumberInput: null,
+    manufacturingDateInput: null
   })
   const [inputValuesPage3, setInputValuesPage3] = useState({
-    issueDescriptionInput: '',
-    requestInput: '',
+    issueDescriptionInput: null,
+    requestInput: null,
     policyChecked: false
   })
 
@@ -875,11 +879,11 @@ const Init = () => {
                     4. Mobile number:
                     <span> *</span>
                   </h5>
-                  <div style={{ display: 'flex' }}>
+                  <div style={{ display: 'flex', gap: '0' }}>
                     <Input value={mobileCountryCode} readOnly style={{ width: '70px' }}></Input>
                     <Input
                       placeholder={inputPlaceholderLanguage}
-                      style={{ width: '300px' }}
+                      style={{ width: '250px' }}
                       value={inputValuesPage1.phoneInput}
                       onChange={(e) => handleInputChange('phoneInput', e.target.value)}></Input>
                   </div>
