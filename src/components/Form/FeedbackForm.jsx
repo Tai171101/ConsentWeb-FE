@@ -7,7 +7,7 @@ import ReCAPTCHA from 'react-google-recaptcha'
 import { fileToBase64 } from '../../common/helpers'
 import { useUI } from '../../common/UIProvider'
 
-const Init = () => {
+const FeedbackForm = () => {
   const ui = useUI()
 
   const showModal = () => {
@@ -241,7 +241,7 @@ const Init = () => {
       }
 
       if (!isValidFormat) {
-        const warningMessage = 'Allowed file type: Word, Excel, PowerPoint, PDF, Picture, Video'
+        const warningMessage = 'Allowed file type: Word, Excel, PDF, Picture, Video'
         ui.notiWarning(warningMessage)
         return false
       }
@@ -411,15 +411,6 @@ const Init = () => {
         return <p className="note-null">{selectedNull}</p>
       }
     }
-    // if (
-    //   inputName === 'productInput' ||
-    //   inputName === 'lotNumberInput' ||
-    //   inputName === 'quantityInput'
-    // ) {
-    //   if (showNotePage2 && !inputValuesPage2[inputName]) {
-    //     return <p className="note-null">{selectedNull}</p>
-    //   }
-    // }
     if (
       inputName === 'issueDescriptionInput' ||
       inputName === 'requestInput' ||
@@ -527,7 +518,7 @@ const Init = () => {
 
   const contactForm1 = () => {
     return (
-      <div className="home-page-content-contact-1" style={{}}>
+      <div className="home-page-content-contact-start" style={{}}>
         <p>Contact us:</p>
         <p style={{ fontWeight: 'bold' }}>
           Vietnam Lubricants & Chemicals J/S Company (Vilube Corp.)
@@ -703,14 +694,7 @@ const Init = () => {
                   display: 'flex',
                   flexDirection: 'row',
                   justifyContent: 'flex-end'
-                }}>
-                {/* <Radio.Group
-                  value={sizemedium}
-                  onChange={(e) => handleSelectChangeLanguage(e.target.value)}>
-                  <Radio.Button value="Vietnamese">VIE</Radio.Button>
-                  <Radio.Button value="English">ENG</Radio.Button>
-                </Radio.Group> */}
-              </div>
+                }}></div>
             </div>
             <div className="home-page-header">
               <div style={{ marginTop: 'auto', marginBottom: 'auto' }}>
@@ -885,7 +869,13 @@ const Init = () => {
                       placeholder={inputPlaceholderLanguage}
                       style={{ width: '250px' }}
                       value={inputValuesPage1.phoneInput}
-                      onChange={(e) => handleInputChange('phoneInput', e.target.value)}></Input>
+                      onChange={(e) => {
+                        const value = e.target.value
+                        // Only update the value if it's numeric
+                        if (/^\d*$/.test(value)) {
+                          handleInputChange('phoneInput', value)
+                        }
+                      }}></Input>
                   </div>
                   {renderNoteNull('phoneInput')}
                 </div>
@@ -1242,4 +1232,4 @@ const Init = () => {
   )
 }
 
-export default Init
+export default FeedbackForm

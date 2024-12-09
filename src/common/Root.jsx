@@ -2,12 +2,12 @@ import { ConfigProvider } from 'antd'
 import React, { useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import UIProvider from './UIProvider'
-import Init from '../components/Home/Init'
 import { Provider } from 'react-redux'
 import { store } from '../store'
 
 import * as services from '../common/services'
 import lists from './lists'
+import FeedbackForm from '../components/Form/FeedbackForm'
 
 const Root = () => {
   useEffect(() => {
@@ -28,7 +28,7 @@ const Root = () => {
           {/* Router */}
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<Init />} />
+              <Route path="/" element={<FeedbackForm />} />
             </Routes>
           </BrowserRouter>
         </ConfigProvider>
