@@ -6,6 +6,7 @@ import axios from 'axios'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { fileToBase64 } from '../../common/helpers'
 import { useUI } from '../../common/UIProvider'
+import MAP_Button from '../Layout/MAP_Button'
 
 const FeedbackForm = () => {
   const ui = useUI()
@@ -448,7 +449,7 @@ const FeedbackForm = () => {
 
   const [current, setCurrent] = useState(1)
 
-  const onChangePage = (newPage) => () => {
+  const handleChangePage = (newPage) => () => {
     if (newPage === 1) {
       setCurrent(newPage)
     }
@@ -483,7 +484,7 @@ const FeedbackForm = () => {
 
   const [screenPage, setScreenPage] = useState('Start')
 
-  const onChangeScreen = (newScreen) => () => {
+  const handleChangeScreen = (newScreen) => () => {
     if (newScreen === 'Start') {
       setScreenPage('Start')
     }
@@ -721,13 +722,10 @@ const FeedbackForm = () => {
               <nav>
                 <ul className="pagination">
                   <li>
-                    <button
-                      type="submit"
-                      className="btn btn-light"
-                      style={{ backgroundColor: '#ed1d24', color: 'white' }}
-                      onClick={onChangeScreen('Content')}>
-                      Start now
-                    </button>
+                    <MAP_Button
+                      content="Start now"
+                      type="start"
+                      handleChangeScreen={handleChangeScreen}></MAP_Button>
                   </li>
                 </ul>
               </nav>
@@ -920,17 +918,16 @@ const FeedbackForm = () => {
                       <button
                         className="page-link"
                         style={{ backgroundColor: 'white', color: 'black' }}
-                        onClick={onChangeScreen('Start')}>
+                        onClick={handleChangeScreen('Start')}>
                         Previous
                       </button>
                     </li>
                     <li>
-                      <button
-                        className="page-link"
-                        style={{ backgroundColor: '#ed1d24', color: 'white' }}
-                        onClick={onChangePage(current + 1)}>
-                        Next
-                      </button>
+                      <MAP_Button
+                        content="Next"
+                        type="next"
+                        handleChangePage={handleChangePage}
+                        currentPage={current}></MAP_Button>
                     </li>
                   </ul>
                 </nav>
@@ -1008,7 +1005,7 @@ const FeedbackForm = () => {
                         <button
                           className="page-link"
                           style={{ backgroundColor: 'white', color: 'black' }}
-                          onClick={onChangePage(current - 1)}>
+                          onClick={handleChangePage(current - 1)}>
                           Previous
                         </button>
                       )}
@@ -1018,7 +1015,7 @@ const FeedbackForm = () => {
                         <button
                           className="page-link"
                           style={{ backgroundColor: '#ed1d24', color: 'white' }}
-                          onClick={onChangePage(current + 1)}>
+                          onClick={handleChangePage(current + 1)}>
                           Next
                         </button>
                       )}
@@ -1132,7 +1129,7 @@ const FeedbackForm = () => {
                 <nav>
                   <ul className="pagination">
                     <li>
-                      <button className="page-link" onClick={onChangePage(current - 1)}>
+                      <button className="page-link" onClick={handleChangePage(current - 1)}>
                         Previous
                       </button>
                     </li>

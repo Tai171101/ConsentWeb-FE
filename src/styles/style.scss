@@ -2,6 +2,17 @@
   display: flex;
 }
 
+.fb-button-red {
+  color: white;
+  background-color: #ed1d24;
+}
+
+.fb-button-white {
+  color: black;
+  background-color: white;
+}
+
+
 html,
 body {
   height: 100%;
@@ -231,8 +242,8 @@ body {
 
 .pagination button {
   border: 1px solid #ddd;
-  background-color: #fff;
-  color: #586688;
+  // background-color: #fff;
+  // color: #586688;
   font-size: 16px;
   padding: 8px 16px;
   margin: 0 5px;

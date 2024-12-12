@@ -1,6 +1,6 @@
 import React from 'react'
 
-const Footer = () => {
+const MAP_Footer = () => {
   return (
     <div className="home-page-content-contact" style={{}}>
       <p>Contact us:</p>
@@ -21,4 +21,4 @@ const Footer = () => {
   )
 }
 
-export default Footer
+export default MAP_Footer

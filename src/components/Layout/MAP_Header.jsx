@@ -1,6 +1,6 @@
 import React from 'react'
 
-const Header = () => {
+const MAP_Header = () => {
   return (
     <div className="home-page-title">
       <p>YOU FEEDBACK, MOTUL LISTENS</p>
@@ -8,4 +8,4 @@ const Header = () => {
   )
 }
 
-export default Header
+export default MAP_Header
