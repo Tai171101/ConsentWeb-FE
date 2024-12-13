@@ -7,6 +7,7 @@ import ReCAPTCHA from 'react-google-recaptcha'
 import { fileToBase64 } from '../../common/helpers'
 import { useUI } from '../../common/UIProvider'
 import MAP_Button from '../Layout/MAP_Button'
+import MAP_Footer from '../Layout/MAP_Footer'
 
 const FeedbackForm = () => {
   const ui = useUI()
@@ -309,6 +310,7 @@ const FeedbackForm = () => {
       return inputName === 'nameInput' || inputName === 'phoneInputn' || inputName === 'emailInput'
     }
   }
+
   const isVisiblePage2 = (inputName) => {
     if (inputDisplayStatusPage2[inputName]) {
       return (
@@ -319,6 +321,7 @@ const FeedbackForm = () => {
       )
     }
   }
+
   const isVisiblePage3 = (inputName) => {
     if (inputDisplayStatusPage3[inputName]) {
       return inputName === 'issueDescriptionInput' || inputName === 'requestInput'
@@ -494,48 +497,6 @@ const FeedbackForm = () => {
     if (newScreen === 'End') {
       setScreenPage('End')
     }
-  }
-
-  const contactForm = () => {
-    return (
-      <div className="home-page-content-contact" style={{}}>
-        <p>Contact us:</p>
-        <p style={{ fontWeight: 'bold' }}>
-          Vietnam Lubricants & Chemicals J/S Company (Vilube Corp.)
-        </p>
-        <p>Pearl Plaza Building, 29th Fl, 561A Dien Bien Phu Street, Ward 25,</p>
-        <p>Hotline : +84 (28) 3513 6026</p>
-        <p>
-          <span>Email: </span>
-          <a href="mailto:customerservice@vilube.com.vn">customerservice@vilube.com.vn</a>
-        </p>
-        <p>
-          Website: <a href="https://motul.com">motul.com</a> |{' '}
-          <a href="https://vilube.com">vilube.com</a>
-        </p>
-      </div>
-    )
-  }
-
-  const contactForm1 = () => {
-    return (
-      <div className="home-page-content-contact-start" style={{}}>
-        <p>Contact us:</p>
-        <p style={{ fontWeight: 'bold' }}>
-          Vietnam Lubricants & Chemicals J/S Company (Vilube Corp.)
-        </p>
-        <p>Pearl Plaza Building, 29th Fl, 561A Dien Bien Phu Street, Ward 25,</p>
-        <p>Hotline : +84 (28) 3513 6026</p>
-        <p>
-          <span>Email: </span>
-          <a href="mailto:customerservice@vilube.com.vn">customerservice@vilube.com.vn</a>
-        </p>
-        <p>
-          Website: <a href="https://motul.com">motul.com</a> |{' '}
-          <a href="https://vilube.com">vilube.com</a>
-        </p>
-      </div>
-    )
   }
 
   const headerForm = () => {
@@ -731,7 +692,7 @@ const FeedbackForm = () => {
               </nav>
             </div>
           </div>
-          {contactForm1()}
+          <MAP_Footer type={'start'}></MAP_Footer>
         </div>
       )}
       {screenPage === 'End' && (
@@ -755,7 +716,7 @@ const FeedbackForm = () => {
               </ul>
             </nav>
           </div>
-          {contactForm()}
+          <MAP_Footer type={'content'}></MAP_Footer>
           <Modal
             title="Submit Other Feedback"
             open={isModalOpenResubmit}
@@ -1222,7 +1183,7 @@ const FeedbackForm = () => {
               </p>
             </Modal>
           </div>
-          {contactForm()}
+          <MAP_Footer type={'content'}></MAP_Footer>
         </div>
       )}
     </div>

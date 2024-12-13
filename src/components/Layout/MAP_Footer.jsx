@@ -1,8 +1,15 @@
 import React from 'react'
+import PropTypes from '../../common/PropTypes'
 
-const MAP_Footer = () => {
+const propTypes = {
+  type: PropTypes.string
+}
+
+const MAP_Footer = ({ type }) => {
+  const className = `fb-footer${type ? `-${type}` : ''}`
+
   return (
-    <div className="home-page-content-contact" style={{}}>
+    <div className={className} style={{}}>
       <p>Contact us:</p>
       <p style={{ fontWeight: 'bold' }}>
         Vietnam Lubricants & Chemicals J/S Company (Vilube Corp.)
@@ -20,5 +27,7 @@ const MAP_Footer = () => {
     </div>
   )
 }
+
+MAP_Footer.propTypes = propTypes
 
 export default MAP_Footer
