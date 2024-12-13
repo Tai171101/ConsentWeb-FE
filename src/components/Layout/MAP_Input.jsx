@@ -1,0 +1,71 @@
+import { Input } from 'antd'
+import React, { useEffect } from 'react'
+import PropTypes from '../../common/PropTypes'
+
+const propTypes = {
+  question: PropTypes.string,
+  required: PropTypes.bool,
+  value: PropTypes.object,
+  field: PropTypes.string,
+  handleInputChange: PropTypes.func,
+  renderNoteNull: PropTypes.func,
+  inputCheckEmail: PropTypes.bool
+}
+
+const MAP_Input = ({
+  question,
+  required,
+  value,
+  field,
+  handleInputChange,
+  renderNoteNull,
+  inputCheckEmail
+}) => {
+  return (
+    <div className="home-page-content-title">
+      <h5>
+        {question} {required && <span> *</span>}
+      </h5>
+      {field === 'phoneInput' ? (
+        <div style={{ display: 'flex', gap: '0' }}>
+          <Input value={value.codeInput} readOnly style={{ width: '70px', marginRight: '10px' }} />
+          <Input
+            placeholder="Input your answer"
+            value={value.field}
+            onInput={(e) => {
+              const inputValue = e.target.value
+
+              if (field === 'phoneInput') {
+                const phoneValue = inputValue.replace(/[^\d]/g, '')
+                handleInputChange(field, phoneValue)
+              } else {
+                handleInputChange(field, inputValue)
+              }
+            }}></Input>
+        </div>
+      ) : (
+        <Input
+          placeholder="Input your answer"
+          value={value.field}
+          onInput={(e) => {
+            const inputValue = e.target.value
+
+            if (field === 'phoneInput') {
+              const phoneValue = inputValue.replace(/[^\d]/g, '')
+              handleInputChange(field, phoneValue)
+            } else {
+              handleInputChange(field, inputValue)
+            }
+          }}></Input>
+      )}
+      {renderNoteNull(field)}
+      {field === 'emailInput' && inputCheckEmail === false && (
+        <p className="note-null">Invalid email format</p>
+      )}
+    </div>
+  )
+}
+
+MAP_Input.propTypes = propTypes
+
+export default MAP_Input

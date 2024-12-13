@@ -3,56 +3,19 @@ import PropTypes from '../../common/PropTypes'
 import '../../styles/style.scss'
 
 const propTypes = {
-  currentPage: PropTypes.number,
-  type: PropTypes.string,
-  content: PropTypes.string,
-  handleChangePage: PropTypes.func,
-  handleChangeScreen: PropTypes.func,
-  handleSubmit: PropTypes.func
+  content: PropTypes.string.isRequired,
+  type: PropTypes.string.isRequired,
+  func: PropTypes.func // Hàm được truyền vào
 }
 
-const MAP_Button = ({
-  currentPage,
-  type,
-  content,
-  handleChangePage,
-  handleChangeScreen,
-  handleSubmit
-}) => {
-  switch (type) {
-    case 'start':
-      return (
-        <button className="btn btn-light fb-button-red" onClick={handleChangeScreen('Content')}>
-          {content}
-        </button>
-      )
-    case 'submit':
-      return (
-        <button type="submit" className="btn btn-light fb-button-red" onClick={handleSubmit()}>
-          {content}
-        </button>
-      )
-    case 'next':
-      return (
-        <button className="page-link fb-button-red" onClick={handleChangePage(currentPage + 1)}>
-          {content}
-        </button>
-      )
-    case 'previous':
-      return (
-        <button className="page-link fb-button-white" onClick={handleChangePage('Start')}>
-          {content}
-        </button>
-      )
-    case 'other':
-      return (
-        <button type="submit" className="btn btn-light fb-button-red" onClick={handleChangePage()}>
-          {content}
-        </button>
-      )
-    default:
-      return <div></div>
-  }
+const MAP_Button = ({ content, type, func }) => {
+  return (
+    <button
+      className={`btn btn-light ${type === 'white' ? 'fb-button-white' : 'fb-button-red'}`}
+      onClick={func}>
+      {content}
+    </button>
+  )
 }
 
 MAP_Button.propTypes = propTypes

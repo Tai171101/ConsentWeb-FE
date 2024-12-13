@@ -8,6 +8,9 @@ import { fileToBase64 } from '../../common/helpers'
 import { useUI } from '../../common/UIProvider'
 import MAP_Button from '../Layout/MAP_Button'
 import MAP_Footer from '../Layout/MAP_Footer'
+import MAP_Header from '../Layout/MAP_Header'
+import MAP_Input from '../Layout/MAP_Input'
+import MAP_Select from '../Layout/MAP_Select'
 
 const FeedbackForm = () => {
   const ui = useUI()
@@ -24,6 +27,7 @@ const FeedbackForm = () => {
     setInputValuesPage1({
       nameInput: null,
       phoneInput: null,
+      codeInput: null,
       emailInput: null,
       regionInput: null,
       companyInput: null,
@@ -40,10 +44,9 @@ const FeedbackForm = () => {
       requestInput: null,
       policyChecked: false
     })
-    setMobileCountryCode(null)
     setFileList([])
     setValue('')
-    setCurrent(1)
+    setCurrentPage(1)
     setShowNotePage1(false)
     setShowNotePage2(false)
     setShowNotePage3(false)
@@ -67,12 +70,11 @@ const FeedbackForm = () => {
       requestInput: ''
     })
     setValue('')
-    setCurrent(1)
+    setCurrentPage(1)
     setShowNotePage1(false)
     setShowNotePage2(false)
     setShowNotePage3(false)
     setIsModalOpenResubmit(false)
-    setScreenPage('Content')
   }
 
   const handleCancel = () => {
@@ -108,11 +110,11 @@ const FeedbackForm = () => {
   const [showNotePage1, setShowNotePage1] = useState(false)
   const [showNotePage2, setShowNotePage2] = useState(false)
   const [showNotePage3, setShowNotePage3] = useState(false)
-  const [mobileCountryCode, setMobileCountryCode] = useState()
 
   const [inputValuesPage1, setInputValuesPage1] = useState({
     nameInput: null,
     phoneInput: null,
+    codeInput: null,
     emailInput: null,
     regionInput: null,
     companyInput: null,
@@ -129,6 +131,23 @@ const FeedbackForm = () => {
     requestInput: null,
     policyChecked: false
   })
+
+  const handleAutoFillData = async () => {
+    await setInputValuesPage1({
+      nameInput: 'Nguyen Van A',
+      phoneInput: '123456879',
+      codeInput: '+1',
+      emailInput: 'email@gmail.com',
+      regionInput: 'Canada',
+      companyInput: 'SBT',
+      youareInput: 'Retailer'
+    })
+    console.log('Data autofilled!')
+  }
+
+  const handleConsoleLog = () => {
+    console.log(inputValuesPage1)
+  }
 
   const showModalPolicy = () => {
     setIsModalOpenPolicy(true)
@@ -151,30 +170,11 @@ const FeedbackForm = () => {
     }
   }
 
-  const handleSelectChangeCountry = (value) => {
-    setInputValuesPage1({
-      ...inputValuesPage1,
-      regionInput: value.labelENG
-    })
-
-    setMobileCountryCode(value.countryMobileCode)
-  }
-
   const handleCheckboxChange = (e) => {
     console.log(e.target.checked)
     setInputValuesPage3({
       ...inputValuesPage3,
       policyChecked: e.target.checked
-    })
-  }
-
-  const handleSelectChangeYouAre = (value) => {
-    console.log(value)
-    const selectedYouAre = value
-
-    setInputValuesPage1({
-      ...inputValuesPage1,
-      youareInput: selectedYouAre.labelENG
     })
   }
 
@@ -188,7 +188,7 @@ const FeedbackForm = () => {
     ) {
       return
     } else {
-      setScreenPage('End')
+      setCurrentPage(5)
       runPowerAutomateAPI()
     }
   }
@@ -328,67 +328,69 @@ const FeedbackForm = () => {
     }
   }
 
-  const handleInputChange = (inputName, inputValue) => {
+  const handleInputChange = (fieldName, value) => {
     if (
-      inputName === 'nameInput' ||
-      inputName === 'phoneInput' ||
-      inputName === 'emailInput' ||
-      inputName === 'regionInput' ||
-      inputName === 'companyInput'
+      fieldName === 'nameInput' ||
+      fieldName === 'phoneInput' ||
+      fieldName === 'emailInput' ||
+      fieldName === 'regionInput' ||
+      fieldName === 'codeInput' ||
+      fieldName === 'youareInput' ||
+      fieldName === 'companyInput'
     ) {
-      if (inputName === 'emailInput') {
+      if (fieldName === 'emailInput') {
         setInputCheckEmail(true)
         setInputValuesPage1({
           ...inputValuesPage1,
-          [inputName]: inputValue
+          [fieldName]: value
         })
       } else {
         setInputValuesPage1({
           ...inputValuesPage1,
-          [inputName]: inputValue
+          [fieldName]: value
         })
       }
     } else if (
-      inputName === 'productInput' ||
-      inputName === 'quantityInput' ||
-      inputName === 'batchNumberInput' ||
-      inputName === 'manufacturingDateInput'
+      fieldName === 'productInput' ||
+      fieldName === 'quantityInput' ||
+      fieldName === 'batchNumberInput' ||
+      fieldName === 'manufacturingDateInput'
     ) {
       setInputValuesPage2({
         ...inputValuesPage2,
-        [inputName]: inputValue
+        [fieldName]: value
       })
-    } else if (inputName === 'issueDescriptionInput' || inputName === 'requestInput') {
+    } else if (fieldName === 'issueDescriptionInput' || fieldName === 'requestInput') {
       setInputValuesPage3({
         ...inputValuesPage3,
-        [inputName]: inputValue
+        [fieldName]: value
       })
     }
 
-    if (inputName === 'nameInput' || inputName === 'phoneInput' || inputName === 'emailInput') {
-      if (isVisiblePage1(inputName)) {
+    if (fieldName === 'nameInput' || fieldName === 'phoneInput' || fieldName === 'emailInput') {
+      if (isVisiblePage1(value)) {
         setInputDisplayStatusPage1({
           ...inputDisplayStatusPage1,
-          [inputName]: true
+          [fieldName]: true
         })
       }
     } else if (
-      inputName === 'productInput' ||
-      inputName === 'quantityInput' ||
-      inputName === 'batchNumberInput' ||
-      inputName === 'manufacturingDateInput'
+      fieldName === 'productInput' ||
+      fieldName === 'quantityInput' ||
+      fieldName === 'batchNumberInput' ||
+      fieldName === 'manufacturingDateInput'
     ) {
-      if (isVisiblePage2(inputName)) {
+      if (isVisiblePage2(fieldName)) {
         setInputDisplayStatusPage2({
           ...inputDisplayStatusPage2,
-          [inputName]: true
+          [fieldName]: true
         })
       }
-    } else if (inputName === 'issueDescriptionInput' || inputName === 'requestInput') {
-      if (isVisiblePage3(inputName)) {
+    } else if (fieldName === 'issueDescriptionInput' || fieldName === 'requestInput') {
+      if (isVisiblePage3(fieldName)) {
         setInputDisplayStatusPage3({
           ...inputDisplayStatusPage3,
-          [inputName]: true
+          [fieldName]: true
         })
       }
     }
@@ -450,13 +452,12 @@ const FeedbackForm = () => {
     setValue(e.target.value)
   }
 
-  const [current, setCurrent] = useState(1)
+  const [currentPage, setCurrentPage] = useState(0)
 
-  const handleChangePage = (newPage) => () => {
-    if (newPage === 1) {
-      setCurrent(newPage)
-    }
-    if (newPage === 2) {
+  const handleChangePage = (page) => () => {
+    if (page < 2) {
+      setCurrentPage(page)
+    } else if (page === 2) {
       setShowNotePage1(true)
       const emailInputValue = inputValuesPage1.emailInput
       const isEmailValid = emailInputValue ? handleCheckInputEmail(emailInputValue) : true
@@ -470,136 +471,85 @@ const FeedbackForm = () => {
         !inputValuesPage1.emailInput ||
         !inputValuesPage1.regionInput ||
         !inputValuesPage1.companyInput ||
-        !inputValuesPage1.youareInput ||
         !isEmailValid
       ) {
         console.log('No Valid')
         return
       } else {
-        setCurrent(newPage)
+        setCurrentPage(page)
       }
     }
-    if (newPage === 3) {
+    if (page === 3) {
       setShowNotePage2(true)
-      setCurrent(newPage)
+      setCurrentPage(page)
     }
   }
 
-  const [screenPage, setScreenPage] = useState('Start')
-
-  const handleChangeScreen = (newScreen) => () => {
-    if (newScreen === 'Start') {
-      setScreenPage('Start')
-    }
-    if (newScreen === 'Content') {
-      setScreenPage('Content')
-    }
-    if (newScreen === 'End') {
-      setScreenPage('End')
-    }
-  }
-
-  const headerForm = () => {
-    return (
-      <div className="home-page-title">
-        <p>YOU FEEDBACK, MOTUL LISTENS</p>
-      </div>
-    )
-  }
+  const itemRadio = [
+    { label: 'Product', value: 1 },
+    { label: 'Service', value: 2 },
+    { label: 'Promotion program', value: 3 },
+    { label: 'Others', value: 4 }
+  ]
 
   const itemRegion = [
-    { labelENG: 'Afghanistan', labelVIE: 'Afghanistan', countryMobileCode: '+93' },
-    { labelENG: 'Albania', labelVIE: 'Albania', countryMobileCode: '+355' },
-    { labelENG: 'Algeria', labelVIE: 'Algeria', countryMobileCode: '+213' },
-    { labelENG: 'Andorra', labelVIE: 'Andorra', countryMobileCode: '+376' },
-    { labelENG: 'Angola', labelVIE: 'Angola', countryMobileCode: '+244' },
-    {
-      labelENG: 'Antigua and Barbuda',
-      labelVIE: 'Antigua và Barbuda',
-      countryMobileCode: '+1-268'
-    },
-    { labelENG: 'Argentina', labelVIE: 'Argentina', countryMobileCode: '+54' },
-    { labelENG: 'Armenia', labelVIE: 'Armenia', countryMobileCode: '+374' },
-    { labelENG: 'Australia', labelVIE: 'Úc', countryMobileCode: '+61' },
-    { labelENG: 'Austria', labelVIE: 'Áo', countryMobileCode: '+43' },
-    { labelENG: 'Azerbaijan', labelVIE: 'Azerbaijan', countryMobileCode: '+994' },
-    { labelENG: 'Bahamas', labelVIE: 'Bahamas', countryMobileCode: '+1-242' },
-    { labelENG: 'Bahrain', labelVIE: 'Bahrain', countryMobileCode: '+973' },
-    { labelENG: 'Bangladesh', labelVIE: 'Bangladesh', countryMobileCode: '+880' },
-    { labelENG: 'Barbados', labelVIE: 'Barbados', countryMobileCode: '+1-246' },
-    { labelENG: 'Belarus', labelVIE: 'Belarus', countryMobileCode: '+375' },
-    { labelENG: 'Belgium', labelVIE: 'Bỉ', countryMobileCode: '+32' },
-    { labelENG: 'Belize', labelVIE: 'Belize', countryMobileCode: '+501' },
-    { labelENG: 'Benin', labelVIE: 'Benin', countryMobileCode: '+229' },
-    { labelENG: 'Bhutan', labelVIE: 'Bhutan', countryMobileCode: '+975' },
-    { labelENG: 'Bolivia', labelVIE: 'Bolivia', countryMobileCode: '+591' },
-    {
-      labelENG: 'Bosnia and Herzegovina',
-      labelVIE: 'Bosnia và Herzegovina',
-      countryMobileCode: '+387'
-    },
-    { labelENG: 'Botswana', labelVIE: 'Botswana', countryMobileCode: '+267' },
-    { labelENG: 'Brazil', labelVIE: 'Brazil', countryMobileCode: '+55' },
-    { labelENG: 'Brunei', labelVIE: 'Brunei', countryMobileCode: '+673' },
-    { labelENG: 'Bulgaria', labelVIE: 'Bulgaria', countryMobileCode: '+359' },
-    { labelENG: 'Burkina Faso', labelVIE: 'Burkina Faso', countryMobileCode: '+226' },
-    { labelENG: 'Burundi', labelVIE: 'Burundi', countryMobileCode: '+257' },
-    { labelENG: 'Cabo Verde', labelVIE: 'Cabo Verde', countryMobileCode: '+238' },
-    { labelENG: 'Cambodia', labelVIE: 'Campuchia', countryMobileCode: '+855' },
-    { labelENG: 'Cameroon', labelVIE: 'Cameroon', countryMobileCode: '+237' },
-    { labelENG: 'Canada', labelVIE: 'Canada', countryMobileCode: '+1' },
-    {
-      labelENG: 'Central African Republic',
-      labelVIE: 'Cộng hòa Trung Phi',
-      countryMobileCode: '+236'
-    },
-    { labelENG: 'Chad', labelVIE: 'Chad', countryMobileCode: '+235' },
-    { labelENG: 'Chile', labelVIE: 'Chile', countryMobileCode: '+56' },
-    { labelENG: 'China', labelVIE: 'Trung Quốc', countryMobileCode: '+86' },
-    { labelENG: 'Colombia', labelVIE: 'Colombia', countryMobileCode: '+57' },
-    { labelENG: 'Comoros', labelVIE: 'Comoros', countryMobileCode: '+269' },
-    {
-      labelENG: 'Congo (Congo-Brazzaville)',
-      labelVIE: 'Congo',
-      countryMobileCode: '+242'
-    },
-    { labelENG: 'Costa Rica', labelVIE: 'Costa Rica', countryMobileCode: '+506' },
-    { labelENG: 'Croatia', labelVIE: 'Croatia', countryMobileCode: '+385' },
-    { labelENG: 'Cuba', labelVIE: 'Cuba', countryMobileCode: '+53' },
-    { labelENG: 'Cyprus', labelVIE: 'Cyprus', countryMobileCode: '+357' },
-    { labelENG: 'Czech Republic', labelVIE: 'Cộng hòa Séc', countryMobileCode: '+420' },
-    { labelENG: 'Denmark', labelVIE: 'Đan Mạch', countryMobileCode: '+45' },
-    { labelENG: 'Djibouti', labelVIE: 'Djibouti', countryMobileCode: '+253' },
-    { labelENG: 'Dominica', labelVIE: 'Dominica', countryMobileCode: '+1-767' },
-    {
-      labelENG: 'Dominican Republic',
-      labelVIE: 'Cộng hòa Dominica',
-      countryMobileCode: '+1-809'
-    },
-    { labelENG: 'Ecuador', labelVIE: 'Ecuador', countryMobileCode: '+593' },
-    { labelENG: 'Egypt', labelVIE: 'Ai Cập', countryMobileCode: '+20' }
+    { label: 'Afghanistan', value: '+93' },
+    { label: 'Albania', value: '+355' },
+    { label: 'Algeria', value: '+213' },
+    { label: 'Andorra', value: '+376' },
+    { label: 'Angola', value: '+244' },
+    { label: 'Antigua and Barbuda', value: '+1-268' },
+    { label: 'Argentina', value: '+54' },
+    { label: 'Armenia', value: '+374' },
+    { label: 'Australia', value: '+61' },
+    { label: 'Austria', value: '+43' },
+    { label: 'Azerbaijan', value: '+994' },
+    { label: 'Bahamas', value: '+1-242' },
+    { label: 'Bahrain', value: '+973' },
+    { label: 'Bangladesh', value: '+880' },
+    { label: 'Barbados', value: '+1-246' },
+    { label: 'Belarus', value: '+375' },
+    { label: 'Belgium', value: '+32' },
+    { label: 'Belize', value: '+501' },
+    { label: 'Benin', value: '+229' },
+    { label: 'Bhutan', value: '+975' },
+    { label: 'Bolivia', value: '+591' },
+    { label: 'Bosnia and Herzegovina', value: '+387' },
+    { label: 'Botswana', value: '+267' },
+    { label: 'Brazil', value: '+55' },
+    { label: 'Brunei', value: '+673' },
+    { label: 'Bulgaria', value: '+359' },
+    { label: 'Burkina Faso', value: '+226' },
+    { label: 'Burundi', value: '+257' },
+    { label: 'Cabo Verde', value: '+238' },
+    { label: 'Cambodia', value: '+855' },
+    { label: 'Cameroon', value: '+237' },
+    { label: 'Canada', value: '+1' },
+    { label: 'Central African Republic', value: '+236' },
+    { label: 'Chad', value: '+235' },
+    { label: 'Chile', value: '+56' },
+    { label: 'China', value: '+86' },
+    { label: 'Colombia', value: '+57' },
+    { label: 'Comoros', value: '+269' },
+    { label: 'Congo (Congo-Brazzaville)', value: '+242' },
+    { label: 'Costa Rica', value: '+506' },
+    { label: 'Croatia', value: '+385' },
+    { label: 'Cuba', value: '+53' },
+    { label: 'Cyprus', value: '+357' },
+    { label: 'Czech Republic', value: '+420' },
+    { label: 'Denmark', value: '+45' },
+    { label: 'Djibouti', value: '+253' },
+    { label: 'Dominica', value: '+1-767' },
+    { label: 'Dominican Republic', value: '+1-809' },
+    { label: 'Ecuador', value: '+593' },
+    { label: 'Egypt', value: '+20' }
   ]
 
   const itemYouAre = [
-    { labelENG: 'Retailer', labelVIE: 'Nhà bán lẻ', ID: 1 },
-    { labelENG: 'Distributor', labelVIE: 'Nhà phân phối', ID: 2 },
-    { labelENG: 'Internal Motul', labelVIE: 'Nhân viên Motul', ID: 3 }
+    { label: 'Retailer', value: '1' },
+    { label: 'Distributor', value: '2' },
+    { label: 'Internal Motul', value: '3' }
   ]
-  const renderCountryOptions = () => {
-    return itemRegion.map((region) => ({
-      label: region.labelENG,
-      value: region.countryMobileCode
-    }))
-  }
-
-  const renderYouAreOptions = () =>
-    itemYouAre.map((youare) => ({
-      label: youare.labelENG,
-      value: youare.ID
-    }))
-
-  const sizemedium = 'medium'
-  const sizelarge = 'large'
 
   const [isRecaptchaVerified, setIsRecaptchaVerified] = useState(false)
 
@@ -631,7 +581,7 @@ const FeedbackForm = () => {
         alignItems: 'center',
         justifyContent: 'center'
       }}>
-      {screenPage === 'Start' && (
+      {currentPage === 0 && (
         <div className="home-page-start">
           <div className="home-page-header-start">
             <div
@@ -685,8 +635,8 @@ const FeedbackForm = () => {
                   <li>
                     <MAP_Button
                       content="Start now"
-                      type="start"
-                      handleChangeScreen={handleChangeScreen}></MAP_Button>
+                      type="red"
+                      func={handleChangePage(currentPage + 1)}></MAP_Button>
                   </li>
                 </ul>
               </nav>
@@ -695,9 +645,9 @@ const FeedbackForm = () => {
           <MAP_Footer type={'start'}></MAP_Footer>
         </div>
       )}
-      {screenPage === 'End' && (
+      {currentPage === 4 && (
         <div className="home-page" style={{ height: '100vh' }}>
-          {headerForm()}
+          <MAP_Header></MAP_Header>
           <div className="home-page-content">
             <p className="home-page-content-title" style={{ textAlign: 'center' }}>
               Your feedback has been sent to Motul. We will response as soon as possible. Thank you!
@@ -705,13 +655,10 @@ const FeedbackForm = () => {
             <nav>
               <ul className="pagination">
                 <li>
-                  <button
-                    type="submit"
-                    className="btn btn-light"
-                    style={{ backgroundColor: '#ed1d24', color: 'white' }}
-                    onClick={showModalResubmit}>
-                    Submit Other Feedback
-                  </button>
+                  <MAP_Button
+                    content="Submit Other Feedback"
+                    type="white"
+                    func={showModalResubmit}></MAP_Button>
                 </li>
               </ul>
             </nav>
@@ -734,26 +681,17 @@ const FeedbackForm = () => {
           </Modal>
         </div>
       )}
-      {screenPage === 'Content' && (
+      {currentPage > 0 && currentPage < 4 && (
         <div className="home-page">
-          {headerForm()}
+          <MAP_Header></MAP_Header>
           <div className="home-page-content">
             <div className="home-page-title-language-selector" style={{ color: 'white' }}>
-              {/* <Select
-                className="home-page-title-language-selector-header"
-                defaultValue={selectedLanguage}
-                onChange={handleSelectChangeLanguage}
-                options={[
-                  {
-                    value: 'Vietnamese',
-                    label: 'Tiếng Việt'
-                  },
-                  {
-                    value: 'English',
-                    label: 'English'
-                  }
-                ]}
-              /> */}
+              <Button onClick={handleConsoleLog} icon={<ClearOutlined />}>
+                Log
+              </Button>
+              <Button onClick={handleAutoFillData} icon={<ClearOutlined />}>
+                Auto fill
+              </Button>
               {isSmallScreen ? (
                 <Button onClick={showModal} icon={<ClearOutlined />}></Button>
               ) : (
@@ -767,134 +705,81 @@ const FeedbackForm = () => {
               <span>* </span>
               Required
             </p>
-            {current === 1 && (
+            {currentPage === 1 && (
               <div>
-                <div className="home-page-content-title">
-                  <h5>
-                    1. Your name:
-                    <span> *</span>
-                  </h5>
-                  <Input
-                    placeholder={inputPlaceholderLanguage}
-                    value={inputValuesPage1.nameInput}
-                    onChange={(e) => handleInputChange('nameInput', e.target.value)}></Input>
-                  {renderNoteNull('nameInput')}
-                </div>
-                <div className="home-page-content-title">
-                  <h5>
-                    2. Your country
-                    <span> *</span>
-                  </h5>
-                  <Select
-                    size={isSmallScreen ? sizemedium : sizelarge}
-                    value={inputValuesPage1.regionInput}
-                    fontSize="15px"
-                    placeholder={selectPlaceholderLanguage}
-                    options={renderCountryOptions(selectedLanguage)} // Tạo options động theo ngôn ngữ
-                    className="ant-select-selection"
-                    onChange={(value) => {
-                      const selectedOption = itemRegion.find(
-                        (region) => region.countryMobileCode === value
-                      )
+                <MAP_Input
+                  question="1. Your name:"
+                  required={true}
+                  field="nameInput"
+                  value={inputValuesPage1}
+                  handleInputChange={handleInputChange}
+                  renderNoteNull={renderNoteNull}></MAP_Input>
 
-                      if (selectedOption) {
-                        handleSelectChangeCountry(selectedOption)
-                      }
-                    }}
-                  />
+                <MAP_Select
+                  question="2. Your country:"
+                  required={true}
+                  field="regionInput"
+                  value={inputValuesPage1}
+                  handleInputChange={handleInputChange}
+                  renderNoteNull={renderNoteNull}
+                  setInputValuesPage1={setInputValuesPage1}
+                  array={itemRegion}></MAP_Select>
 
-                  {renderNoteNull('regionInput')}
-                </div>
-                <div className="home-page-content-title">
-                  <h5>
-                    3. Email:
-                    <span> *</span>
-                  </h5>
-                  <Input
-                    placeholder={inputPlaceholderLanguage}
-                    value={inputValuesPage1.emailInput}
-                    onChange={(e) => handleInputChange('emailInput', e.target.value)}></Input>
-                  {renderNoteNull('emailInput')}
-                  {inputCheckEmail === false && <p className="note-null">Invalid email format</p>}
-                </div>
-                <div className="home-page-content-title">
-                  <h5>
-                    4. Mobile number:
-                    <span> *</span>
-                  </h5>
-                  <div style={{ display: 'flex', gap: '0' }}>
-                    <Input value={mobileCountryCode} readOnly style={{ width: '70px' }}></Input>
-                    <Input
-                      placeholder={inputPlaceholderLanguage}
-                      style={{ width: '250px' }}
-                      value={inputValuesPage1.phoneInput}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        // Only update the value if it's numeric
-                        if (/^\d*$/.test(value)) {
-                          handleInputChange('phoneInput', value)
-                        }
-                      }}></Input>
-                  </div>
-                  {renderNoteNull('phoneInput')}
-                </div>
-                <div className="home-page-content-title">
-                  <h5>
-                    5. Company name
-                    <span> *</span>
-                  </h5>
-                  <Input
-                    placeholder={inputPlaceholderLanguage}
-                    value={inputValuesPage1.companyInput}
-                    onChange={(e) => handleInputChange('companyInput', e.target.value)}></Input>
-                  {renderNoteNull('companyInput')}
-                </div>
+                <MAP_Input
+                  question="3. Email:"
+                  required={true}
+                  field="emailInput"
+                  value={inputValuesPage1}
+                  handleInputChange={handleInputChange}
+                  renderNoteNull={renderNoteNull}
+                  inputCheckEmail={inputCheckEmail}></MAP_Input>
 
-                <div className="home-page-content-title">
-                  <h5>
-                    6. You are:
-                    <span> *</span>
-                  </h5>
-                  <Select
-                    size={isSmallScreen ? sizemedium : sizelarge}
-                    fontSize="15px"
-                    value={inputValuesPage1.youareInput}
-                    placeholder={selectPlaceholderLanguage}
-                    options={renderYouAreOptions(selectedLanguage)}
-                    className="ant-select-selection"
-                    onChange={(value) => {
-                      const selectedOption = itemYouAre.find((youare) => youare.ID === value)
+                <MAP_Input
+                  question="4. Mobile number:"
+                  required={true}
+                  field="phoneInput"
+                  value={inputValuesPage1}
+                  handleInputChange={handleInputChange}
+                  renderNoteNull={renderNoteNull}
+                  inputCheckEmail={inputCheckEmail}></MAP_Input>
 
-                      if (selectedOption) {
-                        handleSelectChangeYouAre(selectedOption)
-                      }
-                    }}
-                  />
+                <MAP_Input
+                  question="5. Company name"
+                  required={true}
+                  field="companyInput"
+                  value={inputValuesPage1}
+                  handleInputChange={handleInputChange}
+                  renderNoteNull={renderNoteNull}></MAP_Input>
 
-                  {renderNoteNull('youareInput')}
-                </div>
+                <MAP_Select
+                  question="6. You are:"
+                  required={true}
+                  field="youareInput"
+                  value={inputValuesPage1}
+                  handleInputChange={handleInputChange}
+                  renderNoteNull={renderNoteNull}
+                  setInputValuesPage1={setInputValuesPage1}
+                  array={itemYouAre}></MAP_Select>
+
                 <nav>
                   <ul className="pagination">
                     <li>
-                      <button
-                        className="page-link"
-                        style={{ backgroundColor: 'white', color: 'black' }}
-                        onClick={handleChangeScreen('Start')}>
-                        Previous
-                      </button>
+                      <MAP_Button
+                        content="Previous"
+                        type="white"
+                        func={handleChangePage(currentPage - 1)}></MAP_Button>
                     </li>
                     <li>
                       <MAP_Button
                         content="Next"
-                        type="next"
-                        handleChangePage={handleChangePage}
-                        currentPage={current}></MAP_Button>
+                        type="red"
+                        func={handleChangePage(currentPage + 1)}></MAP_Button>
                     </li>
                   </ul>
                 </nav>
               </div>
             )}
-            {current === 2 && (
+            {currentPage === 2 && (
               <div>
                 <div className="home-page-content-title">
                   <div className="feedback-topic-radio-container">
@@ -904,18 +789,14 @@ const FeedbackForm = () => {
                     </h5>
                     <Radio.Group className="home-page-radio" onChange={onChangeValue} value={value}>
                       <Space direction="vertical">
-                        <Radio className="home-page-content-radio" value={1}>
-                          Product
-                        </Radio>
-                        <Radio className="home-page-content-radio" value={2}>
-                          Service
-                        </Radio>
-                        <Radio className="home-page-content-radio" value={3}>
-                          Promotion program
-                        </Radio>
-                        <Radio className="home-page-content-radio" value={4}>
-                          Others
-                        </Radio>
+                        {itemRadio.map((option) => (
+                          <Radio
+                            className="home-page-content-radio"
+                            value={option.value}
+                            key={option.value}>
+                            {option.label}
+                          </Radio>
+                        ))}
                       </Space>
                     </Radio.Group>
                     {renderRadioNull(value)}
@@ -962,30 +843,26 @@ const FeedbackForm = () => {
                 <nav>
                   <ul className="pagination">
                     <li>
-                      {current !== 1 && (
-                        <button
-                          className="page-link"
-                          style={{ backgroundColor: 'white', color: 'black' }}
-                          onClick={handleChangePage(current - 1)}>
-                          Previous
-                        </button>
+                      {currentPage !== 1 && (
+                        <MAP_Button
+                          content="Previous"
+                          type="white"
+                          func={handleChangePage(currentPage - 1)}></MAP_Button>
                       )}
                     </li>
                     <li>
-                      {current !== 4 && (
-                        <button
-                          className="page-link"
-                          style={{ backgroundColor: '#ed1d24', color: 'white' }}
-                          onClick={handleChangePage(current + 1)}>
-                          Next
-                        </button>
+                      {currentPage !== 4 && (
+                        <MAP_Button
+                          content="Next"
+                          type="red"
+                          func={handleChangePage(currentPage + 1)}></MAP_Button>
                       )}
                     </li>
                   </ul>
                 </nav>
               </div>
             )}
-            {current === 3 && (
+            {currentPage === 3 && (
               <div>
                 {value === 1 && (
                   <div>
@@ -1090,18 +967,13 @@ const FeedbackForm = () => {
                 <nav>
                   <ul className="pagination">
                     <li>
-                      <button className="page-link" onClick={handleChangePage(current - 1)}>
-                        Previous
-                      </button>
+                      <MAP_Button
+                        content="Previous"
+                        type="white"
+                        func={handleChangePage(currentPage - 1)}></MAP_Button>
                     </li>
                     <li>
-                      <button
-                        type="submit"
-                        className="btn btn-light"
-                        style={{ backgroundColor: '#ed1d24', color: 'white' }}
-                        onClick={handleSubmit}>
-                        Submit
-                      </button>
+                      <MAP_Button content="Submit" type="red" func={handleSubmit}></MAP_Button>
                     </li>
                   </ul>
                 </nav>
