@@ -10,7 +10,8 @@ const propTypes = {
   handleInputChange: PropTypes.func,
   renderNoteNull: PropTypes.func,
   array: PropTypes.array,
-  setInputValuesPage1: PropTypes.func
+  setInputValuesPage1: PropTypes.func,
+  tabIndex: PropTypes.number
 }
 
 const MAP_Select = ({
@@ -21,6 +22,7 @@ const MAP_Select = ({
   handleInputChange,
   renderNoteNull,
   setInputValuesPage1,
+  tabIndex,
   array
 }) => {
   return (
@@ -31,6 +33,7 @@ const MAP_Select = ({
       <Select
         size={window.innerWidth <= 425 ? 'medium' : 'large'}
         value={value[field]}
+        tabIndex={tabIndex}
         fontSize="15px"
         showSearch
         filterOption={(input, option) =>

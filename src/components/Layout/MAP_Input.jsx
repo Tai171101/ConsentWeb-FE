@@ -1,5 +1,5 @@
 import { Input } from 'antd'
-import React, { useEffect } from 'react'
+import React from 'react'
 import PropTypes from '../../common/PropTypes'
 
 const propTypes = {
@@ -9,7 +9,8 @@ const propTypes = {
   field: PropTypes.string,
   handleInputChange: PropTypes.func,
   renderNoteNull: PropTypes.func,
-  inputCheckEmail: PropTypes.bool
+  inputCheckEmail: PropTypes.bool,
+  tabIndex: PropTypes.number
 }
 
 const MAP_Input = ({
@@ -19,7 +20,8 @@ const MAP_Input = ({
   field,
   handleInputChange,
   renderNoteNull,
-  inputCheckEmail
+  inputCheckEmail,
+  tabIndex
 }) => {
   return (
     <div className="home-page-content-title">
@@ -28,10 +30,11 @@ const MAP_Input = ({
       </h5>
       {field === 'phoneInput' ? (
         <div style={{ display: 'flex', gap: '0' }}>
-          <Input value={value.codeInput} readOnly style={{ width: '70px', marginRight: '10px' }} />
+          <Input value={value.codeInput} readOnly style={{ width: '100px', marginRight: '10px' }} />
           <Input
             placeholder="Input your answer"
-            value={value.field}
+            value={value[field]}
+            tabIndex={tabIndex}
             onInput={(e) => {
               const inputValue = e.target.value
 
@@ -46,7 +49,8 @@ const MAP_Input = ({
       ) : (
         <Input
           placeholder="Input your answer"
-          value={value.field}
+          value={value[field]}
+          tabIndex={tabIndex}
           onInput={(e) => {
             const inputValue = e.target.value
 
@@ -58,7 +62,7 @@ const MAP_Input = ({
             }
           }}></Input>
       )}
-      {renderNoteNull(field)}
+      {required && renderNoteNull(field)}
       {field === 'emailInput' && inputCheckEmail === false && (
         <p className="note-null">Invalid email format</p>
       )}

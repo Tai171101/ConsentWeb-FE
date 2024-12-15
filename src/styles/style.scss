@@ -13,7 +13,10 @@
   background-color: white;
 }
 
-
+.row > * {
+  padding-left: 0;
+  padding-right: 0;
+}
 
 html,
 body {
@@ -39,8 +42,7 @@ body {
   width: 100%;
   padding-left: 25%;
   padding-right: 25%;
-  padding-bottom: 50px;
-  padding-top: 50px;
+  padding-top: 40px;
   z-index: 1;
   background-image: url('/header2.jpg');
   background-size: cover;
@@ -150,9 +152,15 @@ body {
 }
 
 .home-page-content-title {
-  margin-left: 50px;
-  margin-right: 50px;
-  padding-top: 5px;
+
+  margin-left: 7%;
+  margin-right: 7%;
+  padding-bottom: 30px;
+}
+
+.home-page-content-title-col-12 {
+  margin-left: 3.5%;
+  margin-right: 3.5%;
   padding-bottom: 30px;
 }
 
@@ -171,15 +179,48 @@ body {
   padding-left: 15px;
   font-size: 15px;
   height: 40px;
+  width: 100%;
+}
+
+
+//////////Date picker//////////
+.fb-date-picker {
+  padding-left: 15px;
+  height: 40px;
+  width: 100%;
+}
+
+:where(.css-dev-only-do-not-override-as0kqc).ant-picker-large .ant-picker-input>input {
+    font-size: 15px;
+}
+///////////////////////////////
+
+.home-page-content-title DatePicker {
+  padding-left: 15px;
+  font-size: 15px;
+  height: 40px;
+  width: 100%;
+}
+
+.home-page-content-title-col-12 Input {
+  padding-left: 15px;
+  font-size: 15px;
+  height: 40px;
   width: 95%;
 }
 
 
 .home-page-content-title TextArea {
-  
   padding-left: 15px;
   height: 50px;
-  width: 95%;
+  width: 100%;
+  font-size: 15px;
+  font-family: 'Open Sans', sans-serif;
+}
+.home-page-content-title-col-12 TextArea {
+  padding-left: 15px;
+  height: 50px;
+  width: 100%;
   font-size: 15px;
   font-family: 'Open Sans', sans-serif;
 }
@@ -203,13 +244,27 @@ body {
   font-family: 'Open Sans', sans-serif;
 }
 
+.home-page-content-title-col-12 p {
+  font-size: 15px;
+  font-family: 'Open Sans', sans-serif;
+}
+
 .home-page-content-title h5 {
+  font-size: 16px;
+  font-weight: bold;
+  font-family: 'Open Sans', sans-serif;
+}
+.home-page-content-title-col-12 h5 {
   font-size: 16px;
   font-weight: bold;
   font-family: 'Open Sans', sans-serif;
 }
 
 .home-page-content-title h5 span {
+  color: #ed1d24;
+}
+
+.home-page-content-title-col-12 h5 span {
   color: #ed1d24;
 }
 
@@ -236,7 +291,7 @@ body {
 
 .pagination {
   display: flex;
-  padding-left: 50px;
+  padding-left: 5%;
   align-items: center;
   margin-top: 20px;
 }
@@ -270,12 +325,12 @@ body {
 
 .ant-select-selection {
   padding: 0;
-  width: 250px;
+  width: 100%;
 }
 .ant-select-selection-item {
   padding: 0;
   height: 50px;
-
+  font-size: 15px;
 }
 
 .page-link {
@@ -782,7 +837,6 @@ body {
   }
   .home-page-content-title {
     margin-left: 30px;
-    margin-right: 30px;
     padding-top: 5px;
     padding-bottom: 5px;
   }
@@ -801,7 +855,6 @@ body {
     margin-left: 15px;
     padding-left: 15px;
     height: 50px;
-    width: 95%;
   }
   .home-page-content-title h5 {
     font-size: 14px;
@@ -809,6 +862,35 @@ body {
     font-family: 'Open Sans', sans-serif;
   }
   .home-page-content-title h5 span {
+    color: #ed1d24;
+  }
+   .home-page-content-title-col-12 {
+    margin-left: 30px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .home-page-content-title-col-12 p {
+    font-size: 14px;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .home-page-content-title-col-12 Input {
+    margin-left: 10px;
+    padding-left: 15px;
+    height: 35px;
+    width: 95%;
+  }
+
+  .home-page-content-title-col-12 TextArea {
+    margin-left: 15px;
+    padding-left: 15px;
+    height: 50px;
+  }
+  .home-page-content-title-col-12 h5 {
+    font-size: 14px;
+    font-weight: bold;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .home-page-content-title-col-12 h5 span {
     color: #ed1d24;
   }
   .ant-select-selection {
@@ -1030,7 +1112,6 @@ body {
     margin-left: 15px;
     padding-left: 15px;
     height: 50px;
-    width: 95%;
     font-size: 14px;
     font-family: 'Open Sans', sans-serif;
   }
@@ -1040,6 +1121,38 @@ body {
     font-family: 'Open Sans', sans-serif;
   }
   .home-page-content-title h5 span {
+    color: #ed1d24;
+  }
+  .home-page-content-title-col-12 {
+    margin-left: 30px;
+    margin-right: 30px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .home-page-content-title-col-12 p {
+    font-size: 14px;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .home-page-content-title-col-12 Input {
+    margin-left: 10px;
+    padding-left: 15px;
+    height: 35px;
+    width: 95%;
+
+  }
+  .home-page-content-title-col-12 TextArea {
+    margin-left: 15px;
+    padding-left: 15px;
+    height: 50px;
+    font-size: 14px;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .home-page-content-title-col-12 h5 {
+    font-size: 14px;
+    font-weight: bold;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .home-page-content-title-col-12 h5 span {
     color: #ed1d24;
   }
   .ant-select-selection {

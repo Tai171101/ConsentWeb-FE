@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Checkbox, Input, Modal, Radio, Select, Space, Upload } from 'antd'
+import { Button, Checkbox, Modal, Radio, Space, Upload } from 'antd'
 import { ClearOutlined, UploadOutlined } from '@ant-design/icons'
 import TextArea from 'antd/es/input/TextArea'
 import axios from 'axios'
@@ -11,6 +11,8 @@ import MAP_Footer from '../Layout/MAP_Footer'
 import MAP_Header from '../Layout/MAP_Header'
 import MAP_Input from '../Layout/MAP_Input'
 import MAP_Select from '../Layout/MAP_Select'
+import MAP_DatePicker from '../Layout/MAP_DatePicker'
+import moment from 'moment'
 
 const FeedbackForm = () => {
   const ui = useUI()
@@ -102,10 +104,7 @@ const FeedbackForm = () => {
     requestInput: false
   })
 
-  const [selectedLanguage, setSelectedLanguage] = useState('English')
-  const [inputPlaceholderLanguage, setinputPlaceholderLanguage] = useState('Enter your answer')
-  const [selectPlaceholderLanguage, setSelectPlaceholderLanguage] = useState('Select your answer')
-  const [selectedNull, setSelectedNull] = useState('This field is required')
+  const selectedNull = 'This field is required'
   const [value, setValue] = useState(0)
   const [showNotePage1, setShowNotePage1] = useState(false)
   const [showNotePage2, setShowNotePage2] = useState(false)
@@ -124,29 +123,38 @@ const FeedbackForm = () => {
     productInput: null,
     quantityInput: null,
     batchNumberInput: null,
-    manufacturingDateInput: null
+    manufacturingDateInput: null,
+    issueDescriptionInput: null,
+    requestInput: null
   })
   const [inputValuesPage3, setInputValuesPage3] = useState({
-    issueDescriptionInput: null,
-    requestInput: null,
     policyChecked: false
   })
 
-  const handleAutoFillData = async () => {
-    await setInputValuesPage1({
-      nameInput: 'Nguyen Van A',
-      phoneInput: '123456879',
-      codeInput: '+1',
-      emailInput: 'email@gmail.com',
-      regionInput: 'Canada',
+  const handleAutoFillData = () => {
+    setInputValuesPage1({
+      nameInput: 'Đình Thảo An',
+      phoneInput: '094123456',
+      codeInput: '+84',
+      emailInput: 'example@gmail.com',
+      regionInput: 'Vietnamese',
       companyInput: 'SBT',
       youareInput: 'Retailer'
     })
-    console.log('Data autofilled!')
-  }
+    setValue(1)
 
-  const handleConsoleLog = () => {
-    console.log(inputValuesPage1)
+    setInputValuesPage2({
+      productInput: 'MOTUL MOTYLGEAR 75W-85',
+      quantityInput: '123',
+      batchNumberInput: '102718',
+      manufacturingDateInput: moment(),
+      issueDescriptionInput:
+        'When attempting to upload a file larger than 10MB in the "File Upload" section, the process hangs indefinitely without providing a clear error message. Smaller files upload successfully, suggesting a file size restriction is in place but not communicated to the user.',
+      requestInput:
+        'To enhance user experience, especially for those working in low-light environments, we request the addition of a dark mode feature. This mode should include a toggle option in the settings menu, allowing users to switch between light and dark themes. '
+    })
+
+    console.log('Data autofilled!')
   }
 
   const showModalPolicy = () => {
@@ -155,19 +163,6 @@ const FeedbackForm = () => {
 
   const handleCancelModalPolicy = () => {
     setIsModalOpenPolicy(false)
-  }
-
-  const handleSelectChangeLanguage = (value) => {
-    setSelectedLanguage(value)
-    if (value === 'Vietnamese') {
-      setinputPlaceholderLanguage('Nhập câu trả lời của bạn')
-      setSelectPlaceholderLanguage('Chọn câu trả lời của bạn')
-      setSelectedNull('Câu trả lời bắt buộc.')
-    } else if (value === 'English') {
-      setinputPlaceholderLanguage('Enter your answer')
-      setSelectPlaceholderLanguage('Select your answer')
-      setSelectedNull('Answer is required.')
-    }
   }
 
   const handleCheckboxChange = (e) => {
@@ -286,8 +281,7 @@ const FeedbackForm = () => {
         manufacturingDateInput: inputValuesPage2.manufacturingDateInput,
         issueDescriptionInput: inputValuesPage3.issueDescriptionInput,
         requestInput: inputValuesPage3.requestInput,
-        attachmentsbase64: uploadbase64,
-        language: selectedLanguage
+        attachmentsbase64: uploadbase64
       }
 
       const response = await axios({
@@ -402,6 +396,11 @@ const FeedbackForm = () => {
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
     setInputCheckEmail(emailPattern.test(email))
     return emailPattern.test(email)
+  }
+
+  const onChangeDatePicker = (date, dateString) => {
+    console.log(date, dateString)
+    handleInputChange('manufacturingDateInput', dateString)
   }
 
   const renderNoteNull = (inputName) => {
@@ -590,6 +589,7 @@ const FeedbackForm = () => {
                 display: 'flex',
                 width: '100%',
                 height: '30%',
+                paddingLeft: 0,
                 justifyContent: 'flex-start'
               }}>
               <div className="col-6">
@@ -686,12 +686,7 @@ const FeedbackForm = () => {
           <MAP_Header></MAP_Header>
           <div className="home-page-content">
             <div className="home-page-title-language-selector" style={{ color: 'white' }}>
-              <Button onClick={handleConsoleLog} icon={<ClearOutlined />}>
-                Log
-              </Button>
-              <Button onClick={handleAutoFillData} icon={<ClearOutlined />}>
-                Auto fill
-              </Button>
+              <Button onClick={handleAutoFillData}>Auto fill data (for DEV)</Button>
               {isSmallScreen ? (
                 <Button onClick={showModal} icon={<ClearOutlined />}></Button>
               ) : (
@@ -706,60 +701,69 @@ const FeedbackForm = () => {
               Required
             </p>
             {currentPage === 1 && (
-              <div>
-                <MAP_Input
-                  question="1. Your name:"
-                  required={true}
-                  field="nameInput"
-                  value={inputValuesPage1}
-                  handleInputChange={handleInputChange}
-                  renderNoteNull={renderNoteNull}></MAP_Input>
+              <div className="container">
+                <div className="row">
+                  <div className="col-6">
+                    <MAP_Input
+                      question="1. Your name:"
+                      required={true}
+                      field="nameInput"
+                      value={inputValuesPage1}
+                      handleInputChange={handleInputChange}
+                      renderNoteNull={renderNoteNull}
+                      tabIndex={1}></MAP_Input>
 
-                <MAP_Select
-                  question="2. Your country:"
-                  required={true}
-                  field="regionInput"
-                  value={inputValuesPage1}
-                  handleInputChange={handleInputChange}
-                  renderNoteNull={renderNoteNull}
-                  setInputValuesPage1={setInputValuesPage1}
-                  array={itemRegion}></MAP_Select>
+                    <MAP_Input
+                      question="3. Email:"
+                      required={true}
+                      field="emailInput"
+                      value={inputValuesPage1}
+                      handleInputChange={handleInputChange}
+                      renderNoteNull={renderNoteNull}
+                      inputCheckEmail={inputCheckEmail}
+                      tabIndex={3}></MAP_Input>
 
-                <MAP_Input
-                  question="3. Email:"
-                  required={true}
-                  field="emailInput"
-                  value={inputValuesPage1}
-                  handleInputChange={handleInputChange}
-                  renderNoteNull={renderNoteNull}
-                  inputCheckEmail={inputCheckEmail}></MAP_Input>
-
-                <MAP_Input
-                  question="4. Mobile number:"
-                  required={true}
-                  field="phoneInput"
-                  value={inputValuesPage1}
-                  handleInputChange={handleInputChange}
-                  renderNoteNull={renderNoteNull}
-                  inputCheckEmail={inputCheckEmail}></MAP_Input>
-
-                <MAP_Input
-                  question="5. Company name"
-                  required={true}
-                  field="companyInput"
-                  value={inputValuesPage1}
-                  handleInputChange={handleInputChange}
-                  renderNoteNull={renderNoteNull}></MAP_Input>
-
-                <MAP_Select
-                  question="6. You are:"
-                  required={true}
-                  field="youareInput"
-                  value={inputValuesPage1}
-                  handleInputChange={handleInputChange}
-                  renderNoteNull={renderNoteNull}
-                  setInputValuesPage1={setInputValuesPage1}
-                  array={itemYouAre}></MAP_Select>
+                    <MAP_Select
+                      question="5. You are:"
+                      required={true}
+                      field="youareInput"
+                      value={inputValuesPage1}
+                      handleInputChange={handleInputChange}
+                      renderNoteNull={renderNoteNull}
+                      setInputValuesPage1={setInputValuesPage1}
+                      array={itemYouAre}
+                      tabIndex={5}></MAP_Select>
+                  </div>
+                  <div className="col-6">
+                    <MAP_Select
+                      question="2. Your country:"
+                      required={true}
+                      field="regionInput"
+                      value={inputValuesPage1}
+                      handleInputChange={handleInputChange}
+                      renderNoteNull={renderNoteNull}
+                      setInputValuesPage1={setInputValuesPage1}
+                      array={itemRegion}
+                      tabIndex={2}></MAP_Select>
+                    <MAP_Input
+                      question="4. Mobile number:"
+                      required={true}
+                      field="phoneInput"
+                      value={inputValuesPage1}
+                      handleInputChange={handleInputChange}
+                      renderNoteNull={renderNoteNull}
+                      inputCheckEmail={inputCheckEmail}
+                      tabIndex={4}></MAP_Input>
+                    <MAP_Input
+                      question="6. Company name"
+                      required={true}
+                      field="companyInput"
+                      value={inputValuesPage1}
+                      handleInputChange={handleInputChange}
+                      renderNoteNull={renderNoteNull}
+                      tabIndex={6}></MAP_Input>
+                  </div>
+                </div>
 
                 <nav>
                   <ul className="pagination">
@@ -781,14 +785,16 @@ const FeedbackForm = () => {
             )}
             {currentPage === 2 && (
               <div>
-                <div className="home-page-content-title">
+                <div className="home-page-content-title-col-12">
                   <div className="feedback-topic-radio-container">
                     <h5>
                       7. Feedback topic
                       <span> *</span>
                     </h5>
                     <Radio.Group className="home-page-radio" onChange={onChangeValue} value={value}>
-                      <Space direction="vertical">
+                      <Space
+                        direction="horizontal"
+                        style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
                         {itemRadio.map((option) => (
                           <Radio
                             className="home-page-content-radio"
@@ -802,41 +808,79 @@ const FeedbackForm = () => {
                     {renderRadioNull(value)}
                   </div>
                 </div>
+                <div className="home-page-content-title-col-12">
+                  <h5>
+                    8. Issue description (max 255 characters):
+                    <span> *</span>
+                  </h5>
+                  <TextArea
+                    autoSize={{ minRows: 3, maxRows: 3 }}
+                    onChange={(e) => handleInputChange('issueDescriptionInput', e.target.value)}
+                    maxLength={255}
+                    value={inputValuesPage2.issueDescriptionInput}
+                    placeholder="Input your answer"
+                    tabIndex={8}
+                  />
+                  {renderNoteNull('issueDescriptionInput')}
+                </div>
+                <div className="home-page-content-title-col-12">
+                  <h5>
+                    9. Your request/suggestion (max 255 characters):
+                    <span> *</span>
+                  </h5>
+                  <TextArea
+                    autoSize={{ minRows: 3, maxRows: 3 }}
+                    onChange={(e) => handleInputChange('requestInput', e.target.value)}
+                    maxLength={255}
+                    value={inputValuesPage2.requestInput}
+                    placeholder="Input your answer"
+                    tabIndex={9}
+                  />
+                  {renderNoteNull('requestInput')}
+                </div>
                 {value === 1 && (
-                  <div>
-                    <div className="home-page-content-title">
-                      <h5>8. Product Name:</h5>
-                      <Input
-                        placeholder={inputPlaceholderLanguage}
-                        value={inputValuesPage2.productInput}
-                        onChange={(e) => handleInputChange('productInput', e.target.value)}></Input>
-                    </div>
-                    <div className="home-page-content-title">
-                      <h5>9. Quantity:</h5>
-                      <Input
-                        placeholder={inputPlaceholderLanguage}
-                        value={inputValuesPage2.quantityInput}
-                        onChange={(e) =>
-                          handleInputChange('quantityInput', e.target.value)
-                        }></Input>
-                    </div>
-                    <div className="home-page-content-title">
-                      <h5>10. Batch number:</h5>
-                      <Input
-                        placeholder={inputPlaceholderLanguage}
-                        value={inputValuesPage2.batchNumberInput}
-                        onChange={(e) =>
-                          handleInputChange('batchNumberInput', e.target.value)
-                        }></Input>
-                    </div>
-                    <div className="home-page-content-title">
-                      <h5>11. Manufacturing date:</h5>
-                      <Input
-                        placeholder={inputPlaceholderLanguage}
-                        value={inputValuesPage2.manufacturingDateInput}
-                        onChange={(e) =>
-                          handleInputChange('manufacturingDateInput', e.target.value)
-                        }></Input>
+                  <div className="container">
+                    <div className="row" style={{ paddingLeft: 0 }}>
+                      <div className="col-6">
+                        <MAP_Input
+                          question="10. Product Name:"
+                          required={false}
+                          field="productInput"
+                          value={inputValuesPage2}
+                          handleInputChange={handleInputChange}
+                          tabIndex={10}></MAP_Input>
+                        <MAP_Input
+                          question="12. Batch number:"
+                          required={false}
+                          field="batchNumberInput"
+                          value={inputValuesPage2}
+                          handleInputChange={handleInputChange}
+                          tabIndex={12}></MAP_Input>
+                      </div>
+                      <div className="col-6">
+                        <MAP_Input
+                          question="11. Quantity:"
+                          required={false}
+                          field="quantityInput"
+                          value={inputValuesPage2}
+                          handleInputChange={handleInputChange}
+                          tabIndex={11}></MAP_Input>
+
+                        <MAP_DatePicker
+                          question="13. Manufacturing date:"
+                          required={false}
+                          field="manufacturingDateInput"
+                          value={inputValuesPage2}
+                          onChangeDatePicker={onChangeDatePicker}
+                          tabIndex={13}></MAP_DatePicker>
+
+                        {/* <MAP_Input
+                          question="11. Manufacturing date:"
+                          required={false}
+                          field="manufacturingDateInput"
+                          value={inputValuesPage2}
+                          handleInputChange={handleInputChange}></MAP_Input> */}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -864,99 +908,28 @@ const FeedbackForm = () => {
             )}
             {currentPage === 3 && (
               <div>
-                {value === 1 && (
-                  <div>
-                    <div className="home-page-content-title">
-                      <h5>
-                        12. Attachment (Word, Excel, PDF, Picture, Video, max 10MB/file, max 5
-                        files):
-                      </h5>
-                      <Upload {...propsUpload}>
-                        <Button icon={<UploadOutlined />}>Upload file</Button>
-                      </Upload>
-                    </div>
-                    <div className="home-page-content-title">
-                      <h5>
-                        13. Issue description:
-                        <span> *</span>
-                      </h5>
-                      <TextArea
-                        autoSize={{ minRows: 3, maxRows: 3 }}
-                        onChange={(e) => handleInputChange('issueDescriptionInput', e.target.value)}
-                        maxLength={255}
-                        value={inputValuesPage3.issueDescriptionInput}
-                        placeholder={inputPlaceholderLanguage}
-                      />
-                      {renderNoteNull('issueDescriptionInput')}
-                    </div>
-                    <div className="home-page-content-title">
-                      <h5>
-                        14. Your request/suggestion
-                        <span> *</span>
-                      </h5>
-                      <TextArea
-                        autoSize={{ minRows: 3, maxRows: 3 }}
-                        onChange={(e) => handleInputChange('requestInput', e.target.value)}
-                        maxLength={255}
-                        value={inputValuesPage3.requestInput}
-                        placeholder={inputPlaceholderLanguage}
-                      />
-                      {renderNoteNull('requestInput')}
-                    </div>
+                <div>
+                  <div className="home-page-content-title-col-12">
+                    <h5>
+                      {value === 1 ? '13. Attachment' : '10. Attachment'} (Word, Excel, PDF,
+                      Picture, Video, max 10MB/file, max 5 files):
+                    </h5>
+                    <Upload {...propsUpload}>
+                      <Button icon={<UploadOutlined />}>Upload file</Button>
+                    </Upload>
+                    <br></br>
+                    <Checkbox onChange={handleCheckboxChange}>
+                      I have read and agree to{' '}
+                      <span className="terms-policy" onClick={showModalPolicy}>
+                        Motul Asia Pacific Pte. Ltd.’s Terms of Service &
+                      </span>{' '}
+                      <span className="privacy-policy" onClick={showModalPolicy}>
+                        Privacy Policy
+                      </span>
+                    </Checkbox>
+                    {renderNoteNull('policyChecked')}
                   </div>
-                )}
-                {(value === 2 || value === 3 || value === 4) && (
-                  <div>
-                    <div className="home-page-content-title">
-                      <h5>
-                        8. Attachment (Word, Excel, PDF, Picture, Video, max 10MB/file, max 5
-                        files):
-                      </h5>
-                      <Upload {...propsUpload}>
-                        <Button icon={<UploadOutlined />}>Upload file</Button>
-                      </Upload>
-                    </div>
-                    <div className="home-page-content-title">
-                      <h5>
-                        9. Issue description:
-                        <span> *</span>
-                      </h5>
-                      <TextArea
-                        autoSize={{ minRows: 3, maxRows: 3 }}
-                        onChange={(e) => handleInputChange('issueDescriptionInput', e.target.value)}
-                        value={inputValuesPage3.issueDescriptionInput}
-                        maxLength={255}
-                        placeholder={inputPlaceholderLanguage}
-                      />
-                      {renderNoteNull('issueDescriptionInput')}
-                    </div>
-                    <div className="home-page-content-title">
-                      <h5>
-                        10. Your request/suggestion:
-                        <span> *</span>
-                      </h5>
-                      <TextArea
-                        autoSize={{ minRows: 3, maxRows: 3 }}
-                        onChange={(e) => handleInputChange('requestInput', e.target.value)}
-                        value={inputValuesPage3.requestInput}
-                        maxLength={255}
-                        placeholder={inputPlaceholderLanguage}
-                      />
-                      {renderNoteNull('requestInput')}
-                      <br></br>
-                      <Checkbox onChange={handleCheckboxChange}>
-                        I have read and agree to{' '}
-                        <span className="terms-policy" onClick={showModalPolicy}>
-                          Motul Asia Pacific Pte. Ltd.’s Terms of Service &
-                        </span>{' '}
-                        <span className="privacy-policy" onClick={showModalPolicy}>
-                          Privacy Policy
-                        </span>
-                      </Checkbox>
-                      {renderNoteNull('policyChecked')}
-                    </div>
-                  </div>
-                )}
+                </div>
 
                 <ReCAPTCHA
                   className="home-page-captcha"
