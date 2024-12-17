@@ -2,7 +2,7 @@ import Compressor from 'compressorjs'
 import _ from 'lodash'
 import moment from 'moment'
 import dayjs from './dayjs'
-import { read, utils, writeFile } from 'xlsx'
+import { utils, writeFile } from 'xlsx'
 
 export function handleError(error, from) {
   let message = ''

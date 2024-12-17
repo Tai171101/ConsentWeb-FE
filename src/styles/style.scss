@@ -153,14 +153,14 @@ body {
 
 .home-page-content-title {
 
-  margin-left: 7%;
-  margin-right: 7%;
+  margin-left: 10%;
+  margin-right: 10%;
   padding-bottom: 30px;
 }
 
 .home-page-content-title-col-12 {
-  margin-left: 3.5%;
-  margin-right: 3.5%;
+  margin-left: 5%;
+  margin-right: 5%;
   padding-bottom: 30px;
 }
 
@@ -273,12 +273,111 @@ body {
 }
 
 .home-page-content-radio {
-  font-size: 16px;
+  font-size: 15px;
   padding-top: 10px;
   padding-bottom: 10px;
   margin-left: 20px;
   margin-right: 20px;
 }
+
+/* Global hover effect for Ant Design components */
+/* Global hover effect for Ant Design components */
+.ant-radio-button-input:hover,
+.ant-radio-wrapper:hover,
+.ant-checkbox-input:hover,
+.ant-switch-inner:hover,
+.ant-modal .ant-modal-content:hover,
+.ant-popover-inner:hover,
+.ant-tag:hover,
+
+.ant-input:hover,
+.ant-input:focus,
+.ant-upload:hover, /* Targets the upload button hover state */
+.ant-upload-list-item:hover {
+  border-color: #ed1d24 !important; /* Change to your desired color */
+}
+
+.ant-checkbox-input:focus + .ant-checkbox-inner {
+  border-color: #ed1d24 !important; /* Viền khi focus */
+}
+
+
+/* Khi hover DatePicker */
+.ant-picker:hover {
+  border-color: #ed1d24 !important; /* Đổi màu viền khi hover */
+}
+
+/* Khi focus DatePicker */
+.ant-picker-focused {
+  border-color: #ed1d24 !important; /* Đổi màu viền khi focus */
+}
+
+.ant-picker-cell-selected .ant-picker-cell-inner {
+  background-color: #ed1d24 !important; /* Màu nền ngày được chọn */
+  color: white !important; /* Màu chữ ngày được chọn */
+  border-radius: 50%; /* Bo tròn giống thiết kế mặc định */
+}
+
+.ant-picker-cell-today .ant-picker-cell-inner::before {
+  border-color: #ed1d24 !important;
+}
+
+.ant-picker-cell-today .ant-picker-cell-inner::after {
+  border-color: #ed1d24 !important;
+}
+
+/* Khi hover Checkbox */
+.ant-checkbox-wrapper:hover .ant-checkbox-inner {
+  border-color: #ed1d24 !important; /* Viền khi hover */
+}
+
+/* Khi Checkbox được chọn */
+.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #ed1d24 !important; /* Màu nền khi chọn */
+  border-color: #ed1d24 !important; /* Viền khi chọn */
+}
+
+
+/* Khi Radio được focus */
+.ant-radio-input:focus + .ant-radio-inner {
+  border-color: #ed1d24 !important; /* Thay đổi màu viền */
+}
+
+/* Khi hover Radio */
+.ant-radio-wrapper:hover .ant-radio-inner {
+  border-color: #ed1d24 !important; /* Màu viền khi hover */
+}
+
+/* Khi Radio được chọn */
+.ant-radio-checked .ant-radio-inner {
+  border-color: #ed1d24 !important; /* Màu viền khi được chọn */
+  background-color: #ed1d24 !important; /* Màu nền khi được chọn */
+}
+
+.ant-btn:hover{
+  color: black!important;
+  background-color: #d3d4d5!important;
+  border-color: #d3d4d5 !important;
+}
+.ant-select-focused .ant-select-selector {
+  border-color: #ed1d24 !important; /* Màu viền khi focus */
+}
+
+.ant-select:hover .ant-select-selector {
+  border-color: #ed1d24 !important; /* Màu viền khi hover */
+}
+
+/* Specifically target the hover state of the upload button */
+.ant-upload-select {
+  border-color: #ed1d24 !important;
+}
+
+/* Change text color of the upload button when hovered */
+.ant-upload .ant-upload-text:hover {
+  color: #ed1d24 !important; /* Change text color to red */
+}
+
+
 
 .feedback-topic-radio-container {
   display: flex;
@@ -298,8 +397,6 @@ body {
 
 .pagination button {
   border: 1px solid #ddd;
-  // background-color: #fff;
-  // color: #586688;
   font-size: 16px;
   padding: 8px 16px;
   margin: 0 5px;
@@ -548,8 +645,8 @@ body {
 
 @media (max-width: 768px) {
   .home-page {
-    padding-left: 10%;
-    padding-right: 10%;
+    padding-left: 5%;
+    padding-right: 5%;
   }
   .home-page-start {
     padding-top: 80px;
@@ -666,6 +763,7 @@ body {
   .home-page {
     padding-left: 5%;
     padding-right: 5%;
+    padding-top: 50px !important;
   }
   .home-page-start {
     padding-top: 80px;
@@ -738,9 +836,7 @@ body {
   }
   .pagination button {
     border: 1px solid #ddd;
-    background-color: #fff;
-    color: #586688;
-    font-size: 15px;
+    font-size: 13px;
     padding: 8px 16px;
     margin: 0 5px;
     cursor: pointer;
@@ -768,20 +864,18 @@ body {
 
 .fb-footer-content {
   background-color: rgba(231, 234, 240, 0.95);
-  margin-top: 2px;
+  margin-top: 3px;
   padding-bottom: 20px;
   border-end-end-radius: 5px;
   border-end-start-radius: 5px;
   margin-bottom: 0;
-  font-size: 15px;
-  font-family: 'Open Sans', sans-serif;
 
   p {
     display: flex;
     flex-direction: column;
-    padding: 5px 30px 30px; /* Gộp padding-top, padding-left, và padding-right */
+    padding: 2px 15 15; /* Gộp padding-top, padding-left, và padding-right */
     margin: 0;
-    font-size: 14px; /* Kích thước riêng cho <p> */
+    font-size: 12px; /* Kích thước riêng cho <p> */
   }
 }
 
@@ -865,7 +959,7 @@ body {
     color: #ed1d24;
   }
    .home-page-content-title-col-12 {
-    margin-left: 30px;
+    margin-left: 15px;
     padding-top: 5px;
     padding-bottom: 5px;
   }
@@ -881,9 +975,10 @@ body {
   }
 
   .home-page-content-title-col-12 TextArea {
-    margin-left: 15px;
+    margin-left: 0;
     padding-left: 15px;
     height: 50px;
+    font-size: 13px;
   }
   .home-page-content-title-col-12 h5 {
     font-size: 14px;
@@ -899,7 +994,7 @@ body {
     margin-left: 10px;
   }
   .home-page-content-radio {
-    font-size: 14px;
+    font-size: 13px;
     padding-top: 5px;
     padding-bottom: 0px;
     margin-left: 10px;
@@ -994,9 +1089,6 @@ body {
   }
   .pagination button {
     border: 1px solid #ddd;
-    background-color: #fff;
-    color: #586688;
-    font-size: 15px;
     padding: 8px 16px;
     margin: 0 5px;
     cursor: pointer;
@@ -1123,38 +1215,7 @@ body {
   .home-page-content-title h5 span {
     color: #ed1d24;
   }
-  .home-page-content-title-col-12 {
-    margin-left: 30px;
-    margin-right: 30px;
-    padding-top: 5px;
-    padding-bottom: 5px;
-  }
-  .home-page-content-title-col-12 p {
-    font-size: 14px;
-    font-family: 'Open Sans', sans-serif;
-  }
-  .home-page-content-title-col-12 Input {
-    margin-left: 10px;
-    padding-left: 15px;
-    height: 35px;
-    width: 95%;
-
-  }
-  .home-page-content-title-col-12 TextArea {
-    margin-left: 15px;
-    padding-left: 15px;
-    height: 50px;
-    font-size: 14px;
-    font-family: 'Open Sans', sans-serif;
-  }
-  .home-page-content-title-col-12 h5 {
-    font-size: 14px;
-    font-weight: bold;
-    font-family: 'Open Sans', sans-serif;
-  }
-  .home-page-content-title-col-12 h5 span {
-    color: #ed1d24;
-  }
+  
   .ant-select-selection {
     padding: 0;
     width: 200px;

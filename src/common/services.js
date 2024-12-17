@@ -125,6 +125,23 @@ export const getItemsService = async (
     }
   })
 
+export const getItemsPublicService = async (
+  list,
+  { filter = '', orderBy = '', select = '', expand = '', top = config.PAGE_SIZE } = {}
+) =>
+  fetchAuth({
+    url: '/Sharepoints/public',
+    params: {
+      url:
+        endpoints.getItems(list.site, list.listName) +
+        `?$expand=${expand}&$select=${select}&$filter=${filter}&$orderby=${orderBy}&$top=${top}`
+    },
+    method: 'get',
+    headers: {
+      Accept: 'application/json;odata=nometadata'
+    }
+  })
+
 export const getNextLinkService = async (url) =>
   fetchAuth({
     url: '/Sharepoints/',

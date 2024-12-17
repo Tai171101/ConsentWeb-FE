@@ -30,7 +30,11 @@ const MAP_Input = ({
       </h5>
       {field === 'phoneInput' ? (
         <div style={{ display: 'flex', gap: '0' }}>
-          <Input value={value.codeInput} readOnly style={{ width: '100px', marginRight: '10px' }} />
+          <Input
+            value={value.codeInput ? `+${value.codeInput}` : ''}
+            readOnly
+            style={{ width: '100px', marginRight: '10px' }}
+          />
           <Input
             placeholder="Input your answer"
             value={value[field]}

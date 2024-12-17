@@ -12,7 +12,9 @@ import MAP_Header from '../Layout/MAP_Header'
 import MAP_Input from '../Layout/MAP_Input'
 import MAP_Select from '../Layout/MAP_Select'
 import MAP_DatePicker from '../Layout/MAP_DatePicker'
-import moment from 'moment'
+import { getItemsPublicService } from '../../common/services'
+import lists from '../../common/lists'
+import MAP_TextArera from '../Layout/MAP_TextArera'
 
 const FeedbackForm = () => {
   const ui = useUI()
@@ -99,7 +101,7 @@ const FeedbackForm = () => {
     lotNumberInput: false,
     quantityInput: false
   })
-  const [inputDisplayStatusPage3, setInputDisplayStatusPage3] = useState({
+  const [inputDisplayStatusPage3] = useState({
     issueDescriptionInput: false,
     requestInput: false
   })
@@ -109,11 +111,14 @@ const FeedbackForm = () => {
   const [showNotePage1, setShowNotePage1] = useState(false)
   const [showNotePage2, setShowNotePage2] = useState(false)
   const [showNotePage3, setShowNotePage3] = useState(false)
+  const [dataCountry, setDataCountry] = useState([])
+  const [dataTypeUser, setDataTypeUser] = useState([])
+  const [dataPolicy, setDataPolicy] = useState([])
 
   const [inputValuesPage1, setInputValuesPage1] = useState({
     nameInput: null,
     phoneInput: null,
-    codeInput: null,
+    codeInput: '',
     emailInput: null,
     regionInput: null,
     companyInput: null,
@@ -123,7 +128,7 @@ const FeedbackForm = () => {
     productInput: null,
     quantityInput: null,
     batchNumberInput: null,
-    manufacturingDateInput: null,
+    manufacturingDateInput: '',
     issueDescriptionInput: null,
     requestInput: null
   })
@@ -135,19 +140,18 @@ const FeedbackForm = () => {
     setInputValuesPage1({
       nameInput: 'Đình Thảo An',
       phoneInput: '094123456',
-      codeInput: '+84',
+      codeInput: '84',
       emailInput: 'example@gmail.com',
       regionInput: 'Vietnamese',
       companyInput: 'SBT',
       youareInput: 'Retailer'
     })
     setValue(1)
-
     setInputValuesPage2({
       productInput: 'MOTUL MOTYLGEAR 75W-85',
       quantityInput: '123',
       batchNumberInput: '102718',
-      manufacturingDateInput: moment(),
+      // manufacturingDateInput: dayjs(moment()),
       issueDescriptionInput:
         'When attempting to upload a file larger than 10MB in the "File Upload" section, the process hangs indefinitely without providing a clear error message. Smaller files upload successfully, suggesting a file size restriction is in place but not communicated to the user.',
       requestInput:
@@ -176,14 +180,15 @@ const FeedbackForm = () => {
   const handleSubmit = () => {
     setShowNotePage3(true)
     if (
-      !inputValuesPage3.issueDescriptionInput ||
-      !inputValuesPage3.requestInput ||
+      !inputValuesPage2.issueDescriptionInput ||
+      !inputValuesPage2.requestInput ||
       !inputValuesPage3.policyChecked ||
       !isRecaptchaVerified
     ) {
+      ui.notiWarning('Please complete the required fields')
       return
     } else {
-      setCurrentPage(5)
+      setCurrentPage(4)
       runPowerAutomateAPI()
     }
   }
@@ -196,6 +201,49 @@ const FeedbackForm = () => {
   }
 
   const [fileList, setFileList] = useState([])
+
+  const getDataCountrySharepoint = async () => {
+    try {
+      const result = await getItemsPublicService(lists['MAP-Country'])
+      const formattedData = result.value.map((item) => ({
+        label: item.Name_ENG,
+        value: item.Name_ENG,
+        num_code: item.Number_Code
+      }))
+      await setDataCountry(formattedData)
+    } catch (error) {
+      console.error('Error fetching dataCountry:', error)
+    }
+  }
+  const getDataPolicySharepoint = async () => {
+    try {
+      const result = await getItemsPublicService(lists['MAP-Policy'])
+      await setDataPolicy(result.value)
+    } catch (error) {
+      console.error('Error fetching dataCountry:', error)
+    }
+  }
+  const getDataTypeUserSharepoint = async () => {
+    try {
+      const result = await getItemsPublicService(lists['MAP-TypeUser'])
+      const formattedData = result.value.map((item) => ({
+        label: item.Name_ENG,
+        value: item.ID
+      }))
+      await setDataTypeUser(formattedData)
+    } catch (error) {
+      console.error('Error fetching dataCountry:', error)
+    }
+  }
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await getDataCountrySharepoint()
+      await getDataTypeUserSharepoint()
+      await getDataPolicySharepoint()
+    }
+    fetchData()
+  }, [])
 
   const propsUpload = {
     onRemove: (file) => {
@@ -270,22 +318,23 @@ const FeedbackForm = () => {
     try {
       const requestData = {
         name: inputValuesPage1.nameInput,
-        phoneNumber: inputValuesPage1.phoneInput,
+        phoneNumber: `+${inputValuesPage1.codeInput}${inputValuesPage1.phoneInput}`,
         mail: inputValuesPage1.emailInput,
         region: inputValuesPage1.regionInput,
+        youareInput: inputValuesPage1.youareInput,
         company: inputValuesPage1.companyInput,
         productChoiceInput: valueToTextMapping[value] || value,
         productInput: inputValuesPage2.productInput,
         quantityInput: inputValuesPage2.quantityInput,
         batchNumberInput: inputValuesPage2.batchNumberInput,
         manufacturingDateInput: inputValuesPage2.manufacturingDateInput,
-        issueDescriptionInput: inputValuesPage3.issueDescriptionInput,
-        requestInput: inputValuesPage3.requestInput,
+        issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
+        requestInput: inputValuesPage2.requestInput,
         attachmentsbase64: uploadbase64
       }
 
       const response = await axios({
-        url: 'https://prod-25.southeastasia.logic.azure.com:443/workflows/44178760733749d3a35da8f308278abf/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=IzBiA8Ioz0dvNK8IArxoz7yBmg0uAI_8kIrawQnubpc',
+        url: 'https://prod-25.southeastasia.logic.azure.com:443/workflows/4aa3cdc8d5d749c0bd22f0679e270df8/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=egigN_pwNEEbUKlosTOZL3NcZFSf6n6DyiNvbVHWiJU',
         method: 'POST',
         data: requestData
       })
@@ -297,6 +346,11 @@ const FeedbackForm = () => {
     } catch (error) {
       console.error('An error occurred during the Power Automate API call:', error)
     }
+  }
+  const handleSpanPolicyClick = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    showModalPolicy()
   }
 
   const isVisiblePage1 = (inputName) => {
@@ -355,8 +409,8 @@ const FeedbackForm = () => {
         [fieldName]: value
       })
     } else if (fieldName === 'issueDescriptionInput' || fieldName === 'requestInput') {
-      setInputValuesPage3({
-        ...inputValuesPage3,
+      setInputValuesPage2({
+        ...inputValuesPage2,
         [fieldName]: value
       })
     }
@@ -382,8 +436,8 @@ const FeedbackForm = () => {
       }
     } else if (fieldName === 'issueDescriptionInput' || fieldName === 'requestInput') {
       if (isVisiblePage3(fieldName)) {
-        setInputDisplayStatusPage3({
-          ...inputDisplayStatusPage3,
+        setInputDisplayStatusPage2({
+          ...inputDisplayStatusPage2,
           [fieldName]: true
         })
       }
@@ -399,28 +453,31 @@ const FeedbackForm = () => {
   }
 
   const onChangeDatePicker = (date, dateString) => {
-    console.log(date, dateString)
     handleInputChange('manufacturingDateInput', dateString)
   }
 
   const renderNoteNull = (inputName) => {
     if (
-      inputName === 'nameInput' ||
-      inputName === 'emailInput' ||
-      inputName === 'phoneInput' ||
-      inputName === 'regionInput' ||
-      inputName === 'companyInput' ||
-      inputName === 'youareInput'
+      [
+        'nameInput',
+        'emailInput',
+        'phoneInput',
+        'regionInput',
+        'companyInput',
+        'youareInput'
+      ].includes(inputName)
     ) {
       if (showNotePage1 && !inputValuesPage1[inputName]) {
         return <p className="note-null">{selectedNull}</p>
       }
     }
-    if (
-      inputName === 'issueDescriptionInput' ||
-      inputName === 'requestInput' ||
-      inputName === 'policyChecked'
-    ) {
+    if (inputName === 'issueDescriptionInput' || inputName === 'requestInput') {
+      if (showNotePage2 && !inputValuesPage2[inputName]) {
+        return <p className="note-null">{selectedNull}</p>
+      }
+    }
+
+    if (inputName === 'policyChecked') {
       if (showNotePage3 && !inputValuesPage3[inputName]) {
         return <p className="note-null">{selectedNull}</p>
       }
@@ -484,70 +541,13 @@ const FeedbackForm = () => {
     }
   }
 
-  const itemRadio = [
+  const itemRadioLine1 = [
     { label: 'Product', value: 1 },
+    { label: 'Promotion program', value: 3 }
+  ]
+  const itemRadioLine2 = [
     { label: 'Service', value: 2 },
-    { label: 'Promotion program', value: 3 },
     { label: 'Others', value: 4 }
-  ]
-
-  const itemRegion = [
-    { label: 'Afghanistan', value: '+93' },
-    { label: 'Albania', value: '+355' },
-    { label: 'Algeria', value: '+213' },
-    { label: 'Andorra', value: '+376' },
-    { label: 'Angola', value: '+244' },
-    { label: 'Antigua and Barbuda', value: '+1-268' },
-    { label: 'Argentina', value: '+54' },
-    { label: 'Armenia', value: '+374' },
-    { label: 'Australia', value: '+61' },
-    { label: 'Austria', value: '+43' },
-    { label: 'Azerbaijan', value: '+994' },
-    { label: 'Bahamas', value: '+1-242' },
-    { label: 'Bahrain', value: '+973' },
-    { label: 'Bangladesh', value: '+880' },
-    { label: 'Barbados', value: '+1-246' },
-    { label: 'Belarus', value: '+375' },
-    { label: 'Belgium', value: '+32' },
-    { label: 'Belize', value: '+501' },
-    { label: 'Benin', value: '+229' },
-    { label: 'Bhutan', value: '+975' },
-    { label: 'Bolivia', value: '+591' },
-    { label: 'Bosnia and Herzegovina', value: '+387' },
-    { label: 'Botswana', value: '+267' },
-    { label: 'Brazil', value: '+55' },
-    { label: 'Brunei', value: '+673' },
-    { label: 'Bulgaria', value: '+359' },
-    { label: 'Burkina Faso', value: '+226' },
-    { label: 'Burundi', value: '+257' },
-    { label: 'Cabo Verde', value: '+238' },
-    { label: 'Cambodia', value: '+855' },
-    { label: 'Cameroon', value: '+237' },
-    { label: 'Canada', value: '+1' },
-    { label: 'Central African Republic', value: '+236' },
-    { label: 'Chad', value: '+235' },
-    { label: 'Chile', value: '+56' },
-    { label: 'China', value: '+86' },
-    { label: 'Colombia', value: '+57' },
-    { label: 'Comoros', value: '+269' },
-    { label: 'Congo (Congo-Brazzaville)', value: '+242' },
-    { label: 'Costa Rica', value: '+506' },
-    { label: 'Croatia', value: '+385' },
-    { label: 'Cuba', value: '+53' },
-    { label: 'Cyprus', value: '+357' },
-    { label: 'Czech Republic', value: '+420' },
-    { label: 'Denmark', value: '+45' },
-    { label: 'Djibouti', value: '+253' },
-    { label: 'Dominica', value: '+1-767' },
-    { label: 'Dominican Republic', value: '+1-809' },
-    { label: 'Ecuador', value: '+593' },
-    { label: 'Egypt', value: '+20' }
-  ]
-
-  const itemYouAre = [
-    { label: 'Retailer', value: '1' },
-    { label: 'Distributor', value: '2' },
-    { label: 'Internal Motul', value: '3' }
   ]
 
   const [isRecaptchaVerified, setIsRecaptchaVerified] = useState(false)
@@ -653,13 +653,13 @@ const FeedbackForm = () => {
               Your feedback has been sent to Motul. We will response as soon as possible. Thank you!
             </p>
             <nav>
-              <ul className="pagination">
-                <li>
-                  <MAP_Button
-                    content="Submit Other Feedback"
-                    type="white"
-                    func={showModalResubmit}></MAP_Button>
-                </li>
+              <ul
+                className="pagination"
+                style={{ width: '100%', display: 'flex', justifyContent: 'center', padding: '0' }}>
+                <MAP_Button
+                  content="Submit Other Feedback"
+                  type="red"
+                  func={showModalResubmit}></MAP_Button>
               </ul>
             </nav>
           </div>
@@ -731,7 +731,7 @@ const FeedbackForm = () => {
                       handleInputChange={handleInputChange}
                       renderNoteNull={renderNoteNull}
                       setInputValuesPage1={setInputValuesPage1}
-                      array={itemYouAre}
+                      array={dataTypeUser}
                       tabIndex={5}></MAP_Select>
                   </div>
                   <div className="col-6">
@@ -743,7 +743,7 @@ const FeedbackForm = () => {
                       handleInputChange={handleInputChange}
                       renderNoteNull={renderNoteNull}
                       setInputValuesPage1={setInputValuesPage1}
-                      array={itemRegion}
+                      array={dataCountry}
                       tabIndex={2}></MAP_Select>
                     <MAP_Input
                       question="4. Mobile number:"
@@ -791,53 +791,68 @@ const FeedbackForm = () => {
                       7. Feedback topic
                       <span> *</span>
                     </h5>
+
                     <Radio.Group className="home-page-radio" onChange={onChangeValue} value={value}>
-                      <Space
-                        direction="horizontal"
-                        style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                        {itemRadio.map((option) => (
-                          <Radio
-                            className="home-page-content-radio"
-                            value={option.value}
-                            key={option.value}>
-                            {option.label}
-                          </Radio>
-                        ))}
-                      </Space>
+                      <div className="container">
+                        <div className="row">
+                          <div className="col 6">
+                            <Space
+                              direction="vertical"
+                              style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+                              {itemRadioLine1.map((option) => (
+                                <Radio
+                                  style={{
+                                    paddingLeft: '20%',
+                                    width: '100%'
+                                  }}
+                                  className="home-page-content-radio"
+                                  value={option.value}
+                                  key={option.value}>
+                                  {option.label}
+                                </Radio>
+                              ))}
+                            </Space>
+                          </div>
+                          <div className="col 6">
+                            <Space
+                              direction="vertical"
+                              style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+                              {itemRadioLine2.map((option) => (
+                                <Radio
+                                  style={{
+                                    paddingLeft: '20%',
+                                    width: '100%'
+                                  }}
+                                  className="home-page-content-radio"
+                                  value={option.value}
+                                  key={option.value}>
+                                  {option.label}
+                                </Radio>
+                              ))}
+                            </Space>
+                          </div>
+                        </div>
+                      </div>
                     </Radio.Group>
                     {renderRadioNull(value)}
                   </div>
                 </div>
-                <div className="home-page-content-title-col-12">
-                  <h5>
-                    8. Issue description (max 255 characters):
-                    <span> *</span>
-                  </h5>
-                  <TextArea
-                    autoSize={{ minRows: 3, maxRows: 3 }}
-                    onChange={(e) => handleInputChange('issueDescriptionInput', e.target.value)}
-                    maxLength={255}
-                    value={inputValuesPage2.issueDescriptionInput}
-                    placeholder="Input your answer"
-                    tabIndex={8}
-                  />
-                  {renderNoteNull('issueDescriptionInput')}
-                </div>
-                <div className="home-page-content-title-col-12">
-                  <h5>
-                    9. Your request/suggestion (max 255 characters):
-                    <span> *</span>
-                  </h5>
-                  <TextArea
-                    autoSize={{ minRows: 3, maxRows: 3 }}
-                    onChange={(e) => handleInputChange('requestInput', e.target.value)}
-                    maxLength={255}
-                    value={inputValuesPage2.requestInput}
-                    placeholder="Input your answer"
-                    tabIndex={9}
-                  />
-                  {renderNoteNull('requestInput')}
-                </div>
+                <MAP_TextArera
+                  question="8. Issue description (max 255 characters):"
+                  required={true}
+                  field="issueDescriptionInput"
+                  value={inputValuesPage2}
+                  handleInputChange={handleInputChange}
+                  renderNoteNull={renderNoteNull}
+                  tabIndex={8}></MAP_TextArera>
+                <MAP_TextArera
+                  question="9. Your request/suggestion (max 255 characters):"
+                  required={true}
+                  field="requestInput"
+                  value={inputValuesPage2}
+                  handleInputChange={handleInputChange}
+                  renderNoteNull={renderNoteNull}
+                  tabIndex={10}></MAP_TextArera>
                 {value === 1 && (
                   <div className="container">
                     <div className="row" style={{ paddingLeft: 0 }}>
@@ -873,13 +888,6 @@ const FeedbackForm = () => {
                           value={inputValuesPage2}
                           onChangeDatePicker={onChangeDatePicker}
                           tabIndex={13}></MAP_DatePicker>
-
-                        {/* <MAP_Input
-                          question="11. Manufacturing date:"
-                          required={false}
-                          field="manufacturingDateInput"
-                          value={inputValuesPage2}
-                          handleInputChange={handleInputChange}></MAP_Input> */}
                       </div>
                     </div>
                   </div>
@@ -920,20 +928,21 @@ const FeedbackForm = () => {
                     <br></br>
                     <Checkbox onChange={handleCheckboxChange}>
                       I have read and agree to{' '}
-                      <span className="terms-policy" onClick={showModalPolicy}>
+                      <span className="terms-policy" onClick={handleSpanPolicyClick}>
                         Motul Asia Pacific Pte. Ltd.’s Terms of Service &
                       </span>{' '}
-                      <span className="privacy-policy" onClick={showModalPolicy}>
+                      <span className="privacy-policy" onClick={handleSpanPolicyClick}>
                         Privacy Policy
                       </span>
                     </Checkbox>
+
                     {renderNoteNull('policyChecked')}
                   </div>
                 </div>
 
                 <ReCAPTCHA
                   className="home-page-captcha"
-                  sitekey="6LfNFs4nAAAAADWqU8JwkeJF7ZQ6Hqg1ga4kBiDj"
+                  sitekey="6LeZIJ0qAAAAAJyPudECJr1C0GzDD1GZxjzFfn2V"
                   onChange={handleRecaptchaSuccess}
                 />
                 {renderCaptcha()}
@@ -957,58 +966,24 @@ const FeedbackForm = () => {
               title="Terms of Service & Privacy Policy"
               open={isModalOpenPolicy}
               onCancel={handleCancelModalPolicy}
-              bodyStyle={{ fontSize: '16px' }}
+              style={{ paddingTop: '20px', paddingBottom: '20px' }}
+              bodyStyle={{ fontSize: '15px', maxHeight: '80vh', overflowY: 'auto' }} // Thêm scroll cho nội dung dài
               centered
-              width={'80%'}
+              width={'90%'}
               footer={null}
               headerStyle={{ color: '#ed1d24', fontWeight: 'bold' }}>
-              <h5>1. GENERAL INFORMATION</h5>
-              <p>
-                This website, referred to as “the Site”, is owned and edited by{' '}
-                <strong>MOTUL ASIA PACIFIC PTE. LTD.</strong>, referred to as “MOTUL”, “us”, “we”,
-                and “our” in these Terms of Use.
-              </p>
-              <p>
-                These Terms of Use apply to any website, platforms, webpage, and application that
-                are owned and edited by MOTUL and its group of companies.
-              </p>
-              <p>IMPORTANT NOTICE:</p>
-              <p>
-                Your use of the Site is subject to the following Terms of use (“Terms of Use”) that
-                includes the following Content Terms and Conditions (“Content Terms and Conditions”)
-                and the following Privacy and Cookies Policy (“Privacy and Cookies Policy”) as well
-                as to all applicable laws, rules, acts, and regulations.
-              </p>
-              <p>
-                PLEASE READ THESE TERMS OF USE AS WELL AS THE CONTENT TERMS AND CONDITIONS AND THE
-                PRIVACY AND COOKIES POLICIES CAREFULLY BEFORE USING THE SITE, AS THEY EXPLAIN HOW
-                YOU ARE LICENSED TO USE THE SITE. IF YOU HAVE QUERIES CONCERNING THESE TERMS OF USE
-                YOU MAY CONTACT US AT <a href="mailto:privacy@MOTUL.com">privacy@MOTUL.com</a>
-              </p>
-              <p>
-                BY USING MOTUL YOU ARE TELLING US THAT YOU ACCEPT AND AGREE TO BE BOUND BY THESE
-                TERMS OF USE, THE CONTENT TERMS AND POLICIES AND THE PRIVACY AND COOKIES POLICIES.
-                IF YOU DO NOT ACCEPT OR UNDERSTAND THESE TERMS OF USE OR ANY PART OF THEM, YOU
-                SHOULD NOT USE OR ACCESS THE SITE OR ANY PART OF IT. THESE TERMS OF USE FORM A
-                LEGALLY BINDING AGREEMENT.
-              </p>
-              <p>
-                IF YOU ARE UNDER THE AGE OF 18 AND DO NOT UNDERSTAND THIS DOCUMENT PLEASE ASK A
-                PARENT OR GUARDIAN TO EXPLAIN ITS MEANING TO YOU. IF YOU ARE UNDER THE AGE OF 13 YOU
-                MAY NOT USE THE SITE.
-              </p>
-              <p>
-                When using the Site you are expected to comply with these Terms of Use, and we may,
-                in addition to any other legal right or remedy, revoke your access or delete the
-                content you uploaded for any breach of these Terms of Use.
-              </p>
-              <p>
-                We may update the Terms of Use from time to time and will bring any updates to your
-                attention. Your continued use of the Site will be deemed your acceptance of any
-                update to the Terms of Use.{' '}
-              </p>
-              <p>Publisher manager : Theodo, 48 boulevard des Batignolles, 75017 Paris </p>
+              {dataPolicy
+                .sort((a, b) => a.Order0 - b.Order0)
+                .map((policy, index) => (
+                  <div key={index}>
+                    <h5 style={{ marginBottom: '10px' }}>
+                      {`${policy.Order0}. ${policy.PolicyName}`}
+                    </h5>
+                    <div dangerouslySetInnerHTML={{ __html: `${policy.Description}` }}></div>
+                  </div>
+                ))}
             </Modal>
+
             <Modal
               title="Clear Form"
               open={isModalOpen}

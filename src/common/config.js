@@ -3,7 +3,7 @@ const config = {
   TIMEOUT: 50000,
   PAGE_SIZE: 500,
   TENANT_URL: 'https://motulap.sharepoint.com',
-  CUSTOMER_VOICE_SITE: 'https://motulap.sharepoint.com/sites/VILUBE-SCM-APPS/CustomerVoice',
+  MAP_CUSTOMER_VOICE_SITE: 'https://motulap.sharepoint.com/sites/MAP-CUSTOMERVOICE-APP',
   LAST_VERSION: '2023-07-08 12:47',
   IN_TEST: import.meta.env.VITE_IN_TEST
 }

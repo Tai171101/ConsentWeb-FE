@@ -36,6 +36,7 @@ const MAP_Select = ({
         tabIndex={tabIndex}
         fontSize="15px"
         showSearch
+        virtual
         filterOption={(input, option) =>
           option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
         }
@@ -43,12 +44,11 @@ const MAP_Select = ({
         options={array}
         className="ant-select-selection"
         onChange={(selectedValue, option) => {
-          console.log(option.label)
           if (field === 'regionInput') {
             setInputValuesPage1({
               ...value,
               ['regionInput']: option.label,
-              ['codeInput']: selectedValue
+              ['codeInput']: option.num_code
             })
           } else if (field === 'youareInput') {
             handleInputChange('youareInput', option.label)

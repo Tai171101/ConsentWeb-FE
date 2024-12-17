@@ -1,7 +1,6 @@
 import { DatePicker } from 'antd'
 import React from 'react'
 import PropTypes from '../../common/PropTypes'
-import moment from 'moment'
 
 const propTypes = {
   question: PropTypes.string,
@@ -17,12 +16,10 @@ const MAP_DatePicker = ({
   question,
   required,
   field,
-  value,
   onChangeDatePicker,
   renderNoteNull,
   tabIndex
 }) => {
-  console.log(value[field])
   return (
     <div>
       <div className="home-page-content-title">
@@ -35,10 +32,8 @@ const MAP_DatePicker = ({
           onChange={onChangeDatePicker}
           size="large"
           format="DD/MM/YYYY"
-          defaultValue={moment(value[field], 'DD/MM/YYYY')}
           tabIndex={tabIndex}
         />
-
         {required && renderNoteNull(field)}
       </div>
     </div>

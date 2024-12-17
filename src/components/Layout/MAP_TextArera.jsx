@@ -1,7 +1,45 @@
+import TextArea from 'antd/es/input/TextArea'
 import React from 'react'
+import PropTypes from '../../common/PropTypes'
 
-const MAP_TextArera = () => {
-  return <div></div>
+const propTypes = {
+  question: PropTypes.string,
+  required: PropTypes.bool,
+  value: PropTypes.object,
+  field: PropTypes.string,
+  handleInputChange: PropTypes.func,
+  renderNoteNull: PropTypes.func,
+  inputCheckEmail: PropTypes.bool,
+  tabIndex: PropTypes.number
 }
+
+const MAP_TextArera = ({
+  question,
+  required,
+  value,
+  field,
+  handleInputChange,
+  renderNoteNull,
+  tabIndex
+}) => {
+  return (
+    <div className="home-page-content-title-col-12">
+      <h5>
+        {question} {required && <span> *</span>}
+      </h5>
+      <TextArea
+        autoSize={{ minRows: 3, maxRows: 3 }}
+        onChange={(e) => handleInputChange(field, e.target.value)}
+        maxLength={255}
+        tabIndex={tabIndex}
+        value={value[field]}
+        placeholder="Input your answer"
+      />
+      {renderNoteNull(field)}
+    </div>
+  )
+}
+
+MAP_TextArera.propTypes = propTypes
 
 export default MAP_TextArera
