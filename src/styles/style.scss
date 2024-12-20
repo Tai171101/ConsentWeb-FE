@@ -988,11 +988,6 @@ body {
   .home-page-content-title-col-12 h5 span {
     color: #ed1d24;
   }
-  .ant-select-selection {
-    padding: 0;
-    width: 200px;
-    margin-left: 10px;
-  }
   .home-page-content-radio {
     font-size: 13px;
     padding-top: 5px;
@@ -1114,24 +1109,24 @@ body {
 }
 
 
-.fb-footer-content {
-  background-color: rgba(231, 234, 240, 0.95);
-  margin-top: 2px;
-  padding-bottom: 20px;
-  border-end-end-radius: 5px;
-  border-end-start-radius: 5px;
-  margin-bottom: 0;
-  font-size: 15px;
-  font-family: 'Open Sans', sans-serif;
+// .fb-footer-content {
+//   background-color: rgba(231, 234, 240, 0.95);
+//   margin-top: 2px;
+//   padding-bottom: 20px;
+//   border-end-end-radius: 5px;
+//   border-end-start-radius: 5px;
+//   margin-bottom: 0;
+//   font-size: 15px;
+//   font-family: 'Open Sans', sans-serif;
 
-  p {
-    display: flex;
-    flex-direction: column;
-    padding: 5px 30px 30px;
-    margin: 0;
-    font-size: 14px; 
-  }
-}
+//   p {
+//     display: flex;
+//     flex-direction: column;
+//     padding: 5px 30px 30px;
+//     margin: 0;
+//     font-size: 14px; 
+//   }
+// }
 
   .home-page {
     padding-top: 100px;
@@ -1216,11 +1211,6 @@ body {
     color: #ed1d24;
   }
   
-  .ant-select-selection {
-    padding: 0;
-    width: 200px;
-    margin-left: 10px;
-  }
   .home-page-content-radio {
     font-size: 14px;
     padding-top: 5px;

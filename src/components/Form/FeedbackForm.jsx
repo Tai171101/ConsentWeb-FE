@@ -189,6 +189,7 @@ const FeedbackForm = () => {
       return
     } else {
       setCurrentPage(4)
+      ui.notiSuccess('Submit successfully')
       runPowerAutomateAPI()
     }
   }
@@ -703,7 +704,7 @@ const FeedbackForm = () => {
             {currentPage === 1 && (
               <div className="container">
                 <div className="row">
-                  <div className="col-6">
+                  <div className="col-sm-6">
                     <MAP_Input
                       question="1. Your name:"
                       required={true}
@@ -734,7 +735,7 @@ const FeedbackForm = () => {
                       array={dataTypeUser}
                       tabIndex={5}></MAP_Select>
                   </div>
-                  <div className="col-6">
+                  <div className="col-sm-6">
                     <MAP_Select
                       question="2. Your country:"
                       required={true}
