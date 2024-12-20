@@ -21,7 +21,7 @@ const MAP_DatePicker = ({
   tabIndex
 }) => {
   return (
-    <div>
+    <div className="col-sm-6">
       <div className="home-page-content-title">
         <h5>
           {question} {required && <span> *</span>}

@@ -687,7 +687,7 @@ const FeedbackForm = () => {
           <MAP_Header></MAP_Header>
           <div className="home-page-content">
             <div className="home-page-title-language-selector" style={{ color: 'white' }}>
-              <Button onClick={handleAutoFillData}>Auto fill data (for DEV)</Button>
+              {/* <Button onClick={handleAutoFillData}>Auto fill data (for DEV)</Button> */}
               {isSmallScreen ? (
                 <Button onClick={showModal} icon={<ClearOutlined />}></Button>
               ) : (
@@ -704,66 +704,60 @@ const FeedbackForm = () => {
             {currentPage === 1 && (
               <div className="container">
                 <div className="row">
-                  <div className="col-sm-6">
-                    <MAP_Input
-                      question="1. Your name:"
-                      required={true}
-                      field="nameInput"
-                      value={inputValuesPage1}
-                      handleInputChange={handleInputChange}
-                      renderNoteNull={renderNoteNull}
-                      tabIndex={1}></MAP_Input>
-
-                    <MAP_Input
-                      question="3. Email:"
-                      required={true}
-                      field="emailInput"
-                      value={inputValuesPage1}
-                      handleInputChange={handleInputChange}
-                      renderNoteNull={renderNoteNull}
-                      inputCheckEmail={inputCheckEmail}
-                      tabIndex={3}></MAP_Input>
-
-                    <MAP_Select
-                      question="5. You are:"
-                      required={true}
-                      field="youareInput"
-                      value={inputValuesPage1}
-                      handleInputChange={handleInputChange}
-                      renderNoteNull={renderNoteNull}
-                      setInputValuesPage1={setInputValuesPage1}
-                      array={dataTypeUser}
-                      tabIndex={5}></MAP_Select>
-                  </div>
-                  <div className="col-sm-6">
-                    <MAP_Select
-                      question="2. Your country:"
-                      required={true}
-                      field="regionInput"
-                      value={inputValuesPage1}
-                      handleInputChange={handleInputChange}
-                      renderNoteNull={renderNoteNull}
-                      setInputValuesPage1={setInputValuesPage1}
-                      array={dataCountry}
-                      tabIndex={2}></MAP_Select>
-                    <MAP_Input
-                      question="4. Mobile number:"
-                      required={true}
-                      field="phoneInput"
-                      value={inputValuesPage1}
-                      handleInputChange={handleInputChange}
-                      renderNoteNull={renderNoteNull}
-                      inputCheckEmail={inputCheckEmail}
-                      tabIndex={4}></MAP_Input>
-                    <MAP_Input
-                      question="6. Company name"
-                      required={true}
-                      field="companyInput"
-                      value={inputValuesPage1}
-                      handleInputChange={handleInputChange}
-                      renderNoteNull={renderNoteNull}
-                      tabIndex={6}></MAP_Input>
-                  </div>
+                  <MAP_Input
+                    question="1. Your name:"
+                    required={true}
+                    field="nameInput"
+                    value={inputValuesPage1}
+                    handleInputChange={handleInputChange}
+                    renderNoteNull={renderNoteNull}
+                    tabIndex={1}></MAP_Input>
+                  <MAP_Select
+                    question="2. Your country:"
+                    required={true}
+                    field="regionInput"
+                    value={inputValuesPage1}
+                    handleInputChange={handleInputChange}
+                    renderNoteNull={renderNoteNull}
+                    setInputValuesPage1={setInputValuesPage1}
+                    array={dataCountry}
+                    tabIndex={2}></MAP_Select>
+                  <MAP_Input
+                    question="3. Email:"
+                    required={true}
+                    field="emailInput"
+                    value={inputValuesPage1}
+                    handleInputChange={handleInputChange}
+                    renderNoteNull={renderNoteNull}
+                    inputCheckEmail={inputCheckEmail}
+                    tabIndex={3}></MAP_Input>
+                  <MAP_Input
+                    question="4. Mobile number:"
+                    required={true}
+                    field="phoneInput"
+                    value={inputValuesPage1}
+                    handleInputChange={handleInputChange}
+                    renderNoteNull={renderNoteNull}
+                    inputCheckEmail={inputCheckEmail}
+                    tabIndex={4}></MAP_Input>
+                  <MAP_Select
+                    question="5. You are:"
+                    required={true}
+                    field="youareInput"
+                    value={inputValuesPage1}
+                    handleInputChange={handleInputChange}
+                    renderNoteNull={renderNoteNull}
+                    setInputValuesPage1={setInputValuesPage1}
+                    array={dataTypeUser}
+                    tabIndex={5}></MAP_Select>
+                  <MAP_Input
+                    question="6. Company name"
+                    required={true}
+                    field="companyInput"
+                    value={inputValuesPage1}
+                    handleInputChange={handleInputChange}
+                    renderNoteNull={renderNoteNull}
+                    tabIndex={6}></MAP_Input>
                 </div>
 
                 <nav>
@@ -796,14 +790,14 @@ const FeedbackForm = () => {
                     <Radio.Group className="home-page-radio" onChange={onChangeValue} value={value}>
                       <div className="container">
                         <div className="row">
-                          <div className="col 6">
+                          <div className="col-sm-6">
                             <Space
                               direction="vertical"
                               style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
                               {itemRadioLine1.map((option) => (
                                 <Radio
                                   style={{
-                                    paddingLeft: '20%',
+                                    paddingLeft: '10%',
                                     width: '100%'
                                   }}
                                   className="home-page-content-radio"
@@ -814,14 +808,14 @@ const FeedbackForm = () => {
                               ))}
                             </Space>
                           </div>
-                          <div className="col 6">
+                          <div className="col-sm-6">
                             <Space
                               direction="vertical"
                               style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
                               {itemRadioLine2.map((option) => (
                                 <Radio
                                   style={{
-                                    paddingLeft: '20%',
+                                    paddingLeft: '10%',
                                     width: '100%'
                                   }}
                                   className="home-page-content-radio"
@@ -857,39 +851,34 @@ const FeedbackForm = () => {
                 {value === 1 && (
                   <div className="container">
                     <div className="row" style={{ paddingLeft: 0 }}>
-                      <div className="col-6">
-                        <MAP_Input
-                          question="10. Product Name:"
-                          required={false}
-                          field="productInput"
-                          value={inputValuesPage2}
-                          handleInputChange={handleInputChange}
-                          tabIndex={10}></MAP_Input>
-                        <MAP_Input
-                          question="12. Batch number:"
-                          required={false}
-                          field="batchNumberInput"
-                          value={inputValuesPage2}
-                          handleInputChange={handleInputChange}
-                          tabIndex={12}></MAP_Input>
-                      </div>
-                      <div className="col-6">
-                        <MAP_Input
-                          question="11. Quantity:"
-                          required={false}
-                          field="quantityInput"
-                          value={inputValuesPage2}
-                          handleInputChange={handleInputChange}
-                          tabIndex={11}></MAP_Input>
-
-                        <MAP_DatePicker
-                          question="13. Manufacturing date:"
-                          required={false}
-                          field="manufacturingDateInput"
-                          value={inputValuesPage2}
-                          onChangeDatePicker={onChangeDatePicker}
-                          tabIndex={13}></MAP_DatePicker>
-                      </div>
+                      <MAP_Input
+                        question="10. Product Name:"
+                        required={false}
+                        field="productInput"
+                        value={inputValuesPage2}
+                        handleInputChange={handleInputChange}
+                        tabIndex={10}></MAP_Input>
+                      <MAP_Input
+                        question="11. Quantity:"
+                        required={false}
+                        field="quantityInput"
+                        value={inputValuesPage2}
+                        handleInputChange={handleInputChange}
+                        tabIndex={11}></MAP_Input>
+                      <MAP_Input
+                        question="12. Batch number:"
+                        required={false}
+                        field="batchNumberInput"
+                        value={inputValuesPage2}
+                        handleInputChange={handleInputChange}
+                        tabIndex={12}></MAP_Input>
+                      <MAP_DatePicker
+                        question="13. Manufacturing date:"
+                        required={false}
+                        field="manufacturingDateInput"
+                        value={inputValuesPage2}
+                        onChangeDatePicker={onChangeDatePicker}
+                        tabIndex={13}></MAP_DatePicker>
                     </div>
                   </div>
                 )}

@@ -26,37 +26,39 @@ const MAP_Select = ({
   array
 }) => {
   return (
-    <div className="home-page-content-title">
-      <h5>
-        {question} {required && <span> *</span>}
-      </h5>
-      <Select
-        size={window.innerWidth <= 425 ? 'medium' : 'large'}
-        value={value[field]}
-        tabIndex={tabIndex}
-        fontSize="15px"
-        showSearch
-        virtual
-        filterOption={(input, option) =>
-          option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
-        }
-        placeholder="Select your answer"
-        options={array}
-        className="ant-select-selection"
-        onChange={(selectedValue, option) => {
-          if (field === 'regionInput') {
-            setInputValuesPage1({
-              ...value,
-              ['regionInput']: option.label,
-              ['codeInput']: option.num_code
-            })
-          } else if (field === 'youareInput') {
-            handleInputChange('youareInput', option.label)
+    <div className="col-sm-6">
+      <div className="home-page-content-title">
+        <h5>
+          {question} {required && <span> *</span>}
+        </h5>
+        <Select
+          size={window.innerWidth <= 425 ? 'large' : 'large'}
+          value={value[field]}
+          tabIndex={tabIndex}
+          fontSize="15px"
+          showSearch
+          virtual
+          filterOption={(input, option) =>
+            option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
           }
-        }}
-      />
+          placeholder="Select your answer"
+          options={array}
+          className="ant-select-selection"
+          onChange={(selectedValue, option) => {
+            if (field === 'regionInput') {
+              setInputValuesPage1({
+                ...value,
+                ['regionInput']: option.label,
+                ['codeInput']: option.num_code
+              })
+            } else if (field === 'youareInput') {
+              handleInputChange('youareInput', option.label)
+            }
+          }}
+        />
 
-      {renderNoteNull(field)}
+        {renderNoteNull(field)}
+      </div>
     </div>
   )
 }

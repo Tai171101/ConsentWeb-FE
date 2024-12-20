@@ -24,17 +24,34 @@ const MAP_Input = ({
   tabIndex
 }) => {
   return (
-    <div className="home-page-content-title">
-      <h5>
-        {question} {required && <span> *</span>}
-      </h5>
-      {field === 'phoneInput' ? (
-        <div style={{ display: 'flex', gap: '0' }}>
-          <Input
-            value={value.codeInput ? `+${value.codeInput}` : ''}
-            readOnly
-            style={{ width: '100px', marginRight: '10px' }}
-          />
+    <div className="col-sm-6 ">
+      <div className="home-page-content-title">
+        <h5>
+          {question} {required && <span> *</span>}
+        </h5>
+        {field === 'phoneInput' ? (
+          <div style={{ display: 'flex', gap: '0' }}>
+            <Input
+              value={value.codeInput ? `+${value.codeInput}` : ''}
+              readOnly
+              style={{ width: '100px', marginRight: '10px' }}
+            />
+            <Input
+              placeholder="Input your answer"
+              value={value[field]}
+              tabIndex={tabIndex}
+              onInput={(e) => {
+                const inputValue = e.target.value
+
+                if (field === 'phoneInput') {
+                  const phoneValue = inputValue.replace(/[^\d]/g, '')
+                  handleInputChange(field, phoneValue)
+                } else {
+                  handleInputChange(field, inputValue)
+                }
+              }}></Input>
+          </div>
+        ) : (
           <Input
             placeholder="Input your answer"
             value={value[field]}
@@ -49,27 +66,12 @@ const MAP_Input = ({
                 handleInputChange(field, inputValue)
               }
             }}></Input>
-        </div>
-      ) : (
-        <Input
-          placeholder="Input your answer"
-          value={value[field]}
-          tabIndex={tabIndex}
-          onInput={(e) => {
-            const inputValue = e.target.value
-
-            if (field === 'phoneInput') {
-              const phoneValue = inputValue.replace(/[^\d]/g, '')
-              handleInputChange(field, phoneValue)
-            } else {
-              handleInputChange(field, inputValue)
-            }
-          }}></Input>
-      )}
-      {required && renderNoteNull(field)}
-      {field === 'emailInput' && inputCheckEmail === false && (
-        <p className="note-null">Invalid email format</p>
-      )}
+        )}
+        {required && renderNoteNull(field)}
+        {field === 'emailInput' && inputCheckEmail === false && (
+          <p className="note-null">Invalid email format</p>
+        )}
+      </div>
     </div>
   )
 }
