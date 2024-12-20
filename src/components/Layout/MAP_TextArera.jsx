@@ -22,13 +22,15 @@ const MAP_TextArera = ({
   renderNoteNull,
   tabIndex
 }) => {
+  const minRow = window.innerWidth <= 425 ? 5 : 3
+  const maxRow = window.innerWidth <= 425 ? 5 : 3
   return (
     <div className="home-page-content-title-col-12">
       <h5>
         {question} {required && <span> *</span>}
       </h5>
       <TextArea
-        autoSize={{ minRows: 3, maxRows: 3 }}
+        autoSize={{ minRows: minRow, maxRows: maxRow }}
         onChange={(e) => handleInputChange(field, e.target.value)}
         maxLength={255}
         tabIndex={tabIndex}

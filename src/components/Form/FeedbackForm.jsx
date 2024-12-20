@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Button, Checkbox, Modal, Radio, Space, Upload } from 'antd'
 import { ClearOutlined, UploadOutlined } from '@ant-design/icons'
-import TextArea from 'antd/es/input/TextArea'
 import axios from 'axios'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { fileToBase64 } from '../../common/helpers'
@@ -17,8 +16,98 @@ import lists from '../../common/lists'
 import MAP_TextArera from '../Layout/MAP_TextArera'
 
 const FeedbackForm = () => {
+  //VARIABLE--------------------------
   const ui = useUI()
 
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  const [isModalOpenPolicy, setIsModalOpenPolicy] = useState(false)
+
+  const [isModalOpenResubmit, setIsModalOpenResubmit] = useState(false)
+
+  const [inputDisplayStatusPage1, setInputDisplayStatusPage1] = useState({
+    nameInput: true,
+    emailInput: true
+  })
+
+  const [inputDisplayStatusPage2, setInputDisplayStatusPage2] = useState({
+    productInput: false,
+    lotNumberInput: false,
+    quantityInput: false
+  })
+
+  const [inputDisplayStatusPage3] = useState({
+    issueDescriptionInput: false,
+    requestInput: false
+  })
+
+  const selectedNull = 'This field is required'
+
+  const [value, setValue] = useState(0)
+
+  const [showNotePage1, setShowNotePage1] = useState(false)
+
+  const [showNotePage2, setShowNotePage2] = useState(false)
+
+  const [showNotePage3, setShowNotePage3] = useState(false)
+
+  const [dataCountry, setDataCountry] = useState([])
+
+  const [dataTypeUser, setDataTypeUser] = useState([])
+
+  const [dataPolicy, setDataPolicy] = useState([])
+
+  const [inputValuesPage1, setInputValuesPage1] = useState({
+    nameInput: null,
+    phoneInput: null,
+    codeInput: '',
+    emailInput: null,
+    regionInput: null,
+    companyInput: null,
+    youareInput: null
+  })
+
+  const [inputValuesPage2, setInputValuesPage2] = useState({
+    productInput: null,
+    quantityInput: null,
+    batchNumberInput: null,
+    manufacturingDateInput: '',
+    issueDescriptionInput: null,
+    requestInput: null
+  })
+
+  const [inputValuesPage3, setInputValuesPage3] = useState({
+    policyChecked: false
+  })
+
+  const valueToTextMapping = {
+    1: 'Product',
+    2: 'Service',
+    3: 'Promotion program',
+    4: 'Others'
+  }
+
+  const [fileList, setFileList] = useState([])
+
+  const [inputCheckEmail, setInputCheckEmail] = useState()
+
+  const [currentPage, setCurrentPage] = useState(0)
+
+  const itemRadioLine1 = [
+    { label: 'Product', value: 1 },
+    { label: 'Promotion program', value: 3 }
+  ]
+
+  const itemRadioLine2 = [
+    { label: 'Service', value: 2 },
+    { label: 'Others', value: 4 }
+  ]
+
+  const [isRecaptchaVerified, setIsRecaptchaVerified] = useState(false)
+
+  const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth <= 425)
+
+  //FUNCTION--------------------------
   const showModal = () => {
     setIsModalOpen(true)
   }
@@ -89,78 +178,6 @@ const FeedbackForm = () => {
     setIsModalOpenResubmit(false)
   }
 
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [isModalOpenPolicy, setIsModalOpenPolicy] = useState(false)
-  const [isModalOpenResubmit, setIsModalOpenResubmit] = useState(false)
-  const [inputDisplayStatusPage1, setInputDisplayStatusPage1] = useState({
-    nameInput: true,
-    emailInput: true
-  })
-  const [inputDisplayStatusPage2, setInputDisplayStatusPage2] = useState({
-    productInput: false,
-    lotNumberInput: false,
-    quantityInput: false
-  })
-  const [inputDisplayStatusPage3] = useState({
-    issueDescriptionInput: false,
-    requestInput: false
-  })
-
-  const selectedNull = 'This field is required'
-  const [value, setValue] = useState(0)
-  const [showNotePage1, setShowNotePage1] = useState(false)
-  const [showNotePage2, setShowNotePage2] = useState(false)
-  const [showNotePage3, setShowNotePage3] = useState(false)
-  const [dataCountry, setDataCountry] = useState([])
-  const [dataTypeUser, setDataTypeUser] = useState([])
-  const [dataPolicy, setDataPolicy] = useState([])
-
-  const [inputValuesPage1, setInputValuesPage1] = useState({
-    nameInput: null,
-    phoneInput: null,
-    codeInput: '',
-    emailInput: null,
-    regionInput: null,
-    companyInput: null,
-    youareInput: null
-  })
-  const [inputValuesPage2, setInputValuesPage2] = useState({
-    productInput: null,
-    quantityInput: null,
-    batchNumberInput: null,
-    manufacturingDateInput: '',
-    issueDescriptionInput: null,
-    requestInput: null
-  })
-  const [inputValuesPage3, setInputValuesPage3] = useState({
-    policyChecked: false
-  })
-
-  const handleAutoFillData = () => {
-    setInputValuesPage1({
-      nameInput: 'Đình Thảo An',
-      phoneInput: '094123456',
-      codeInput: '84',
-      emailInput: 'example@gmail.com',
-      regionInput: 'Vietnamese',
-      companyInput: 'SBT',
-      youareInput: 'Retailer'
-    })
-    setValue(1)
-    setInputValuesPage2({
-      productInput: 'MOTUL MOTYLGEAR 75W-85',
-      quantityInput: '123',
-      batchNumberInput: '102718',
-      // manufacturingDateInput: dayjs(moment()),
-      issueDescriptionInput:
-        'When attempting to upload a file larger than 10MB in the "File Upload" section, the process hangs indefinitely without providing a clear error message. Smaller files upload successfully, suggesting a file size restriction is in place but not communicated to the user.',
-      requestInput:
-        'To enhance user experience, especially for those working in low-light environments, we request the addition of a dark mode feature. This mode should include a toggle option in the settings menu, allowing users to switch between light and dark themes. '
-    })
-
-    console.log('Data autofilled!')
-  }
-
   const showModalPolicy = () => {
     setIsModalOpenPolicy(true)
   }
@@ -170,7 +187,6 @@ const FeedbackForm = () => {
   }
 
   const handleCheckboxChange = (e) => {
-    console.log(e.target.checked)
     setInputValuesPage3({
       ...inputValuesPage3,
       policyChecked: e.target.checked
@@ -194,15 +210,6 @@ const FeedbackForm = () => {
     }
   }
 
-  const valueToTextMapping = {
-    1: 'Product',
-    2: 'Service',
-    3: 'Promotion program',
-    4: 'Others'
-  }
-
-  const [fileList, setFileList] = useState([])
-
   const getDataCountrySharepoint = async () => {
     try {
       const result = await getItemsPublicService(lists['MAP-Country'])
@@ -216,6 +223,7 @@ const FeedbackForm = () => {
       console.error('Error fetching dataCountry:', error)
     }
   }
+
   const getDataPolicySharepoint = async () => {
     try {
       const result = await getItemsPublicService(lists['MAP-Policy'])
@@ -224,6 +232,7 @@ const FeedbackForm = () => {
       console.error('Error fetching dataCountry:', error)
     }
   }
+
   const getDataTypeUserSharepoint = async () => {
     try {
       const result = await getItemsPublicService(lists['MAP-TypeUser'])
@@ -236,15 +245,6 @@ const FeedbackForm = () => {
       console.error('Error fetching dataCountry:', error)
     }
   }
-
-  useEffect(() => {
-    const fetchData = async () => {
-      await getDataCountrySharepoint()
-      await getDataTypeUserSharepoint()
-      await getDataPolicySharepoint()
-    }
-    fetchData()
-  }, [])
 
   const propsUpload = {
     onRemove: (file) => {
@@ -348,6 +348,7 @@ const FeedbackForm = () => {
       console.error('An error occurred during the Power Automate API call:', error)
     }
   }
+
   const handleSpanPolicyClick = (e) => {
     e.preventDefault()
     e.stopPropagation()
@@ -445,8 +446,6 @@ const FeedbackForm = () => {
     }
   }
 
-  const [inputCheckEmail, setInputCheckEmail] = useState()
-
   const handleCheckInputEmail = (email) => {
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
     setInputCheckEmail(emailPattern.test(email))
@@ -509,8 +508,6 @@ const FeedbackForm = () => {
     setValue(e.target.value)
   }
 
-  const [currentPage, setCurrentPage] = useState(0)
-
   const handleChangePage = (page) => () => {
     if (page < 2) {
       setCurrentPage(page)
@@ -542,28 +539,48 @@ const FeedbackForm = () => {
     }
   }
 
-  const itemRadioLine1 = [
-    { label: 'Product', value: 1 },
-    { label: 'Promotion program', value: 3 }
-  ]
-  const itemRadioLine2 = [
-    { label: 'Service', value: 2 },
-    { label: 'Others', value: 4 }
-  ]
-
-  const [isRecaptchaVerified, setIsRecaptchaVerified] = useState(false)
-
   const handleRecaptchaSuccess = () => {
     setIsRecaptchaVerified(true)
   }
 
-  const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth <= 425)
+  const fetchData = async () => {
+    await getDataCountrySharepoint()
+    await getDataTypeUserSharepoint()
+    await getDataPolicySharepoint()
+  }
+
+  const handleResize = () => {
+    setIsSmallScreen(window.innerWidth <= 425)
+  }
+
+  // const handleAutoFillData = () => {
+  //   setInputValuesPage1({
+  //     nameInput: 'Đình Thảo An',
+  //     phoneInput: '094123456',
+  //     codeInput: '84',
+  //     emailInput: 'example@gmail.com',
+  //     regionInput: 'Vietnamese',
+  //     companyInput: 'SBT',
+  //     youareInput: 'Retailer'
+  //   })
+  //   setValue(1)
+  //   setInputValuesPage2({
+  //     productInput: 'MOTUL MOTYLGEAR 75W-85',
+  //     quantityInput: '123',
+  //     batchNumberInput: '102718',
+  //     // manufacturingDateInput: dayjs(moment()),
+  //     issueDescriptionInput:
+  //       'When attempting to upload a file larger than 10MB in the "File Upload" section, the process hangs indefinitely without providing a clear error message. Smaller files upload successfully, suggesting a file size restriction is in place but not communicated to the user.',
+  //     requestInput:
+  //       'To enhance user experience, especially for those working in low-light environments, we request the addition of a dark mode feature. This mode should include a toggle option in the settings menu, allowing users to switch between light and dark themes. '
+  //   })
+
+  //   console.log('Data autofilled!')
+  // }
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsSmallScreen(window.innerWidth <= 425)
-    }
-
+    fetchData()
+    handleResize()
     window.addEventListener('resize', handleResize)
 
     return () => {
@@ -637,7 +654,8 @@ const FeedbackForm = () => {
                     <MAP_Button
                       content="Start now"
                       type="red"
-                      func={handleChangePage(currentPage + 1)}></MAP_Button>
+                      func={handleChangePage(currentPage + 1)}
+                      tabIndex={1}></MAP_Button>
                   </li>
                 </ul>
               </nav>
@@ -660,7 +678,8 @@ const FeedbackForm = () => {
                 <MAP_Button
                   content="Submit Other Feedback"
                   type="red"
-                  func={showModalResubmit}></MAP_Button>
+                  func={showModalResubmit}
+                  tabIndex={1}></MAP_Button>
               </ul>
             </nav>
           </div>
@@ -766,13 +785,15 @@ const FeedbackForm = () => {
                       <MAP_Button
                         content="Previous"
                         type="white"
-                        func={handleChangePage(currentPage - 1)}></MAP_Button>
+                        func={handleChangePage(currentPage - 1)}
+                        tabIndex={7}></MAP_Button>
                     </li>
                     <li>
                       <MAP_Button
                         content="Next"
                         type="red"
-                        func={handleChangePage(currentPage + 1)}></MAP_Button>
+                        func={handleChangePage(currentPage + 1)}
+                        tabIndex={7}></MAP_Button>
                     </li>
                   </ul>
                 </nav>
@@ -794,7 +815,7 @@ const FeedbackForm = () => {
                             <Space
                               direction="vertical"
                               style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-                              {itemRadioLine1.map((option) => (
+                              {itemRadioLine1.map((option, index) => (
                                 <Radio
                                   style={{
                                     paddingLeft: '10%',
@@ -802,7 +823,8 @@ const FeedbackForm = () => {
                                   }}
                                   className="home-page-content-radio"
                                   value={option.value}
-                                  key={option.value}>
+                                  key={option.value}
+                                  tabIndex={index + 1}>
                                   {option.label}
                                 </Radio>
                               ))}
@@ -812,7 +834,7 @@ const FeedbackForm = () => {
                             <Space
                               direction="vertical"
                               style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-                              {itemRadioLine2.map((option) => (
+                              {itemRadioLine2.map((option, index) => (
                                 <Radio
                                   style={{
                                     paddingLeft: '10%',
@@ -820,7 +842,8 @@ const FeedbackForm = () => {
                                   }}
                                   className="home-page-content-radio"
                                   value={option.value}
-                                  key={option.value}>
+                                  key={option.value}
+                                  tabIndex={index + 3}>
                                   {option.label}
                                 </Radio>
                               ))}
@@ -839,7 +862,7 @@ const FeedbackForm = () => {
                   value={inputValuesPage2}
                   handleInputChange={handleInputChange}
                   renderNoteNull={renderNoteNull}
-                  tabIndex={8}></MAP_TextArera>
+                  tabIndex={5}></MAP_TextArera>
                 <MAP_TextArera
                   question="9. Your request/suggestion (max 255 characters):"
                   required={true}
@@ -847,7 +870,7 @@ const FeedbackForm = () => {
                   value={inputValuesPage2}
                   handleInputChange={handleInputChange}
                   renderNoteNull={renderNoteNull}
-                  tabIndex={10}></MAP_TextArera>
+                  tabIndex={6}></MAP_TextArera>
                 {value === 1 && (
                   <div className="container">
                     <div className="row" style={{ paddingLeft: 0 }}>
@@ -857,28 +880,28 @@ const FeedbackForm = () => {
                         field="productInput"
                         value={inputValuesPage2}
                         handleInputChange={handleInputChange}
-                        tabIndex={10}></MAP_Input>
+                        tabIndex={7}></MAP_Input>
                       <MAP_Input
                         question="11. Quantity:"
                         required={false}
                         field="quantityInput"
                         value={inputValuesPage2}
                         handleInputChange={handleInputChange}
-                        tabIndex={11}></MAP_Input>
+                        tabIndex={8}></MAP_Input>
                       <MAP_Input
                         question="12. Batch number:"
                         required={false}
                         field="batchNumberInput"
                         value={inputValuesPage2}
                         handleInputChange={handleInputChange}
-                        tabIndex={12}></MAP_Input>
+                        tabIndex={9}></MAP_Input>
                       <MAP_DatePicker
                         question="13. Manufacturing date:"
                         required={false}
                         field="manufacturingDateInput"
                         value={inputValuesPage2}
                         onChangeDatePicker={onChangeDatePicker}
-                        tabIndex={13}></MAP_DatePicker>
+                        tabIndex={10}></MAP_DatePicker>
                     </div>
                   </div>
                 )}
@@ -889,7 +912,8 @@ const FeedbackForm = () => {
                         <MAP_Button
                           content="Previous"
                           type="white"
-                          func={handleChangePage(currentPage - 1)}></MAP_Button>
+                          func={handleChangePage(currentPage - 1)}
+                          tabIndex={11}></MAP_Button>
                       )}
                     </li>
                     <li>
@@ -897,7 +921,8 @@ const FeedbackForm = () => {
                         <MAP_Button
                           content="Next"
                           type="red"
-                          func={handleChangePage(currentPage + 1)}></MAP_Button>
+                          func={handleChangePage(currentPage + 1)}
+                          tabIndex={12}></MAP_Button>
                       )}
                     </li>
                   </ul>

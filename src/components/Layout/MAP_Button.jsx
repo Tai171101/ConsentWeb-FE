@@ -5,14 +5,16 @@ import '../../styles/style.scss'
 const propTypes = {
   content: PropTypes.string.isRequired,
   type: PropTypes.string.isRequired,
-  func: PropTypes.func // Hàm được truyền vào
+  func: PropTypes.func,
+  tabIndex: PropTypes.number
 }
 
-const MAP_Button = ({ content, type, func }) => {
+const MAP_Button = ({ content, type, func, tabIndex }) => {
   return (
     <button
       className={`btn btn-light ${type === 'white' ? 'fb-button-white' : 'fb-button-red'}`}
-      onClick={func}>
+      onClick={func}
+      tabIndex={tabIndex}>
       {content}
     </button>
   )
