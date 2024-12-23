@@ -325,10 +325,10 @@ const FeedbackForm = () => {
         youareInput: inputValuesPage1.youareInput,
         company: inputValuesPage1.companyInput,
         productChoiceInput: valueToTextMapping[value] || value,
-        productInput: inputValuesPage2.productInput,
-        quantityInput: inputValuesPage2.quantityInput,
-        batchNumberInput: inputValuesPage2.batchNumberInput,
-        manufacturingDateInput: inputValuesPage2.manufacturingDateInput,
+        productInput: inputValuesPage2.productInput || '',
+        quantityInput: inputValuesPage2.quantityInput || '',
+        batchNumberInput: inputValuesPage2.batchNumberInput || '',
+        manufacturingDateInput: inputValuesPage2.manufacturingDateInput || '',
         issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
         requestInput: inputValuesPage2.requestInput,
         attachmentsbase64: uploadbase64
@@ -339,7 +339,7 @@ const FeedbackForm = () => {
         method: 'POST',
         data: requestData
       })
-      if (response.ok) {
+      if (response.status === 200) {
         console.log('Power Automate API call successful')
       } else {
         console.error('Power Automate API call failed')
