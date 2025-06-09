@@ -1,21 +1,21 @@
 import config from './config'
 
 const lists = {
-  'MAP-Country': {
+  'MT-Country': {
     site: config.MAP_CUSTOMER_VOICE_SITE,
-    listName: 'MAP-Country'
+    listName: 'MT-Country'
   },
-  'MAP-Policy': {
+  'MT-Policy': {
     site: config.MAP_CUSTOMER_VOICE_SITE,
-    listName: 'MAP-Policy'
+    listName: 'MT-Policy'
   },
-  'MAP-ServicePolicy': {
+  'MT-ServicePolicy': {
     site: config.MAP_CUSTOMER_VOICE_SITE,
-    listName: 'MAP-ServicePolicy'
+    listName: 'MT-ServicePolicy'
   },
-  'MAP-TypeUser': {
+  'MT-TypeUser': {
     site: config.MAP_CUSTOMER_VOICE_SITE,
-    listName: 'MAP-TypeUser'
+    listName: 'MT-TypeUser'
   }
 }
 

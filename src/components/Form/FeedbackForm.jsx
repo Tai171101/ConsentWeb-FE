@@ -1,22 +1,38 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Checkbox, Modal, Radio, Space, Upload } from 'antd'
+import dayjs from 'dayjs'
+import 'dayjs/locale/th'
+import localeData from 'dayjs/plugin/localeData'
+dayjs.extend(localeData)
+// Function to format date in Buddhist Era for Thai language, enforcing Thai locale for month names
+const buddhistEraFormat = (date) => {
+  if (!date) return ''
+  const thaiDate = date.locale('th')
+  const buddhistYear = thaiDate.year() + 543
+  const thaiMonth = thaiDate.format('MMMM')
+  const thaiDay = thaiDate.format('D')
+  return `${thaiDay} ${thaiMonth} ${buddhistYear}`
+}
+import { Button, Checkbox, Modal, Radio, Space, Upload, Select } from 'antd'
 import { ClearOutlined, UploadOutlined } from '@ant-design/icons'
 import axios from 'axios'
-import ReCAPTCHA from 'react-google-recaptcha'
 import { fileToBase64 } from '../../common/helpers'
 import { useUI } from '../../common/UIProvider'
-import MAP_Button from '../Layout/MAP_Button'
-import MAP_Footer from '../Layout/MAP_Footer'
-import MAP_Header from '../Layout/MAP_Header'
-import MAP_Input from '../Layout/MAP_Input'
-import MAP_Select from '../Layout/MAP_Select'
-import MAP_DatePicker from '../Layout/MAP_DatePicker'
+import MT_Button from '../Layout/MT_Button'
+import MT_Footer from '../Layout/MT_Footer'
+import MT_Header from '../Layout/MT_Header'
+import MT_Input from '../Layout/MT_Input'
+import MT_Select from '../Layout/MT_Select'
+import MT_DatePicker from '../Layout/MT_DatePicker'
+import MT_TextArea from '../Layout/MT_TextArea'
 import { getItemsPublicService } from '../../common/services'
 import lists from '../../common/lists'
-import MAP_TextArera from '../Layout/MAP_TextArera'
+import eng_flag from '../../../public/eng_flag.png'
+import th_flag from '../../../public/th_flag.png'
+import langData from '../../lang/langData'
 
 const FeedbackForm = () => {
   //VARIABLE--------------------------
+  const [lang, setLang] = useState(localStorage.getItem('lang') || 'en')
   const ui = useUI()
 
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -41,7 +57,7 @@ const FeedbackForm = () => {
     requestInput: false
   })
 
-  const selectedNull = 'This field is required'
+  const selectedNull = langData[lang].fieldRequired
 
   const [value, setValue] = useState(0)
 
@@ -71,7 +87,7 @@ const FeedbackForm = () => {
     productInput: null,
     quantityInput: null,
     batchNumberInput: null,
-    manufacturingDateInput: '',
+    manufacturingDateInput: null,
     issueDescriptionInput: null,
     requestInput: null
   })
@@ -81,10 +97,10 @@ const FeedbackForm = () => {
   })
 
   const valueToTextMapping = {
-    1: 'Product',
-    2: 'Service',
-    3: 'Promotion program',
-    4: 'Others'
+    1: langData[lang].product,
+    2: langData[lang].service,
+    3: langData[lang].promotionProgram,
+    4: langData[lang].others
   }
 
   const [fileList, setFileList] = useState([])
@@ -94,16 +110,14 @@ const FeedbackForm = () => {
   const [currentPage, setCurrentPage] = useState(0)
 
   const itemRadioLine1 = [
-    { label: 'Product', value: 1 },
-    { label: 'Promotion program', value: 3 }
+    { label: langData[lang].product, value: 1 },
+    { label: langData[lang].promotionProgram, value: 3 }
   ]
 
   const itemRadioLine2 = [
-    { label: 'Service', value: 2 },
-    { label: 'Others', value: 4 }
+    { label: langData[lang].service, value: 2 },
+    { label: langData[lang].others, value: 4 }
   ]
-
-  const [isRecaptchaVerified, setIsRecaptchaVerified] = useState(false)
 
   const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth <= 425)
 
@@ -198,27 +212,76 @@ const FeedbackForm = () => {
     if (
       !inputValuesPage2.issueDescriptionInput ||
       !inputValuesPage2.requestInput ||
-      !inputValuesPage3.policyChecked ||
-      !isRecaptchaVerified
+      !inputValuesPage3.policyChecked
     ) {
       ui.notiWarning('Please complete the required fields')
       return
-    } else {
-      setCurrentPage(4)
-      ui.notiSuccess('Submit successfully')
-      runPowerAutomateAPI()
     }
+    // Recaptcha v3
+    if (!window.grecaptcha) {
+      ui.notiWarning('Recaptcha not loaded')
+      return
+    }
+    window.grecaptcha.ready(() => {
+      window.grecaptcha
+        .execute('6Lejz0ErAAAAAOvskHrGNcCEKNsBi-NtBskmc0A3', { action: 'submit' })
+        .then((token) => {
+          // Add token to requestData here
+          let uploadbase64 = fileList.map(async (file) => {
+            const base64 = await fileToBase64(file)
+            return {
+              filename: file.name,
+              content: base64.split('base64,')[1]
+            }
+          })
+          Promise.all(uploadbase64).then((finalUploadBase64) => {
+            const requestData = {
+              name: inputValuesPage1.nameInput,
+              phoneNumber: `+${inputValuesPage1.codeInput}${inputValuesPage1.phoneInput}`,
+              mail: inputValuesPage1.emailInput,
+              region: inputValuesPage1.regionInput,
+              youareInput: inputValuesPage1.youareInput,
+              company: inputValuesPage1.companyInput,
+              productChoiceInput: valueToTextMapping[value] || value,
+              productInput: inputValuesPage2.productInput || '',
+              quantityInput: inputValuesPage2.quantityInput || '',
+              batchNumberInput: inputValuesPage2.batchNumberInput || '',
+              manufacturingDateInput: inputValuesPage2.manufacturingDateInput || '',
+              issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
+              requestInput: inputValuesPage2.requestInput,
+              attachmentsbase64: finalUploadBase64,
+              recaptchaToken: token,
+              language: lang // Add language to the payload
+            }
+            axios
+              .post(
+                'https://prod-87.southeastasia.logic.azure.com:443/workflows/932ea58f6a2443958ffce7999efedd6f/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LouyybaydFOqMml2xbU9qsPzecpP5460_wwkoI0pmO8',
+                requestData
+              )
+              .then((response) => {
+                if (response.status === 200) {
+                  setCurrentPage(4)
+                  ui.notiSuccess('Submit successfully')
+                }
+              })
+              .catch((error) => {
+                console.error('Error:', error)
+                ui.notiWarning('Submission failed')
+              })
+          })
+        })
+    })
   }
 
   const getDataCountrySharepoint = async () => {
     try {
-      const result = await getItemsPublicService(lists['MAP-Country'])
+      const result = await getItemsPublicService(lists['MT-Country'])
       const formattedData = result.value.map((item) => ({
-        label: item.Name_ENG,
-        value: item.Name_ENG,
+        label: lang === 'th' ? item.Name_THA : item.Name_ENG,
+        value: lang === 'th' ? item.Name_THA : item.Name_ENG,
         num_code: item.Number_Code
       }))
-      await setDataCountry(formattedData)
+      setDataCountry(formattedData)
     } catch (error) {
       console.error('Error fetching dataCountry:', error)
     }
@@ -226,7 +289,7 @@ const FeedbackForm = () => {
 
   const getDataPolicySharepoint = async () => {
     try {
-      const result = await getItemsPublicService(lists['MAP-Policy'])
+      const result = await getItemsPublicService(lists['MT-Policy'])
       await setDataPolicy(result.value)
     } catch (error) {
       console.error('Error fetching dataCountry:', error)
@@ -235,9 +298,9 @@ const FeedbackForm = () => {
 
   const getDataTypeUserSharepoint = async () => {
     try {
-      const result = await getItemsPublicService(lists['MAP-TypeUser'])
+      const result = await getItemsPublicService(lists['MT-TypeUser'])
       const formattedData = result.value.map((item) => ({
-        label: item.Name_ENG,
+        label: lang === 'th' ? item.Name_THA : item.Name_ENG,
         value: item.ID
       }))
       await setDataTypeUser(formattedData)
@@ -281,19 +344,26 @@ const FeedbackForm = () => {
       const isValidSize = file.size < maxFileSize
 
       if (fileList.length >= maxFileCount) {
-        const warningMessage = `You can only upload up to ${maxFileCount} files`
+        const warningMessage =
+          lang === 'th'
+            ? 'ท่านสามารถอัพโหลดไฟล์ ได้สูงสุด 5 ไฟล์เท่านั้น'
+            : `You can only upload up to ${maxFileCount} files`
         ui.notiWarning(warningMessage)
         return false
       }
 
       if (!isValidFormat) {
-        const warningMessage = 'Allowed file type: Word, Excel, PDF, Picture, Video'
+        const warningMessage =
+          lang === 'th'
+            ? 'คำเตือน! อนุญาตเฉพาะ ไฟล์ประเภท : Word , Excel , PDF , รูปภาพ , วีดิโอ'
+            : 'Allowed file type: Word, Excel, PDF, Picture, Video'
         ui.notiWarning(warningMessage)
         return false
       }
 
       if (!isValidSize) {
-        const warningMessage = 'Maximum file size is 10MB'
+        const warningMessage =
+          lang === 'th' ? 'ขนาดไฟล์สูงสุดที่อนุญาตคือ 10MB' : 'Maximum file size is 10MB'
         ui.notiWarning(warningMessage)
         return false
       }
@@ -335,7 +405,7 @@ const FeedbackForm = () => {
       }
 
       const response = await axios({
-        url: 'https://prod-25.southeastasia.logic.azure.com:443/workflows/4aa3cdc8d5d749c0bd22f0679e270df8/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=egigN_pwNEEbUKlosTOZL3NcZFSf6n6DyiNvbVHWiJU',
+        url: 'https://prod-87.southeastasia.logic.azure.com:443/workflows/932ea58f6a2443958ffce7999efedd6f/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LouyybaydFOqMml2xbU9qsPzecpP5460_wwkoI0pmO8',
         method: 'POST',
         data: requestData
       })
@@ -452,8 +522,8 @@ const FeedbackForm = () => {
     return emailPattern.test(email)
   }
 
-  const onChangeDatePicker = (date, dateString) => {
-    handleInputChange('manufacturingDateInput', dateString)
+  const onChangeDatePicker = (date) => {
+    handleInputChange('manufacturingDateInput', date)
   }
 
   const renderNoteNull = (inputName) => {
@@ -539,10 +609,6 @@ const FeedbackForm = () => {
     }
   }
 
-  const handleRecaptchaSuccess = () => {
-    setIsRecaptchaVerified(true)
-  }
-
   const fetchData = async () => {
     await getDataCountrySharepoint()
     await getDataTypeUserSharepoint()
@@ -553,40 +619,52 @@ const FeedbackForm = () => {
     setIsSmallScreen(window.innerWidth <= 425)
   }
 
-  // const handleAutoFillData = () => {
-  //   setInputValuesPage1({
-  //     nameInput: 'Đình Thảo An',
-  //     phoneInput: '094123456',
-  //     codeInput: '84',
-  //     emailInput: 'example@gmail.com',
-  //     regionInput: 'Vietnamese',
-  //     companyInput: 'SBT',
-  //     youareInput: 'Retailer'
-  //   })
-  //   setValue(1)
-  //   setInputValuesPage2({
-  //     productInput: 'MOTUL MOTYLGEAR 75W-85',
-  //     quantityInput: '123',
-  //     batchNumberInput: '102718',
-  //     // manufacturingDateInput: dayjs(moment()),
-  //     issueDescriptionInput:
-  //       'When attempting to upload a file larger than 10MB in the "File Upload" section, the process hangs indefinitely without providing a clear error message. Smaller files upload successfully, suggesting a file size restriction is in place but not communicated to the user.',
-  //     requestInput:
-  //       'To enhance user experience, especially for those working in low-light environments, we request the addition of a dark mode feature. This mode should include a toggle option in the settings menu, allowing users to switch between light and dark themes. '
-  //   })
+  const handleAutoFillData = () => {
+    setInputValuesPage1({
+      nameInput: 'User testing',
+      phoneInput: '094123456',
+      codeInput: '84',
+      emailInput: 'example@gmail.com',
+      regionInput: 'Vietnamese',
+      companyInput: 'CMC vendor',
+      youareInput: 'Retailer'
+    })
+    setValue(1)
+    setInputValuesPage2({
+      productInput: 'MOTUL MOTYLGEAR 75W-85',
+      quantityInput: '123',
+      batchNumberInput: '102718',
+      // manufacturingDateInput: dayjs(moment()),
+      issueDescriptionInput:
+        'When attempting to upload a file larger than 10MB in the "File Upload" section, the process hangs indefinitely without providing a clear error message. Smaller files upload successfully, suggesting a file size restriction is in place but not communicated to the user.',
+      requestInput:
+        'To enhance user experience, especially for those working in low-light environments, we request the addition of a dark mode feature. This mode should include a toggle option in the settings menu, allowing users to switch between light and dark themes. '
+    })
 
-  //   console.log('Data autofilled!')
-  // }
+    console.log('Data autofilled!')
+  }
 
   useEffect(() => {
     fetchData()
     handleResize()
     window.addEventListener('resize', handleResize)
 
+    // Set dayjs locale based on lang
+    dayjs.locale(lang === 'th' ? 'th' : 'en')
+
+    // Load recaptcha v3 script
+    const loadRecaptcha = () => {
+      const script = document.createElement('script')
+      script.src = `https://www.google.com/recaptcha/api.js?render=6Lejz0ErAAAAAOvskHrGNcCEKNsBi-NtBskmc0A3`
+      script.async = true
+      document.body.appendChild(script)
+    }
+    loadRecaptcha()
+
     return () => {
       window.removeEventListener('resize', handleResize)
     }
-  }, [])
+  }, [lang])
 
   return (
     <div
@@ -617,122 +695,188 @@ const FeedbackForm = () => {
                   style={{ position: 'absolute' }}
                 />
               </div>
-              <div
-                className="col-6"
-                style={{
-                  marginTop: '10px',
-                  display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'flex-end'
-                }}></div>
             </div>
             <div className="home-page-header">
               <div style={{ marginTop: 'auto', marginBottom: 'auto' }}>
-                <p className="home-page-header-start-title">YOUR FEEDBACK</p>
-                <p className="home-page-header-start-title">MOTUL LISTENS</p>
+                <p className="home-page-header-start-title">{langData[lang].headerTitleLine1}</p>
+                <p className="home-page-header-start-title">{langData[lang].headerTitleLine2}</p>
               </div>
             </div>
           </div>
           <div className="home-page-content-start">
             <div className="home-page-content-start-screen">
-              <p className="home-page-content-start-screen-title">
-                Thank you for choosing MOTUL. We value your opinion and strive to provide the best
-                possible service to our customers. Your feedback is essential to us as it provides
-                valuable insights into your experience and helps us enhance our offerings.
-              </p>
-              <p className="home-page-content-start-screen-title">
-                We invite you to take a moment to share your thoughts. Your input is crucial in
-                helping us maintain our high standards and ensure your continued satisfaction.
-              </p>
-              <p className="home-page-content-start-screen-title">
-                Thank you for your time and for being a valued customer.
-              </p>
+              <div
+                style={{
+                  marginTop: '10px',
+                  marginRight: '20px',
+                  display: 'flex',
+                  flexDirection: 'row',
+                  justifyContent: 'flex-end'
+                }}>
+                <Select
+                  value={lang}
+                  style={{ width: 120, marginLeft: '10px' }}
+                  onChange={(value) => {
+                    setLang(value)
+                    localStorage.setItem('lang', value)
+                  }}
+                  options={[
+                    {
+                      value: 'th',
+                      label: (
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <img
+                            src={th_flag}
+                            alt="Thai"
+                            style={{ width: 20, height: 14, marginRight: 8 }}
+                          />
+                          TH
+                        </div>
+                      )
+                    },
+                    {
+                      value: 'en',
+                      label: (
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <img
+                            src={eng_flag}
+                            alt="English"
+                            style={{ width: 20, height: 14, marginRight: 8 }}
+                          />
+                          ENG
+                        </div>
+                      )
+                    }
+                  ]}
+                />
+              </div>
+              <p className="home-page-content-start-screen-title">{langData[lang].welcomeTitle1}</p>
+              <p className="home-page-content-start-screen-title">{langData[lang].welcomeTitle2}</p>
+              <p className="home-page-content-start-screen-title">{langData[lang].welcomeTitle3}</p>
 
               <nav>
                 <ul className="pagination">
                   <li>
-                    <MAP_Button
-                      content="Start now"
+                    <MT_Button
+                      content={langData[lang].startNow}
                       type="red"
                       func={handleChangePage(currentPage + 1)}
-                      tabIndex={1}></MAP_Button>
+                      tabIndex={1}></MT_Button>
                   </li>
                 </ul>
               </nav>
             </div>
           </div>
-          <MAP_Footer type={'start'}></MAP_Footer>
+          <MT_Footer type={'start'}></MT_Footer>
         </div>
       )}
       {currentPage === 4 && (
         <div className="home-page" style={{ height: '100vh' }}>
-          <MAP_Header></MAP_Header>
+          <MT_Header></MT_Header>
           <div className="home-page-content">
             <p className="home-page-content-title" style={{ textAlign: 'center' }}>
-              Your feedback has been sent to Motul. We will response as soon as possible. Thank you!
+              {langData[lang].yourFeedback}
             </p>
             <nav>
               <ul
                 className="pagination"
                 style={{ width: '100%', display: 'flex', justifyContent: 'center', padding: '0' }}>
-                <MAP_Button
-                  content="Submit Other Feedback"
+                <MT_Button
+                  content={langData[lang].submitOtherFeedback}
                   type="red"
                   func={showModalResubmit}
-                  tabIndex={1}></MAP_Button>
+                  tabIndex={1}></MT_Button>
               </ul>
             </nav>
           </div>
-          <MAP_Footer type={'content'}></MAP_Footer>
+          <MT_Footer type={'content'}></MT_Footer>
           <Modal
-            title="Submit Other Feedback"
+            title={langData[lang].submitOtherFeedback}
             open={isModalOpenResubmit}
             onOk={handleOkResubmit}
             onCancel={handleCancelResubmit}
             centered
             bodyStyle={{ fontSize: '16px' }}
-            okText="OK"
-            cancelText="Cancel"
+            okText={langData[lang].yes}
+            cancelText={langData[lang].cancel}
             okButtonProps={{ style: { background: '#ed1d24', color: 'white' } }}
             cancelButtonProps={{
               style: { background: 'white', color: 'black', borderColor: 'gray' }
             }}>
-            <p>Are you sure to send a new feedback?</p>
+            <p>{langData[lang].submitOtherFeedbackConfirm}</p>
           </Modal>
         </div>
       )}
       {currentPage > 0 && currentPage < 4 && (
         <div className="home-page">
-          <MAP_Header></MAP_Header>
+          <MT_Header></MT_Header>
           <div className="home-page-content">
             <div className="home-page-title-language-selector" style={{ color: 'white' }}>
-              {/* <Button onClick={handleAutoFillData}>Auto fill data (for DEV)</Button> */}
+              {/* <Button onClick={handleAutoFillData}>Auto fill data (only for TESTING)</Button> */}
               {isSmallScreen ? (
                 <Button onClick={showModal} icon={<ClearOutlined />}></Button>
               ) : (
                 <Button onClick={showModal} icon={<ClearOutlined />}>
-                  Clear form
+                  {langData[lang].clearForm}
                 </Button>
               )}
+
+              {/* <Select
+                value={lang}
+                style={{ width: 120, marginLeft: '10px' }}
+                onChange={(value) => {
+                  setLang(value)
+                  localStorage.setItem('lang', value)
+                }}
+                options={[
+                  {
+                    value: 'th',
+                    label: (
+                      <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <img
+                          src={th_flag}
+                          alt="Thai"
+                          style={{ width: 20, height: 14, marginRight: 8 }}
+                        />
+                        TH
+                      </div>
+                    )
+                  },
+                  {
+                    value: 'en',
+                    label: (
+                      <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <img
+                          src={eng_flag}
+                          alt="English"
+                          style={{ width: 20, height: 14, marginRight: 8 }}
+                        />
+                        ENG
+                      </div>
+                    )
+                  }
+                ]}
+              /> */}
             </div>
 
             <p style={{ marginLeft: '40px' }}>
-              <span>* </span>
-              Required
+              <span style={{ color: 'red' }}>* </span>
+              {langData[lang].required}
             </p>
             {currentPage === 1 && (
               <div className="container">
                 <div className="row">
-                  <MAP_Input
-                    question="1. Your name:"
+                  <MT_Input
+                    question={langData[lang].question1}
                     required={true}
                     field="nameInput"
                     value={inputValuesPage1}
                     handleInputChange={handleInputChange}
                     renderNoteNull={renderNoteNull}
-                    tabIndex={1}></MAP_Input>
-                  <MAP_Select
-                    question="2. Your country:"
+                    tabIndex={1}
+                    lang={lang}></MT_Input>
+                  <MT_Select
+                    question={langData[lang].question2}
                     required={true}
                     field="regionInput"
                     value={inputValuesPage1}
@@ -740,27 +884,30 @@ const FeedbackForm = () => {
                     renderNoteNull={renderNoteNull}
                     setInputValuesPage1={setInputValuesPage1}
                     array={dataCountry}
-                    tabIndex={2}></MAP_Select>
-                  <MAP_Input
-                    question="3. Email:"
+                    tabIndex={2}
+                    lang={lang}></MT_Select>
+                  <MT_Input
+                    question={langData[lang].question3}
                     required={true}
                     field="emailInput"
                     value={inputValuesPage1}
                     handleInputChange={handleInputChange}
                     renderNoteNull={renderNoteNull}
                     inputCheckEmail={inputCheckEmail}
-                    tabIndex={3}></MAP_Input>
-                  <MAP_Input
-                    question="4. Mobile number:"
+                    tabIndex={3}
+                    lang={lang}></MT_Input>
+                  <MT_Input
+                    question={langData[lang].question4}
                     required={true}
                     field="phoneInput"
                     value={inputValuesPage1}
                     handleInputChange={handleInputChange}
                     renderNoteNull={renderNoteNull}
                     inputCheckEmail={inputCheckEmail}
-                    tabIndex={4}></MAP_Input>
-                  <MAP_Select
-                    question="5. You are:"
+                    tabIndex={4}
+                    lang={lang}></MT_Input>
+                  <MT_Select
+                    question={langData[lang].question5}
                     required={true}
                     field="youareInput"
                     value={inputValuesPage1}
@@ -768,32 +915,34 @@ const FeedbackForm = () => {
                     renderNoteNull={renderNoteNull}
                     setInputValuesPage1={setInputValuesPage1}
                     array={dataTypeUser}
-                    tabIndex={5}></MAP_Select>
-                  <MAP_Input
-                    question="6. Company name"
+                    tabIndex={5}
+                    lang={lang}></MT_Select>
+                  <MT_Input
+                    question={langData[lang].question6}
                     required={true}
                     field="companyInput"
                     value={inputValuesPage1}
                     handleInputChange={handleInputChange}
                     renderNoteNull={renderNoteNull}
-                    tabIndex={6}></MAP_Input>
+                    tabIndex={6}
+                    lang={lang}></MT_Input>
                 </div>
 
                 <nav>
                   <ul className="pagination">
                     <li>
-                      <MAP_Button
-                        content="Previous"
+                      <MT_Button
+                        content={langData[lang].previous}
                         type="white"
                         func={handleChangePage(currentPage - 1)}
-                        tabIndex={7}></MAP_Button>
+                        tabIndex={7}></MT_Button>
                     </li>
                     <li>
-                      <MAP_Button
-                        content="Next"
+                      <MT_Button
+                        content={langData[lang].next}
                         type="red"
                         func={handleChangePage(currentPage + 1)}
-                        tabIndex={7}></MAP_Button>
+                        tabIndex={7}></MT_Button>
                     </li>
                   </ul>
                 </nav>
@@ -804,7 +953,7 @@ const FeedbackForm = () => {
                 <div className="home-page-content-title-col-12">
                   <div className="feedback-topic-radio-container">
                     <h5>
-                      7. Feedback topic
+                      {langData[lang].feedbackTopic}
                       <span> *</span>
                     </h5>
 
@@ -855,53 +1004,60 @@ const FeedbackForm = () => {
                     {renderRadioNull(value)}
                   </div>
                 </div>
-                <MAP_TextArera
-                  question="8. Issue description (max 255 characters):"
+                <MT_TextArea
+                  question={langData[lang].issueDescription}
                   required={true}
                   field="issueDescriptionInput"
                   value={inputValuesPage2}
                   handleInputChange={handleInputChange}
                   renderNoteNull={renderNoteNull}
-                  tabIndex={5}></MAP_TextArera>
-                <MAP_TextArera
-                  question="9. Your request/suggestion (max 255 characters):"
+                  tabIndex={5}
+                  lang={lang}></MT_TextArea>
+                <MT_TextArea
+                  question={langData[lang].yourRequest}
                   required={true}
                   field="requestInput"
                   value={inputValuesPage2}
                   handleInputChange={handleInputChange}
                   renderNoteNull={renderNoteNull}
-                  tabIndex={6}></MAP_TextArera>
+                  tabIndex={6}
+                  lang={lang}></MT_TextArea>
                 {value === 1 && (
                   <div className="container">
                     <div className="row" style={{ paddingLeft: 0 }}>
-                      <MAP_Input
-                        question="10. Product Name:"
+                      <MT_Input
+                        question={langData[lang].productName}
                         required={false}
                         field="productInput"
                         value={inputValuesPage2}
                         handleInputChange={handleInputChange}
-                        tabIndex={7}></MAP_Input>
-                      <MAP_Input
-                        question="11. Quantity:"
+                        tabIndex={7}
+                        lang={lang}></MT_Input>
+                      <MT_Input
+                        question={langData[lang].quantity}
                         required={false}
                         field="quantityInput"
                         value={inputValuesPage2}
                         handleInputChange={handleInputChange}
-                        tabIndex={8}></MAP_Input>
-                      <MAP_Input
-                        question="12. Batch number:"
+                        tabIndex={8}
+                        lang={lang}></MT_Input>
+                      <MT_Input
+                        question={langData[lang].batchNumber}
                         required={false}
                         field="batchNumberInput"
                         value={inputValuesPage2}
                         handleInputChange={handleInputChange}
-                        tabIndex={9}></MAP_Input>
-                      <MAP_DatePicker
-                        question="13. Manufacturing date:"
+                        tabIndex={9}
+                        lang={lang}></MT_Input>
+                      <MT_DatePicker
+                        question={langData[lang].manufacturingDate}
                         required={false}
                         field="manufacturingDateInput"
                         value={inputValuesPage2}
                         onChangeDatePicker={onChangeDatePicker}
-                        tabIndex={10}></MAP_DatePicker>
+                        tabIndex={10}
+                        lang={lang}
+                        format={lang === 'th' ? buddhistEraFormat : 'DD/MM/YYYY'}></MT_DatePicker>
                     </div>
                   </div>
                 )}
@@ -909,20 +1065,20 @@ const FeedbackForm = () => {
                   <ul className="pagination">
                     <li>
                       {currentPage !== 1 && (
-                        <MAP_Button
-                          content="Previous"
+                        <MT_Button
+                          content={langData[lang].previous}
                           type="white"
                           func={handleChangePage(currentPage - 1)}
-                          tabIndex={11}></MAP_Button>
+                          tabIndex={11}></MT_Button>
                       )}
                     </li>
                     <li>
                       {currentPage !== 4 && (
-                        <MAP_Button
-                          content="Next"
+                        <MT_Button
+                          content={langData[lang].next}
                           type="red"
                           func={handleChangePage(currentPage + 1)}
-                          tabIndex={12}></MAP_Button>
+                          tabIndex={12}></MT_Button>
                       )}
                     </li>
                   </ul>
@@ -934,20 +1090,20 @@ const FeedbackForm = () => {
                 <div>
                   <div className="home-page-content-title-col-12">
                     <h5>
-                      {value === 1 ? '13. Attachment' : '10. Attachment'} (Word, Excel, PDF,
-                      Picture, Video, max 10MB/file, max 5 files):
+                      {value === 1 ? '14. ' : '10. '}
+                      {langData[lang].attachment}
                     </h5>
                     <Upload {...propsUpload}>
-                      <Button icon={<UploadOutlined />}>Upload file</Button>
+                      <Button icon={<UploadOutlined />}>{langData[lang].uploadFile}</Button>
                     </Upload>
                     <br></br>
                     <Checkbox onChange={handleCheckboxChange}>
-                      I have read and agree to{' '}
+                      <span style={{ color: 'red' }}>* </span> {langData[lang].agreePolicyPrefix}{' '}
                       <span className="terms-policy" onClick={handleSpanPolicyClick}>
-                        Motul Asia Pacific Pte. Ltd.’s Terms of Service &
+                        {langData[lang].termsOfService}
                       </span>{' '}
                       <span className="privacy-policy" onClick={handleSpanPolicyClick}>
-                        Privacy Policy
+                        {langData[lang].privacyPolicy}
                       </span>
                     </Checkbox>
 
@@ -955,22 +1111,19 @@ const FeedbackForm = () => {
                   </div>
                 </div>
 
-                <ReCAPTCHA
-                  className="home-page-captcha"
-                  sitekey="6LeZIJ0qAAAAAJyPudECJr1C0GzDD1GZxjzFfn2V"
-                  onChange={handleRecaptchaSuccess}
-                />
-                {renderCaptcha()}
                 <nav>
                   <ul className="pagination">
                     <li>
-                      <MAP_Button
-                        content="Previous"
+                      <MT_Button
+                        content={langData[lang].previous}
                         type="white"
-                        func={handleChangePage(currentPage - 1)}></MAP_Button>
+                        func={handleChangePage(currentPage - 1)}></MT_Button>
                     </li>
                     <li>
-                      <MAP_Button content="Submit" type="red" func={handleSubmit}></MAP_Button>
+                      <MT_Button
+                        content={langData[lang].submit}
+                        type="red"
+                        func={handleSubmit}></MT_Button>
                     </li>
                   </ul>
                 </nav>
@@ -978,7 +1131,7 @@ const FeedbackForm = () => {
             )}
 
             <Modal
-              title="Terms of Service & Privacy Policy"
+              title={langData[lang].termsModalTitle}
               open={isModalOpenPolicy}
               onCancel={handleCancelModalPolicy}
               style={{ paddingTop: '20px', paddingBottom: '20px' }}
@@ -992,33 +1145,33 @@ const FeedbackForm = () => {
                 .map((policy, index) => (
                   <div key={index}>
                     <h5 style={{ marginBottom: '10px' }}>
-                      {`${policy.Order0}. ${policy.PolicyName}`}
+                      {index + 1}. {lang === 'th' ? policy.PolicyName_THA : policy.PolicyName}
                     </h5>
-                    <div dangerouslySetInnerHTML={{ __html: `${policy.Description}` }}></div>
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: lang === 'th' ? policy.Description_THA : policy.Description
+                      }}></div>
                   </div>
                 ))}
             </Modal>
 
             <Modal
-              title="Clear Form"
+              title={langData[lang].clearForm}
               open={isModalOpen}
               onOk={handleOk}
               onCancel={handleCancel}
               centered
               bodyStyle={{ fontSize: '16px' }}
-              okText="Clear Form"
-              cancelText="Cancel"
+              okText={langData[lang].clearForm}
+              cancelText={langData[lang].cancel}
               okButtonProps={{ style: { background: '#ed1d24', color: 'white' } }}
               cancelButtonProps={{
                 style: { background: 'white', color: 'black', borderColor: 'gray' }
               }}>
-              <p>
-                Clearing form will permanently erase any information you have entered. Are you sure
-                you want to proceed?
-              </p>
+              <p>{langData[lang].clearFormConfirm}</p>
             </Modal>
           </div>
-          <MAP_Footer type={'content'}></MAP_Footer>
+          <MT_Footer type={'content'}></MT_Footer>
         </div>
       )}
     </div>

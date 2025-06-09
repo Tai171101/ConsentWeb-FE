@@ -1,6 +1,7 @@
 import TextArea from 'antd/es/input/TextArea'
 import React from 'react'
 import PropTypes from '../../common/PropTypes'
+import langData from '../../lang/langData'
 
 const propTypes = {
   question: PropTypes.string,
@@ -10,17 +11,19 @@ const propTypes = {
   handleInputChange: PropTypes.func,
   renderNoteNull: PropTypes.func,
   inputCheckEmail: PropTypes.bool,
-  tabIndex: PropTypes.number
+  tabIndex: PropTypes.number,
+  lang: PropTypes.string
 }
 
-const MAP_TextArera = ({
+const MAP_TextArea = ({
   question,
   required,
   value,
   field,
   handleInputChange,
   renderNoteNull,
-  tabIndex
+  tabIndex,
+  lang
 }) => {
   const minRow = window.innerWidth <= 425 ? 5 : 3
   const maxRow = window.innerWidth <= 425 ? 5 : 3
@@ -35,13 +38,17 @@ const MAP_TextArera = ({
         maxLength={255}
         tabIndex={tabIndex}
         value={value[field]}
-        placeholder="Input your answer"
+        placeholder={langData[lang].inputPlaceholder}
       />
       {renderNoteNull(field)}
     </div>
   )
 }
 
-MAP_TextArera.propTypes = propTypes
+MAP_TextArea.propTypes = propTypes
 
-export default MAP_TextArera
+MAP_TextArea.defaultProps = {
+  lang: 'en'
+}
+
+export default MAP_TextArea

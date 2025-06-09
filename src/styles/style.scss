@@ -7,7 +7,6 @@
   background-color: #ed1d24;
 }
 
-
 .fb-button-white {
   color: black;
   background-color: white;
@@ -63,7 +62,6 @@ body {
   padding-bottom: 50px;
   z-index: 1;
   background-color: rgba(231, 234, 240, 0.95);
-
 }
 
 .home-page-title {
@@ -99,7 +97,7 @@ body {
 
 .home-page-title-language-selector {
   display: flex;
-  justify-content: flex-end; 
+  justify-content: flex-end;
   padding-bottom: 20px;
   padding-right: 20px;
   gap: 5px;
@@ -152,7 +150,6 @@ body {
 }
 
 .home-page-content-title {
-
   margin-left: 7%;
   margin-right: 7%;
   padding-bottom: 30px;
@@ -172,11 +169,11 @@ body {
 }
 
 @media (min-width: 576px) {
-  .container, .container-sm {
+  .container,
+  .container-sm {
     max-width: 100% !important; /* Hoặc giá trị bạn mong muốn */
   }
 }
-
 
 .home-page-content-button {
   width: 140px;
@@ -196,7 +193,6 @@ body {
   width: 100%;
 }
 
-
 //////////Date picker//////////
 .fb-date-picker {
   padding-left: 15px;
@@ -204,8 +200,8 @@ body {
   width: 100%;
 }
 
-:where(.css-dev-only-do-not-override-as0kqc).ant-picker-large .ant-picker-input>input {
-    font-size: 15px;
+:where(.css-dev-only-do-not-override-as0kqc).ant-picker-large .ant-picker-input > input {
+  font-size: 15px;
 }
 ///////////////////////////////
 
@@ -222,7 +218,6 @@ body {
   height: 40px;
   width: 95%;
 }
-
 
 .home-page-content-title TextArea {
   padding-left: 15px;
@@ -315,7 +310,6 @@ body {
   border-color: #ed1d24 !important; /* Viền khi focus */
 }
 
-
 /* Khi hover DatePicker */
 .ant-picker:hover {
   border-color: #ed1d24 !important; /* Đổi màu viền khi hover */
@@ -351,7 +345,6 @@ body {
   border-color: #ed1d24 !important; /* Viền khi chọn */
 }
 
-
 /* Khi Radio được focus */
 .ant-radio-input:focus + .ant-radio-inner {
   border-color: #ed1d24 !important; /* Thay đổi màu viền */
@@ -368,9 +361,9 @@ body {
   background-color: #ed1d24 !important; /* Màu nền khi được chọn */
 }
 
-.ant-btn:hover{
-  color: black!important;
-  background-color: #d3d4d5!important;
+.ant-btn:hover {
+  color: black !important;
+  background-color: #d3d4d5 !important;
   border-color: #d3d4d5 !important;
 }
 .ant-select-focused .ant-select-selector {
@@ -391,15 +384,13 @@ body {
   color: #ed1d24 !important; /* Change text color to red */
 }
 
-
-
 .feedback-topic-radio-container {
   display: flex;
-  flex-direction: column; 
+  flex-direction: column;
 }
 
 .custom-pagination .ant-pagination-item {
-  background-color: transparent; 
+  background-color: transparent;
 }
 
 .pagination {
@@ -431,16 +422,13 @@ body {
   transition: background-color 0.2s, color 0.2s;
 }
 
-
-
-
 .ant-select-selection {
   padding: 0;
   width: 100%;
 }
 .ant-select-selection-item {
   padding: 0;
-  height: 50px;
+  // height: 50px;
   font-size: 15px;
 }
 
@@ -470,7 +458,6 @@ body {
   }
 }
 
-
 .fb-footer-start {
   background-color: white;
   margin-top: 5px;
@@ -493,10 +480,9 @@ body {
   }
 }
 
-
 .home-page-header-start {
   height: 350px;
-  background-image: url('/header2paint.jpg'); 
+  background-image: url('/header2paint.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -565,22 +551,20 @@ body {
 }
 
 .ant-upload-list-item-container {
-  width: 100%; 
-  padding-left: 30px; 
+  width: 100%;
+  padding-left: 30px;
 }
-
 
 .ant-upload-list-item-info {
   padding: 10px;
 }
 
 .ant-upload-list-item-thumbnail {
-  width: 50px; 
-  height: 50px; 
+  width: 50px;
+  height: 50px;
 }
 
 @media (max-width: 1440px) {
-
   .home-page {
     width: 100%;
     padding-top: 100px;
@@ -610,7 +594,7 @@ body {
   .home-page-title {
     height: 100px;
     background-color: #ed1d24;
- 
+
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -668,7 +652,6 @@ body {
     padding-bottom: 50px;
     z-index: 1;
     background-color: rgba(231, 234, 240, 0.95);
-
   }
   .home-page-content-start-title {
     font-size: 14px;
@@ -715,42 +698,42 @@ body {
     font-weight: bolder;
     font-family: 'OpenSans-ExtraBold', sans-serif;
   }
-.fb-footer-start {
-  background-color: white;
-  margin-top: 3px;
-  padding-bottom: 20px;
-  border-end-end-radius: 5px;
-  border-end-start-radius: 5px;
-  margin-bottom: 0;
-  font-size: 15px;
-  font-family: 'Open Sans', sans-serif;
+  .fb-footer-start {
+    background-color: white;
+    margin-top: 3px;
+    padding-bottom: 20px;
+    border-end-end-radius: 5px;
+    border-end-start-radius: 5px;
+    margin-bottom: 0;
+    font-size: 15px;
+    font-family: 'Open Sans', sans-serif;
 
-  p {
-    display: flex;
-    flex-direction: column;
-    padding: 5px 30px 0; /* Gộp padding-top, padding-left, và padding-right */
-    margin: 0;
-    font-size: 14px; /* Kích thước riêng cho <p> */
+    p {
+      display: flex;
+      flex-direction: column;
+      padding: 5px 30px 0; /* Gộp padding-top, padding-left, và padding-right */
+      margin: 0;
+      font-size: 14px; /* Kích thước riêng cho <p> */
+    }
   }
-}
 
   .fb-footer-content {
-  background-color: rgba(231, 234, 240, 0.95);
-  margin-top: 3px;
-  padding-bottom: 20px;
-  border-radius: 5px 5px 0 0; // Combining the two border-radius properties
-  margin-bottom: 0;
-  font-size: 15px;
-  font-family: 'Open Sans', sans-serif;
+    background-color: rgba(231, 234, 240, 0.95);
+    margin-top: 3px;
+    padding-bottom: 20px;
+    border-radius: 5px 5px 0 0; // Combining the two border-radius properties
+    margin-bottom: 0;
+    font-size: 15px;
+    font-family: 'Open Sans', sans-serif;
 
-  p {
-    display: flex;
-    flex-direction: column;
-    padding: 5px 30px 0; // Shorthand for padding-top, left, right
-    margin: 0;
-    font-size: 14px;
+    p {
+      display: flex;
+      flex-direction: column;
+      padding: 5px 30px 0; // Shorthand for padding-top, left, right
+      margin: 0;
+      font-size: 14px;
+    }
   }
-}
 
   .home-page-header-start-title {
     font-size: 42px;
@@ -769,11 +752,10 @@ body {
     font-family: 'OpenSans', sans-serif;
     margin: 0;
   }
-
 }
 
 @media (max-width: 425px) {
-    .home-page-title p {
+  .home-page-title p {
     margin-top: auto;
     margin-bottom: auto;
     text-align: center;
@@ -785,7 +767,7 @@ body {
 }
 
 @media (max-width: 280px) {
-    .home-page-title p {
+  .home-page-title p {
     margin-top: auto;
     margin-bottom: auto;
     text-align: center;
@@ -897,7 +879,6 @@ body {
 //     margin: 0;
 //   }
 // }
-
 
 // .fb-footer-content {
 //   background-color: rgba(231, 234, 240, 0.95);
@@ -1145,7 +1126,6 @@ body {
 //   }
 // }
 
-
 // // .fb-footer-content {
 // //   background-color: rgba(231, 234, 240, 0.95);
 // //   margin-top: 2px;
@@ -1161,7 +1141,7 @@ body {
 // //     flex-direction: column;
 // //     padding: 5px 30px 30px;
 // //     margin: 0;
-// //     font-size: 14px; 
+// //     font-size: 14px;
 // //   }
 // // }
 
@@ -1179,7 +1159,7 @@ body {
 //   .home-page-title {
 //     height: 150px;
 //     background-color: #ed1d24;
- 
+
 //     display: flex;
 //     flex-direction: column;
 //     align-items: center;
@@ -1247,7 +1227,7 @@ body {
 //   .home-page-content-title h5 span {
 //     color: #ed1d24;
 //   }
-  
+
 //   .home-page-content-radio {
 //     font-size: 14px;
 //     padding-top: 5px;

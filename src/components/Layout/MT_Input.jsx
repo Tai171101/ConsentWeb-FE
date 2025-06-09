@@ -1,6 +1,7 @@
 import { Input } from 'antd'
 import React from 'react'
 import PropTypes from '../../common/PropTypes'
+import langData from '../../lang/langData'
 
 const propTypes = {
   question: PropTypes.string,
@@ -10,7 +11,8 @@ const propTypes = {
   handleInputChange: PropTypes.func,
   renderNoteNull: PropTypes.func,
   inputCheckEmail: PropTypes.bool,
-  tabIndex: PropTypes.number
+  tabIndex: PropTypes.number,
+  lang: PropTypes.string
 }
 
 const MAP_Input = ({
@@ -21,8 +23,19 @@ const MAP_Input = ({
   handleInputChange,
   renderNoteNull,
   inputCheckEmail,
-  tabIndex
+  tabIndex,
+  lang
 }) => {
+  const handleChange = (e) => {
+    const inputValue = e.target.value
+    if (field === 'phoneInput') {
+      const phoneValue = inputValue.replace(/[^\d]/g, '')
+      handleInputChange(field, phoneValue)
+    } else {
+      handleInputChange(field, inputValue)
+    }
+  }
+
   return (
     <div className="col-sm-6 ">
       <div className="home-page-content-title">
@@ -37,39 +50,21 @@ const MAP_Input = ({
               style={{ width: '100px', marginRight: '10px' }}
             />
             <Input
-              placeholder="Input your answer"
+              placeholder={langData[lang].inputPlaceholder}
               value={value[field]}
               tabIndex={tabIndex}
-              onInput={(e) => {
-                const inputValue = e.target.value
-
-                if (field === 'phoneInput') {
-                  const phoneValue = inputValue.replace(/[^\d]/g, '')
-                  handleInputChange(field, phoneValue)
-                } else {
-                  handleInputChange(field, inputValue)
-                }
-              }}></Input>
+              onInput={handleChange}></Input>
           </div>
         ) : (
           <Input
-            placeholder="Input your answer"
+            placeholder={langData[lang].inputPlaceholder}
             value={value[field]}
             tabIndex={tabIndex}
-            onInput={(e) => {
-              const inputValue = e.target.value
-
-              if (field === 'phoneInput') {
-                const phoneValue = inputValue.replace(/[^\d]/g, '')
-                handleInputChange(field, phoneValue)
-              } else {
-                handleInputChange(field, inputValue)
-              }
-            }}></Input>
+            onInput={handleChange}></Input>
         )}
         {required && renderNoteNull(field)}
         {field === 'emailInput' && inputCheckEmail === false && (
-          <p className="note-null">Invalid email format</p>
+          <p className="note-null">{langData[lang].invalidEmail}</p>
         )}
       </div>
     </div>
@@ -77,5 +72,9 @@ const MAP_Input = ({
 }
 
 MAP_Input.propTypes = propTypes
+
+MAP_Input.defaultProps = {
+  lang: 'en'
+}
 
 export default MAP_Input

@@ -1,6 +1,7 @@
 import { Select } from 'antd'
 import React from 'react'
 import PropTypes from '../../common/PropTypes'
+import langData from '../../lang/langData'
 
 const propTypes = {
   question: PropTypes.string,
@@ -11,7 +12,8 @@ const propTypes = {
   renderNoteNull: PropTypes.func,
   array: PropTypes.array,
   setInputValuesPage1: PropTypes.func,
-  tabIndex: PropTypes.number
+  tabIndex: PropTypes.number,
+  langData: PropTypes.object
 }
 
 const MAP_Select = ({
@@ -23,7 +25,8 @@ const MAP_Select = ({
   renderNoteNull,
   setInputValuesPage1,
   tabIndex,
-  array
+  array,
+  lang
 }) => {
   return (
     <div className="col-sm-6">
@@ -41,7 +44,7 @@ const MAP_Select = ({
           filterOption={(input, option) =>
             option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
           }
-          placeholder="Select your answer"
+          placeholder={langData[lang].select_placeholder}
           options={array}
           className="ant-select-selection"
           onChange={(selectedValue, option) => {
