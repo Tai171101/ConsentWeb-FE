@@ -4,56 +4,34 @@
     "previous": "Previous",
     "next": "Next",
     "submit": "Submit",
-    "submitOtherFeedback": "Submit Other Feedback",
-    "submitOtherFeedbackConfirm": "Are you sure to send a new feedback?",
+    "submitOtherFeedback": "Submit Other Assessment",
+    "submitOtherFeedbackConfirm": "Are you sure to send a new Assessment?",
     "yes": "Yes",
     "cancel": "Cancel",
     "clearForm": "Clear Form",
     "clearFormConfirm": "Clearing form will permanently erase any information you have entered. Are you sure you want to proceed?",
-    "yourFeedback": "Your feedback has been sent to Motul. We will respond as soon as possible. Thank you!",
+    "yourFeedback": "Thank you for completing the self-assessment! Your results and a link to schedule a consultation will be sent to your email shortly.",
+    "thankYouMessage": "Thank you for completing the self-assessment questionnaire. Your responses will help us better understand your situation and provide appropriate recommendations. We will contact you shortly with your personalized results and next steps.",
     "required": "Required",
-    "headerTitleLine1": "YOUR FEEDBACK",
-    "headerTitleLine2": "MOTUL LISTENS",
-    "welcomeTitle1": "Thank you for choosing MOTUL. We value your opinion and strive to provide the best possible service to our customers. Your feedback is essential to us as it provides valuable insights into your experience and helps us enhance our offerings.",
-    "welcomeTitle2": "We invite you to take a moment to share your thoughts. Your input is crucial in helping us maintain our high standards and ensure your continued satisfaction.",
-    "welcomeTitle3": "Thank you for your time and for being a valued customer.",
-    "question1": "1. Your name:",
-    "question2": "2. Your country:",
-    "question3": "3. Email:",
-    "question4": "4. Telephone” / “Mobile phone number:",
-    "question5": "5. You are:",
-    "question6": "6. Company name",
+    "headerTitleLine1": "🦷 Self-assessment: Risk of Halitosis",
+    "welcomeTitle1": "Answer a few quick questions to find out your risk level of halitosis (bad breath). Your personalized result and a link to book a specialist consultation will be emailed to you",
+    "welcomeTitle2": "🔐 Privacy Notice:",
+    "welcomeTitle3": "Your email is collected only to send you the result. All personal data is strictly confidential and never shared or used for any commercial purpose.",
     "fieldRequired": "This field is required",
     "inputPlaceholder": "Input your answer",
     "invalidEmail": "Invalid email format",
-    "feedbackTopic": "7. Feedback topic",
-    "issueDescription": "8. Issue description (max 255 characters):",
-    "yourRequest": "9. Your request/suggestion (max 255 characters):",
-    "productName": "10. Product Name:",
-    "quantity": "11. Quantity (Bottle):",
-    "batchNumber": "12. Batch number:",
-    "manufacturingDate": "13. Manufacturing date:",
-    "attachment": "Attachments (Word, Excel, PDF, Picture, Video, max 10MB/file, max 5 files):",
-    "uploadFile": "Upload file",
-    "agreePolicyPrefix": "I have read and agree to ",
-    "termsOfService": "Motul (Thailand) Co., Ltd.’s Terms of Service &",
-    "privacyPolicy": "Privacy Policy",
     "verifyHuman": "Please verify that you are not a robot.",
-    "termsModalTitle": "Terms of Service & Privacy Policy",
     "select_placeholder": "Select your answer",
-    "product": "Product",
-    "service": "Service",
-    "promotionProgram": "Promotion program",
     "others": "Others",
     "footer": {
       "contactTitle": "Contact us:",
       "emailLabel": "Email:",
       "websiteLabel": "Website:",
-      "email": "sm-bkk-customerservice@motul.co.th",
-      "website": "motul.com",
+      "email": "sm-bkk-customerservice@FVH.co.th",
+      "website": "FVH.com",
       "details": [
         {
-          "text": "Motul (Thailand) Co., Ltd.",
+          "text": "FVH (Thailand) Co., Ltd.",
           "isBold": true,
           "isItalic": false,
           "isUnder": false
@@ -71,86 +49,424 @@
           "isUnder": false
         }
       ]
+    },
+    "questions": [
+      {
+        "id": "q1",
+        "page": 1,
+        "question": "My tongue has a visible white/yellow coating",
+        "sub": "My tongue often has a white or yellow coating",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q2",
+        "page": 1,
+        "question": "I feel my mouth is dry or sticky during the day",
+        "sub": "I feel my mouth is dry or sticky during the day",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q3",
+        "page": 1,
+        "question": "I have untreated cavities, bleeding gums, or gum disease",
+        "sub": "I have untreated cavities, bleeding gums, or gum disease",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q4",
+        "page": 1,
+        "question": "I wear dental appliances (fillings, crowns, bridges, orthodontic devices, braces, dentures, etc.) that are difficult to clean",
+        "sub": "I wear dental appliances (fillings, crowns, bridges, orthodontic devices, braces, dentures, etc.) that are difficult to clean",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q5",
+        "page": 1,
+        "question": "Food often gets stuck between my teeth after meals",
+        "sub": "Food often gets stuck between my teeth after meals",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q6",
+        "page": 2,
+        "question": "I notice my breath has an unpleasant odor",
+        "sub": "I notice my breath has an unpleasant odor",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q7",
+        "page": 2,
+        "question": "People have reacted or commented negatively about my breath",
+        "sub": "People have reacted or commented negatively about my breath",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q8",
+        "page": 2,
+        "question": "I feel anxious or avoid speaking closely with others because of my breath",
+        "sub": "I feel anxious or avoid speaking closely with others because of my breath",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q9",
+        "page": 2,
+        "question": "I rely on mints, sprays, or gum to hide bad breath.",
+        "sub": "I rely on mints, sprays, or gum to hide bad breath.",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q10",
+        "page": 3,
+        "question": "I eat strong-smelling foods like garlic, onions, fermented dishes, etc",
+        "sub": "I eat strong-smelling foods like garlic, onions, fermented dishes, etc",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q11",
+        "page": 3,
+        "question": "I consume coffee, alcohol, or smoke regularly",
+        "sub": "I consume coffee, alcohol, or smoke regularly",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q12",
+        "page": 3,
+        "question": "I skip meals, go long periods without eating or follow restrictive diet (e.g., low-carb, keto)",
+        "sub": "I skip meals, go long periods without eating or follow restrictive diet (e.g., low-carb, keto)",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q13",
+        "page": 4,
+        "question": "I have chronic sinusitis, post-nasal drip, or allergies",
+        "sub": "I have chronic sinusitis, post-nasal drip, or allergies",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q14",
+        "page": 4,
+        "question": "I have acid reflux, GERD, or stomach issues",
+        "sub": "I have acid reflux, GERD, or stomach issues",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      },
+      {
+        "id": "q15",
+        "page": 4,
+        "question": "I take medications that cause dry mouth",
+        "sub": "I take medications that cause dry mouth",
+        "options": [
+          "Never",
+          "Occasionally",
+          "Frequently",
+          "Always"
+        ]
+      }
+    ],
+    "pageDescriptions": {
+      "1": {
+        "title": "Section 1: Oral Symptoms",
+        "description": "Please select the option that best describes your oral symptoms. "
+      },
+      "2": {
+        "title": "Section 2: Patient Perception",
+        "description": "Please indicate how you perceive your breath and its impact."
+      },
+      "3": {
+        "title": "Section 3: Dietary Factors",
+        "description": "Please tell us about your dietary habits."
+      },
+      "4": {
+        "title": "Section 4: Medical History",
+        "description": "  Please provide some information about your medical history."
+      }
     }
   },
-  "th": {
-    "startNow": "มาเริ่มกันเลย",
-    "previous": "ย้อนกลับ",
-    "next": "ถัดไป",
-    "submit": "ถัดไป",
-    "submitOtherFeedback": "ส่งข้อเสนอแนะเพิ่มเติม",
-    "submitOtherFeedbackConfirm": "คุณแน่ใจหรือไม่ที่จะส่งความคิดเห็นใหม่?",
-    "yes": "ใช่",
-    "clearForm": "ล้างแบบฟอร์ม",
-    "clearFormConfirm": "การล้างแบบฟอร์มจะลบข้อมูลทั้งหมดที่คุณได้ป้อน คุณแน่ใจหรือไม่ว่าจะดำเนินการต่อ?",
-    "yourFeedback": "ความคิดเห็นของคุณได้ถูกส่งไปยัง Motul แล้ว เราจะตอบกลับโดยเร็วที่สุด ขอบคุณ!",
-    "required": "จำเป็นต้องกรอกข้อมูล",
-    "headerTitleLine1": "ข้อเสนอแนะของท่าน",
-    "headerTitleLine2": "Motul รับฟัง",
-    "welcomeTitle1": "ขอบคุณที่เลือกใช้ผลิตภัณฑ์จาก MOTUL เราให้ความสำคัญกับความคิดเห็นและข้อเสนอแนะของท่าน และมุ่งมั่นที่จะให้บริการที่ดีที่สุดแก่ลูกค้าของเรา ความคิดเห็นและข้อเสนอแนะของท่านมีความสำคัญต่อเรา ช่วยให้เราเข้าใจประสบการณ์ของท่านเพื่อปรับปรุงข้อเสนอและบริการของเราให้ดียิ่งขึ้น",
-    "welcomeTitle2": "โปรดใช้เวลาสักครู่เพื่อแบ่งปันความคิดเห็นของท่าน ข้อมูลของท่านมีความสำคัญในการช่วยให้เรารักษามาตรฐานที่สูงเพื่อให้มั่นใจได้ว่าท่านจะได้รับความพึงพอใจอย่างต่อเนื่อง",
-    "welcomeTitle3": "ขอบคุณสำหรับเวลา และการเป็นลูกค้าที่มีคุณค่าต่อเราเสมอมา",
-    "question1": "1. ชื่อ:",
-    "question2": "2. ประเทศ:",
-    "question3": "3. อีเมล:",
-    "question4": "4. เบอร์โทรศัพท์:",
-    "question5": "5. คุณคือ:",
-    "question6": "6. ชื่อบริษัท",
-    "fieldRequired": "จำเป็นต้องกรอก",
-    "inputPlaceholder": "กรุณากรอกคำตอบของคุณ",
-    "invalidEmail": "รูปแบบอีเมลไม่ถูกต้อง",
-    "feedbackTopic": "7. หัวข้อ ที่ต้องการเสนอแนะ",
-    "issueDescription": "8. รายละเอียด (จำกัดที่ 255 ตัวอักษร):",
-    "yourRequest": "9. ข้อเสนอแนะ / ความคิดเห็นของท่าน (จำกัดที่ 255 ตัวอักษร):",
-    "productName": "10. ชื่อผลิตภัณฑ์:",
-    "quantity": "11. ปริมาณ (ขวด):",
-    "batchNumber": "12. หมายเลขชุดการผลิต (Batch Number):",
-    "manufacturingDate": "13. วันที่ผลิต:",
-    "attachment": "ไฟล์แนบ (Word, Excel, PDF, รูปภาพ, วิดีโอ, สูงสุด 10MB/ไฟล์, สูงสุด 5 ไฟล์)",
-    "uploadFile": "อัปโหลดไฟล์",
-    "agreePolicyPrefix": "ฉันรับทราบและยอมรับ ",
-    "termsOfService": "ข้อกำหนดการให้บริการของ Motul (Thailand) Co., Ltd. &",
-    "privacyPolicy": "นโยบายความเป็นส่วนตัว",
-    "verifyHuman": "โปรดยืนยันว่าคุณไม่ใช่หุ่นยนต์",
-    "termsModalTitle": "ข้อกำหนดการให้บริการและนโยบายความเป็นส่วนตัว",
-    "cancel": "ยกเลิก",
-    "select_placeholder": "กรุณาเลือกคำตอบของคุณ",
-    "product": "ผลิตภัณฑ์",
-    "service": "การบริการ",
-    "promotionProgram": "โครงการ ส่งเสริมการขาย",
-    "others": "อื่นๆ",
-    "footer": {
-      "contactTitle": "ติดต่อเรา:",
-      "emailLabel": "อีเมล:",
-      "websiteLabel": "เว็บไซต์:",
-      "email": "sm-bkk-customerservice@motul.co.th",
-      "website": "motul.com",
-      "details": [
-        {
-          "text": "บริษัท โมตุล (ประเทศไทย) จำกัด",
-          "isBold": true,
-          "isItalic": false,
-          "isUnder": false
-        },
-        {
-          "text": "540 อาคารเมอร์คิวรี่ ทาวเวอร์ ห้องเลขที่ 501 ชั้น 5 ถนนเพลินจิต แขวงลุมพินี เขตปทุมวัน",
-          "isBold": false,
-          "isItalic": false,
-          "isUnder": false
-        },
-        {
-          "text": "จังหวัดกรุงเทพมหานคร 10330",
-          "isBold": false,
-          "isItalic": false,
-          "isUnder": false
-        },
-        {
-          "text": "เบอร์ติดต่อ: +66 2028 3915, +66 2028 3918",
-          "isBold": true,
-          "isItalic": false,
-          "isUnder": false
-        }
-      ]
+  "vi": {
+    "startNow": "Bắt đầu",
+    "previous": "Quay lại",
+    "next": "Tiếp tục",
+    "submit": "Xác nhận",
+    "submitOtherFeedback": "Đánh giá lại",
+    "submitOtherFeedbackConfirm": "Bạn có muốn đánh giá lại không ?",
+    "yes": "Đồng ý",
+    "cancel": "Bỏ qua",
+    "clearForm": "Xoá hết câu trả lời",
+    "clearFormConfirm": "Xoá hết câu trả lời ?",
+    "yourFeedback": "Cảm ơn bạn đã hoàn thành bài tự đánh giá! Kết quả và liên kết đặt hẹn tư vấn sẽ được gửi đến email của bạn trong ít phút.",
+    "required": "Bắt buộc nhập",
+    "headerTitleLine1": "🦷 Tự đánh giá: Nguy cơ hôi miệng",
+    "welcomeTitle1": "Trả lời một vài câu hỏi nhanh để biết bạn có đang gặp nguy cơ hôi miệng hay không. Kết quả cá nhân hóa sẽ được gửi qua email, kèm đường dẫn đặt hẹn với bác sĩ chuyên khoa.",
+    "welcomeTitle2": "🔐 Cam kết bảo mật",
+    "welcomeTitle3": "Email của bạn chỉ được thu thập để gửi kết quả khảo sát. Mọi thông tin cá nhân được bảo mật tuyệt đối và không dùng cho bất kỳ mục đích thương mại nào.  ",
+    "questions": [
+      {
+        "id": "q1",
+        "page": 1,
+        "question": "Lưỡi tôi thường có mảng bám trắng hoặc vàng",
+        "sub": "Lưỡi tôi thường có mảng bám trắng hoặc vàng",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q2",
+        "page": 1,
+        "question": "Tôi cảm thấy khô miệng hoặc dính miệng vào ban ngày",
+        "sub": "Tôi cảm thấy khô miệng hoặc dính miệng vào ban ngày",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q3",
+        "page": 1,
+        "question": "Tôi có răng sâu, viêm nướu hoặc nướu chảy máu chưa điều trị",
+        "sub": "Tôi có răng sâu, viêm nướu hoặc nướu chảy máu chưa điều trị",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q4",
+        "page": 1,
+        "question": "Tôi có răng trám, mão răng, cầu răng, khí cụ chỉnh nha, mắc cài, răng giả tháo lắp ... khó vệ sinh",
+        "sub": "Tôi có răng trám, mão răng, cầu răng, khí cụ chỉnh nha, mắc cài, răng giả tháo lắp ... khó vệ sinh",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q5",
+        "page": 1,
+        "question": "Tôi thường bị dính thức ăn vào kẽ răng sau khi ăn",
+        "sub": "Tôi thường bị dính thức ăn vào kẽ răng sau khi ăn",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q6",
+        "page": 2,
+        "question": "Tôi tự nhận thấy hơi thở của mình có mùi khó chịu",
+        "sub": "Tôi tự nhận thấy hơi thở của mình có mùi khó chịu",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q7",
+        "page": 2,
+        "question": "Người khác từng phản ứng hoặc góp ý về hơi thở của tôi",
+        "sub": "Người khác từng phản ứng hoặc góp ý về hơi thở của tôi",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q8",
+        "page": 2,
+        "question": "Tôi cảm thấy lo lắng hoặc tránh giao tiếp gần vì hơi thở",
+        "sub": "Tôi cảm thấy lo lắng hoặc tránh giao tiếp gần vì hơi thở",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q9",
+        "page": 2,
+        "question": "Tôi thường xuyên dùng bạc hà, xịt miệng hoặc kẹo cao su để che giấu hơi miệng.",
+        "sub": "Tôi thường xuyên dùng bạc hà, xịt miệng hoặc kẹo cao su để che giấu hơi miệng.",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q10",
+        "page": 3,
+        "question": "Tôi ăn các thực phẩm có mùi nặng như tỏi, hành, món lên men…",
+        "sub": "Tôi ăn các thực phẩm có mùi nặng như tỏi, hành, món lên men…",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q11",
+        "page": 3,
+        "question": "Tôi thường uống cà phê, rượu bia hoặc hút thuốc",
+        "sub": "Tôi thường uống cà phê, rượu bia hoặc hút thuốc",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q12",
+        "page": 3,
+        "question": "Tôi thường bỏ bữa, nhịn ăn trong thời gian dài hoặc theo các chế độ ăn kiêng nghiêm ngặt (ví dụ low-carb, keto)",
+        "sub": "Tôi thường bỏ bữa, nhịn ăn trong thời gian dài hoặc theo các chế độ ăn kiêng nghiêm ngặt (ví dụ low-carb, keto)",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q13",
+        "page": 4,
+        "question": "Tôi bị viêm xoang mãn tính, chảy dịch mũi sau, hoặc dị ứng",
+        "sub": "Tôi bị viêm xoang mãn tính, chảy dịch mũi sau, hoặc dị ứng",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q14",
+        "page": 4,
+        "question": "Tôi bị trào ngược axit, GERD, hoặc các vấn đề về dạ dày",
+        "sub": "Tôi bị trào ngược axit, GERD, hoặc các vấn đề về dạ dày",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      },
+      {
+        "id": "q15",
+        "page": 4,
+        "question": "Tôi đang dùng thuốc gây khô miệng",
+        "sub": "Tôi đang dùng thuốc gây khô miệng",
+        "options": [
+          "Không bao giờ",
+          "Thỉnh thoảng",
+          "Thường xuyên",
+          "Luôn luôn"
+        ]
+      }
+    ],
+    "pageDescriptions": {
+      "1": {
+        "title": "Phần 1: Triệu chứng tại miệng",
+        "description": "Vui lòng chọn phương án mô tả đúng nhất các triệu chứng tại miệng của bạn."
+      },
+      "2": {
+        "title": "Phần 2: Cảm nhận bản thân",
+        "description": "Vui lòng cho biết bạn cảm nhận như thế nào về hơi thở của mình và ảnh hưởng của nó."
+      },
+      "3": {
+        "title": "Phần 3: Yếu tố ăn uống",
+        "description": "Vui lòng cho biết về thói quen ăn uống của bạn."
+      },
+      "4": {
+        "title": "Phần 4: Tiền sử y khoa",
+        "description": "Vui lòng cung cấp một số thông tin về tiền sử y khoa của bạn."
+      }
     }
   }
 }

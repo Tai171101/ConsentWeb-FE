@@ -18,7 +18,6 @@ const Root = () => {
   return (
     <Provider store={store}>
       <UIProvider>
-        {/* custom antd */}
         <ConfigProvider
           theme={{
             token: {
@@ -26,7 +25,7 @@ const Root = () => {
             }
           }}>
           {/* Router */}
-          <BrowserRouter>
+          <BrowserRouter basename="/halitosis">
             <Routes>
               <Route path="/" element={<FeedbackForm />} />
             </Routes>

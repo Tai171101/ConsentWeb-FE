@@ -1,0 +1,192 @@
+.assessment-results-container {
+    position: relative;
+    z-index: 1;
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.thankyou-container {
+    max-width: 800px;
+    margin: 50px auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 40px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    position: relative;
+    z-index: 2;
+}
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.logo-img {
+    max-height: 40px;
+    width: auto;
+}
+
+.results-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 10px;
+}
+
+.results-title {
+    color: #3BBA82;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.results-description {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.results-description p {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+.score-container {
+    margin-bottom: 20px;
+}
+
+.score-text {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.score-value {
+    font-weight: bold;
+}
+
+.assessment-card {
+    background-color: #F8F9FA;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.assessment-content {
+    margin-left: 20px;
+    text-align: left;
+}
+
+.recommendations-card {
+    background-color: #DEF4FF;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.recommendations-title {
+    margin-bottom: 20px;
+}
+
+.recommendations-list {
+    list-style-type: disc;
+    margin-left: 20px;
+}
+
+.recommendation-item {
+    margin-bottom: 10px;
+}
+
+.contact-section {
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 1px solid #e9ecef;
+}
+
+.contact-title {
+    margin-bottom: 25px;
+}
+
+.contact-info {
+    margin-left: 20px;
+    text-align: left;
+}
+
+.contact-hospital {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.contact-detail {
+    margin-bottom: 10px;
+}
+
+.contact-link {
+    color: #3BBA82;
+    text-decoration: none;
+}
+
+.contact-link:hover {
+    text-decoration: underline;
+}
+
+.footer-message {
+    margin-top: 30px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.footer-text {
+    margin-bottom: 15px;
+}
+
+.footer-wish {
+    font-weight: bold;
+    color: #3BBA82;
+}
+
+.submit-button {
+    padding: 12px 40px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    background: #3BBA82;
+    border: none;
+    box-shadow: 0 2px 8px rgba(59, 186, 130, 0.3);
+    transition: all 0.3s ease;
+}
+
+.submit-button:hover {
+    background: #2da06d;
+    box-shadow: 0 4px 12px rgba(59, 186, 130, 0.4);
+}
+
+.language-select {
+    width: 120px;
+    border-radius: 6px;
+}
+
+.language-option {
+    display: flex;
+    align-items: center;
+}
+
+.language-flag {
+    width: 20px;
+    height: 14px;
+    margin-right: 8px;
+}
+
+.modal-ok-button {
+    background: #3BBA82 !important;
+    color: white !important;
+}
+
+.modal-cancel-button {
+    background: white !important;
+    color: black !important;
+    border-color: gray !important;
+}

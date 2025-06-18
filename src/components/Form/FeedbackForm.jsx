@@ -27,12 +27,14 @@ import MT_TextArea from '../Layout/MT_TextArea'
 import { getItemsPublicService } from '../../common/services'
 import lists from '../../common/lists'
 import eng_flag from '../../../public/eng_flag.png'
-import th_flag from '../../../public/th_flag.png'
+import vi_flag from '../../../public/vi_flag.png'
 import langData from '../../lang/langData'
+import FVH_Radio from '../Layout/FVH_Radio'
+import AssessmentResults from './AssessmentResults'
 
 const FeedbackForm = () => {
   //VARIABLE--------------------------
-  const [lang, setLang] = useState(localStorage.getItem('lang') || 'en')
+  const [lang, setLang] = useState('en' || localStorage.getItem('lang') || 'en')
   const ui = useUI()
 
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -80,7 +82,22 @@ const FeedbackForm = () => {
     emailInput: null,
     regionInput: null,
     companyInput: null,
-    youareInput: null
+    youareInput: null,
+    q1: null,
+    q2: null,
+    q3: null,
+    q4: null,
+    q5: null,
+    q6: null,
+    q7: null,
+    q8: null,
+    q9: null,
+    q10: null,
+    q11: null,
+    q12: null,
+    q13: null,
+    q14: null,
+    q15: null
   })
 
   const [inputValuesPage2, setInputValuesPage2] = useState({
@@ -138,7 +155,22 @@ const FeedbackForm = () => {
       emailInput: null,
       regionInput: null,
       companyInput: null,
-      youareInput: null
+      youareInput: null,
+      q1: null,
+      q2: null,
+      q3: null,
+      q4: null,
+      q5: null,
+      q6: null,
+      q7: null,
+      q8: null,
+      q9: null,
+      q10: null,
+      q11: null,
+      q12: null,
+      q13: null,
+      q14: null,
+      q15: null
     })
     setInputValuesPage2({
       productInput: null,
@@ -218,57 +250,99 @@ const FeedbackForm = () => {
       return
     }
     // Recaptcha v3
-    if (!window.grecaptcha) {
-      ui.notiWarning('Recaptcha not loaded')
-      return
-    }
-    window.grecaptcha.ready(() => {
-      window.grecaptcha
-        .execute('6Lejz0ErAAAAAOvskHrGNcCEKNsBi-NtBskmc0A3', { action: 'submit' })
-        .then((token) => {
-          // Add token to requestData here
-          let uploadbase64 = fileList.map(async (file) => {
-            const base64 = await fileToBase64(file)
-            return {
-              filename: file.name,
-              content: base64.split('base64,')[1]
-            }
-          })
-          Promise.all(uploadbase64).then((finalUploadBase64) => {
-            const requestData = {
-              name: inputValuesPage1.nameInput,
-              phoneNumber: `+${inputValuesPage1.codeInput}${inputValuesPage1.phoneInput}`,
-              mail: inputValuesPage1.emailInput,
-              region: inputValuesPage1.regionInput,
-              youareInput: inputValuesPage1.youareInput,
-              company: inputValuesPage1.companyInput,
-              productChoiceInput: valueToTextMapping[value] || value,
-              productInput: inputValuesPage2.productInput || '',
-              quantityInput: inputValuesPage2.quantityInput || '',
-              batchNumberInput: inputValuesPage2.batchNumberInput || '',
-              manufacturingDateInput: inputValuesPage2.manufacturingDateInput || '',
-              issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
-              requestInput: inputValuesPage2.requestInput,
-              attachmentsbase64: finalUploadBase64,
-              recaptchaToken: token,
-              language: lang // Add language to the payload
-            }
-            axios
-              .post(
-                'https://prod-87.southeastasia.logic.azure.com:443/workflows/932ea58f6a2443958ffce7999efedd6f/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LouyybaydFOqMml2xbU9qsPzecpP5460_wwkoI0pmO8',
-                requestData
-              )
-              .then((response) => {
-                if (response.status === 200) {
-                  setCurrentPage(4)
-                  ui.notiSuccess('Submit successfully')
-                }
-              })
-              .catch((error) => {
-                console.error('Error:', error)
-                ui.notiWarning('Submission failed')
-              })
-          })
+    // if (!window.grecaptcha) {
+    //   ui.notiWarning('Recaptcha not loaded')
+    //   return
+    // }
+    // window.grecaptcha.ready(() => {
+    //   window.grecaptcha
+    //     .execute('6Lejz0ErAAAAAOvskHrGNcCEKNsBi-NtBskmc0A3', { action: 'submit' })
+    //     .then((token) => {
+    //       // Add token to requestData here
+    //       let uploadbase64 = fileList.map(async (file) => {
+    //         const base64 = await fileToBase64(file)
+    //         return {
+    //           filename: file.name,
+    //           content: base64.split('base64,')[1]
+    //         }
+    //       })
+    //       Promise.all(uploadbase64).then((finalUploadBase64) => {
+    //         const requestData = {
+    //           name: inputValuesPage1.nameInput,
+    //           phoneNumber: `+${inputValuesPage1.codeInput}${inputValuesPage1.phoneInput}`,
+    //           mail: inputValuesPage1.emailInput,
+    //           region: inputValuesPage1.regionInput,
+    //           youareInput: inputValuesPage1.youareInput,
+    //           company: inputValuesPage1.companyInput,
+    //           productChoiceInput: valueToTextMapping[value] || value,
+    //           productInput: inputValuesPage2.productInput || '',
+    //           quantityInput: inputValuesPage2.quantityInput || '',
+    //           batchNumberInput: inputValuesPage2.batchNumberInput || '',
+    //           manufacturingDateInput: inputValuesPage2.manufacturingDateInput || '',
+    //           issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
+    //           requestInput: inputValuesPage2.requestInput,
+    //           attachmentsbase64: finalUploadBase64,
+    //           recaptchaToken: token,
+    //           language: lang // Add language to the payload
+    //         }
+    //         axios
+    //           .post(
+    //             'https://prod-87.southeastasia.logic.azure.com:443/workflows/932ea58f6a2443958ffce7999efedd6f/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LouyybaydFOqMml2xbU9qsPzecpP5460_wwkoI0pmO8',
+    //             requestData
+    //           )
+    //           .then((response) => {
+    //             if (response.status === 200) {
+    //               setCurrentPage(4)
+    //               ui.notiSuccess('Submit successfully')
+    //             }
+    //           })
+    //           .catch((error) => {
+    //             console.error('Error:', error)
+    //             ui.notiWarning('Submission failed')
+    //           })
+    //       })
+    //     })
+    // })
+    // Bỏ qua recaptcha, gửi luôn request
+    let uploadbase64 = fileList.map(async (file) => {
+      const base64 = await fileToBase64(file)
+      return {
+        filename: file.name,
+        content: base64.split('base64,')[1]
+      }
+    })
+    Promise.all(uploadbase64).then((finalUploadBase64) => {
+      const requestData = {
+        name: inputValuesPage1.nameInput,
+        phoneNumber: `+${inputValuesPage1.codeInput}${inputValuesPage1.phoneInput}`,
+        mail: inputValuesPage1.emailInput,
+        region: inputValuesPage1.regionInput,
+        youareInput: inputValuesPage1.youareInput,
+        company: inputValuesPage1.companyInput,
+        productChoiceInput: valueToTextMapping[value] || value,
+        productInput: inputValuesPage2.productInput || '',
+        quantityInput: inputValuesPage2.quantityInput || '',
+        batchNumberInput: inputValuesPage2.batchNumberInput || '',
+        manufacturingDateInput: inputValuesPage2.manufacturingDateInput || '',
+        issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
+        requestInput: inputValuesPage2.requestInput,
+        attachmentsbase64: finalUploadBase64,
+        language: lang // Add language to the payload
+      }
+      axios
+        .post(
+          'https://prod-87.southeastasia.logic.azure.com:443/workflows/932ea58f6a2443958ffce7999efedd6f/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LouyybaydFOqMml2xbU9qsPzecpP5460_wwkoI0pmO8',
+          requestData
+        )
+        .then((response) => {
+          if (response.status === 200) {
+            setCurrentPage(5)
+            ui.notiSuccess('Submit successfully')
+          }
+        })
+        .catch((error) => {
+          console.error('Error:', error)
+          ui.notiWarning('Submission failed')
         })
     })
   }
@@ -277,8 +351,8 @@ const FeedbackForm = () => {
     try {
       const result = await getItemsPublicService(lists['MT-Country'])
       const formattedData = result.value.map((item) => ({
-        label: lang === 'th' ? item.Name_THA : item.Name_ENG,
-        value: lang === 'th' ? item.Name_THA : item.Name_ENG,
+        label: lang === 'vi' ? item.Name_THA : item.Name_ENG,
+        value: lang === 'vi' ? item.Name_THA : item.Name_ENG,
         num_code: item.Number_Code
       }))
       setDataCountry(formattedData)
@@ -300,7 +374,7 @@ const FeedbackForm = () => {
     try {
       const result = await getItemsPublicService(lists['MT-TypeUser'])
       const formattedData = result.value.map((item) => ({
-        label: lang === 'th' ? item.Name_THA : item.Name_ENG,
+        label: lang === 'vi' ? item.Name_THA : item.Name_ENG,
         value: item.ID
       }))
       await setDataTypeUser(formattedData)
@@ -449,7 +523,13 @@ const FeedbackForm = () => {
   }
 
   const handleInputChange = (fieldName, value) => {
-    if (
+    if (fieldName.startsWith('q')) {
+      // Handle radio button changes
+      setInputValuesPage1(prev => ({
+        ...prev,
+        [fieldName]: value
+      }))
+    } else if (
       fieldName === 'nameInput' ||
       fieldName === 'phoneInput' ||
       fieldName === 'emailInput' ||
@@ -583,28 +663,14 @@ const FeedbackForm = () => {
       setCurrentPage(page)
     } else if (page === 2) {
       setShowNotePage1(true)
-      const emailInputValue = inputValuesPage1.emailInput
-      const isEmailValid = emailInputValue ? handleCheckInputEmail(emailInputValue) : true
-
-      setInputDisplayStatusPage1({
-        ...inputDisplayStatusPage1,
-        emailInput: !isEmailValid
-      })
-      if (
-        !inputValuesPage1.nameInput ||
-        !inputValuesPage1.emailInput ||
-        !inputValuesPage1.regionInput ||
-        !inputValuesPage1.companyInput ||
-        !isEmailValid
-      ) {
-        console.log('No Valid')
-        return
-      } else {
-        setCurrentPage(page)
-      }
-    }
-    if (page === 3) {
+      setCurrentPage(page)
+    } else if (page === 3) {
       setShowNotePage2(true)
+      setCurrentPage(page)
+    } else if (page === 4) {
+      setShowNotePage3(true)
+      setCurrentPage(page)
+    } else if (page === 5) {
       setCurrentPage(page)
     }
   }
@@ -631,7 +697,7 @@ const FeedbackForm = () => {
     })
     setValue(1)
     setInputValuesPage2({
-      productInput: 'MOTUL MOTYLGEAR 75W-85',
+      productInput: 'FVH MOTYLGEAR 75W-85',
       quantityInput: '123',
       batchNumberInput: '102718',
       // manufacturingDateInput: dayjs(moment()),
@@ -650,16 +716,16 @@ const FeedbackForm = () => {
     window.addEventListener('resize', handleResize)
 
     // Set dayjs locale based on lang
-    dayjs.locale(lang === 'th' ? 'th' : 'en')
+    dayjs.locale(lang === 'vi' ? 'vi' : 'en')
 
     // Load recaptcha v3 script
-    const loadRecaptcha = () => {
-      const script = document.createElement('script')
-      script.src = `https://www.google.com/recaptcha/api.js?render=6Lejz0ErAAAAAOvskHrGNcCEKNsBi-NtBskmc0A3`
-      script.async = true
-      document.body.appendChild(script)
-    }
-    loadRecaptcha()
+    // const loadRecaptcha = () => {
+    //   const script = document.createElement('script')
+    //   script.src = `https://www.google.com/recaptcha/api.js?render=6Lejz0ErAAAAAOvskHrGNcCEKNsBi-NtBskmc0A3`
+    //   script.async = true
+    //   document.body.appendChild(script)
+    // }
+    // loadRecaptcha()
 
     return () => {
       window.removeEventListener('resize', handleResize)
@@ -667,515 +733,379 @@ const FeedbackForm = () => {
   }, [lang])
 
   return (
-    <div
-      style={{
-        position: 'relative',
-        height: '100%',
-        width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}>
-      {currentPage === 0 && (
-        <div className="home-page-start">
-          <div className="home-page-header-start">
-            <div
-              className="row"
-              style={{
-                display: 'flex',
-                width: '100%',
-                height: '30%',
-                paddingLeft: 0,
-                justifyContent: 'flex-start'
-              }}>
-              <div className="col-6">
-                <img
-                  className="home-page-header-start-img"
-                  src="/logo-motul.png"
-                  style={{ position: 'absolute' }}
-                />
-              </div>
-            </div>
-            <div className="home-page-header">
-              <div style={{ marginTop: 'auto', marginBottom: 'auto' }}>
-                <p className="home-page-header-start-title">{langData[lang].headerTitleLine1}</p>
-                <p className="home-page-header-start-title">{langData[lang].headerTitleLine2}</p>
-              </div>
-            </div>
-          </div>
-          <div className="home-page-content-start">
-            <div className="home-page-content-start-screen">
-              <div
-                style={{
-                  marginTop: '10px',
-                  marginRight: '20px',
-                  display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'flex-end'
-                }}>
-                <Select
-                  value={lang}
-                  style={{ width: 120, marginLeft: '10px' }}
-                  onChange={(value) => {
-                    setLang(value)
-                    localStorage.setItem('lang', value)
-                  }}
-                  options={[
-                    {
-                      value: 'th',
-                      label: (
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                          <img
-                            src={th_flag}
-                            alt="Thai"
-                            style={{ width: 20, height: 14, marginRight: 8 }}
-                          />
-                          TH
-                        </div>
-                      )
-                    },
-                    {
-                      value: 'en',
-                      label: (
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                          <img
-                            src={eng_flag}
-                            alt="English"
-                            style={{ width: 20, height: 14, marginRight: 8 }}
-                          />
-                          ENG
-                        </div>
-                      )
-                    }
-                  ]}
-                />
-              </div>
-              <p className="home-page-content-start-screen-title">{langData[lang].welcomeTitle1}</p>
-              <p className="home-page-content-start-screen-title">{langData[lang].welcomeTitle2}</p>
-              <p className="home-page-content-start-screen-title">{langData[lang].welcomeTitle3}</p>
-
-              <nav>
-                <ul className="pagination">
-                  <li>
-                    <MT_Button
-                      content={langData[lang].startNow}
-                      type="red"
-                      func={handleChangePage(currentPage + 1)}
-                      tabIndex={1}></MT_Button>
-                  </li>
-                </ul>
-              </nav>
-            </div>
-          </div>
-          <MT_Footer type={'start'}></MT_Footer>
-        </div>
-      )}
-      {currentPage === 4 && (
-        <div className="home-page" style={{ height: '100vh' }}>
-          <MT_Header></MT_Header>
-          <div className="home-page-content">
-            <p className="home-page-content-title" style={{ textAlign: 'center' }}>
-              {langData[lang].yourFeedback}
-            </p>
-            <nav>
-              <ul
-                className="pagination"
-                style={{ width: '100%', display: 'flex', justifyContent: 'center', padding: '0' }}>
-                <MT_Button
-                  content={langData[lang].submitOtherFeedback}
-                  type="red"
-                  func={showModalResubmit}
-                  tabIndex={1}></MT_Button>
-              </ul>
-            </nav>
-          </div>
-          <MT_Footer type={'content'}></MT_Footer>
-          <Modal
-            title={langData[lang].submitOtherFeedback}
-            open={isModalOpenResubmit}
-            onOk={handleOkResubmit}
-            onCancel={handleCancelResubmit}
-            centered
-            bodyStyle={{ fontSize: '16px' }}
-            okText={langData[lang].yes}
-            cancelText={langData[lang].cancel}
-            okButtonProps={{ style: { background: '#ed1d24', color: 'white' } }}
-            cancelButtonProps={{
-              style: { background: 'white', color: 'black', borderColor: 'gray' }
-            }}>
-            <p>{langData[lang].submitOtherFeedbackConfirm}</p>
-          </Modal>
-        </div>
-      )}
-      {currentPage > 0 && currentPage < 4 && (
-        <div className="home-page">
-          <MT_Header></MT_Header>
-          <div className="home-page-content">
-            <div className="home-page-title-language-selector" style={{ color: 'white' }}>
-              {/* <Button onClick={handleAutoFillData}>Auto fill data (only for TESTING)</Button> */}
-              {isSmallScreen ? (
-                <Button onClick={showModal} icon={<ClearOutlined />}></Button>
-              ) : (
-                <Button onClick={showModal} icon={<ClearOutlined />}>
-                  {langData[lang].clearForm}
-                </Button>
-              )}
-
-              {/* <Select
-                value={lang}
-                style={{ width: 120, marginLeft: '10px' }}
-                onChange={(value) => {
-                  setLang(value)
-                  localStorage.setItem('lang', value)
-                }}
-                options={[
-                  {
-                    value: 'th',
-                    label: (
-                      <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <img
-                          src={th_flag}
-                          alt="Thai"
-                          style={{ width: 20, height: 14, marginRight: 8 }}
-                        />
-                        TH
-                      </div>
-                    )
-                  },
-                  {
-                    value: 'en',
-                    label: (
-                      <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <img
-                          src={eng_flag}
-                          alt="English"
-                          style={{ width: 20, height: 14, marginRight: 8 }}
-                        />
-                        ENG
-                      </div>
-                    )
-                  }
-                ]}
-              /> */}
-            </div>
-
-            <p style={{ marginLeft: '40px' }}>
-              <span style={{ color: 'red' }}>* </span>
-              {langData[lang].required}
-            </p>
-            {currentPage === 1 && (
-              <div className="container">
-                <div className="row">
-                  <MT_Input
-                    question={langData[lang].question1}
-                    required={true}
-                    field="nameInput"
-                    value={inputValuesPage1}
-                    handleInputChange={handleInputChange}
-                    renderNoteNull={renderNoteNull}
-                    tabIndex={1}
-                    lang={lang}></MT_Input>
-                  <MT_Select
-                    question={langData[lang].question2}
-                    required={true}
-                    field="regionInput"
-                    value={inputValuesPage1}
-                    handleInputChange={handleInputChange}
-                    renderNoteNull={renderNoteNull}
-                    setInputValuesPage1={setInputValuesPage1}
-                    array={dataCountry}
-                    tabIndex={2}
-                    lang={lang}></MT_Select>
-                  <MT_Input
-                    question={langData[lang].question3}
-                    required={true}
-                    field="emailInput"
-                    value={inputValuesPage1}
-                    handleInputChange={handleInputChange}
-                    renderNoteNull={renderNoteNull}
-                    inputCheckEmail={inputCheckEmail}
-                    tabIndex={3}
-                    lang={lang}></MT_Input>
-                  <MT_Input
-                    question={langData[lang].question4}
-                    required={true}
-                    field="phoneInput"
-                    value={inputValuesPage1}
-                    handleInputChange={handleInputChange}
-                    renderNoteNull={renderNoteNull}
-                    inputCheckEmail={inputCheckEmail}
-                    tabIndex={4}
-                    lang={lang}></MT_Input>
-                  <MT_Select
-                    question={langData[lang].question5}
-                    required={true}
-                    field="youareInput"
-                    value={inputValuesPage1}
-                    handleInputChange={handleInputChange}
-                    renderNoteNull={renderNoteNull}
-                    setInputValuesPage1={setInputValuesPage1}
-                    array={dataTypeUser}
-                    tabIndex={5}
-                    lang={lang}></MT_Select>
-                  <MT_Input
-                    question={langData[lang].question6}
-                    required={true}
-                    field="companyInput"
-                    value={inputValuesPage1}
-                    handleInputChange={handleInputChange}
-                    renderNoteNull={renderNoteNull}
-                    tabIndex={6}
-                    lang={lang}></MT_Input>
+    <>
+      {/* Fixed background layer */}
+      <div className="ff-bg-fixed" />
+      {/* Content layer */}
+      <div className="ff-content-layer">
+        {currentPage === 0 && (
+          <div className="home-page-start">
+            <div className="home-page-content-start">
+              <div className="ff-card">
+                <div className="ff-header-row">
+                  <img
+                    className="ff-logo-img"
+                    src="./FV-hospital-thomson.png"
+                  />
+                  <Select
+                    value={lang}
+                    className="ff-select-lang"
+                    onChange={(value) => {
+                      setLang(value)
+                      localStorage.setItem('lang', value)
+                    }}
+                    options={[
+                      {
+                        value: 'vi',
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <img
+                              src={vi_flag}
+                              alt="Vietnamese"
+                              style={{ width: 20, height: 14, marginRight: 8 }}
+                            />
+                            VI
+                          </div>
+                        )
+                      },
+                      {
+                        value: 'en',
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <img
+                              src={eng_flag}
+                              alt="English"
+                              style={{ width: 20, height: 14, marginRight: 8 }}
+                            />
+                            ENG
+                          </div>
+                        )
+                      }
+                    ]}
+                  />
                 </div>
 
-                <nav>
-                  <ul className="pagination">
-                    <li>
+                <div className="home-page-content-start-screen-title" >
+                  <div style={{ textAlign: 'left' }}>
+                    <p className="ff-title-main">
+                      {langData[lang].headerTitleLine1}
+                    </p>
+                    <p className="ff-title-sub">
+                      {langData[lang].welcomeTitle1}
+                    </p>
+                    <p className="ff-title-sub-bold">
+                      {langData[lang].welcomeTitle2}
+                    </p>
+                    <p className="ff-title-note">
+                      {langData[lang].welcomeTitle3}
+                    </p>
+                    <p className="ff-input-label">
+                      ✉️ {lang === 'en' ? 'Email Address' : 'Địa chỉ email'}
+                    </p>
+                    <input
+                      className="ff-input"
+                      type="email"
+                      value={inputValuesPage1.emailInput}
+                      onChange={(e) => handleInputChange('emailInput', e.target.value)}
+                      placeholder={lang === 'en' ? 'Enter your email address' : 'Nhập địa chỉ email của bạn'}
+                    />
+                    <div style={{ justifyContent: 'center', display: 'flex', marginTop: '20px', marginBottom: '0px' }}>
                       <MT_Button
-                        content={langData[lang].previous}
-                        type="white"
-                        func={handleChangePage(currentPage - 1)}
-                        tabIndex={7}></MT_Button>
-                    </li>
-                    <li>
-                      <MT_Button
-                        content={langData[lang].next}
+                        className="ff-btn-main"
+                        content={langData[lang].startNow}
                         type="red"
                         func={handleChangePage(currentPage + 1)}
-                        tabIndex={7}></MT_Button>
-                    </li>
-                  </ul>
-                </nav>
-              </div>
-            )}
-            {currentPage === 2 && (
-              <div>
-                <div className="home-page-content-title-col-12">
-                  <div className="feedback-topic-radio-container">
-                    <h5>
-                      {langData[lang].feedbackTopic}
-                      <span> *</span>
-                    </h5>
-
-                    <Radio.Group className="home-page-radio" onChange={onChangeValue} value={value}>
-                      <div className="container">
-                        <div className="row">
-                          <div className="col-sm-6">
-                            <Space
-                              direction="vertical"
-                              style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-                              {itemRadioLine1.map((option, index) => (
-                                <Radio
-                                  style={{
-                                    paddingLeft: '10%',
-                                    width: '100%'
-                                  }}
-                                  className="home-page-content-radio"
-                                  value={option.value}
-                                  key={option.value}
-                                  tabIndex={index + 1}>
-                                  {option.label}
-                                </Radio>
-                              ))}
-                            </Space>
-                          </div>
-                          <div className="col-sm-6">
-                            <Space
-                              direction="vertical"
-                              style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-                              {itemRadioLine2.map((option, index) => (
-                                <Radio
-                                  style={{
-                                    paddingLeft: '10%',
-                                    width: '100%'
-                                  }}
-                                  className="home-page-content-radio"
-                                  value={option.value}
-                                  key={option.value}
-                                  tabIndex={index + 3}>
-                                  {option.label}
-                                </Radio>
-                              ))}
-                            </Space>
-                          </div>
-                        </div>
-                      </div>
-                    </Radio.Group>
-                    {renderRadioNull(value)}
-                  </div>
-                </div>
-                <MT_TextArea
-                  question={langData[lang].issueDescription}
-                  required={true}
-                  field="issueDescriptionInput"
-                  value={inputValuesPage2}
-                  handleInputChange={handleInputChange}
-                  renderNoteNull={renderNoteNull}
-                  tabIndex={5}
-                  lang={lang}></MT_TextArea>
-                <MT_TextArea
-                  question={langData[lang].yourRequest}
-                  required={true}
-                  field="requestInput"
-                  value={inputValuesPage2}
-                  handleInputChange={handleInputChange}
-                  renderNoteNull={renderNoteNull}
-                  tabIndex={6}
-                  lang={lang}></MT_TextArea>
-                {value === 1 && (
-                  <div className="container">
-                    <div className="row" style={{ paddingLeft: 0 }}>
-                      <MT_Input
-                        question={langData[lang].productName}
-                        required={false}
-                        field="productInput"
-                        value={inputValuesPage2}
-                        handleInputChange={handleInputChange}
-                        tabIndex={7}
-                        lang={lang}></MT_Input>
-                      <MT_Input
-                        question={langData[lang].quantity}
-                        required={false}
-                        field="quantityInput"
-                        value={inputValuesPage2}
-                        handleInputChange={handleInputChange}
-                        tabIndex={8}
-                        lang={lang}></MT_Input>
-                      <MT_Input
-                        question={langData[lang].batchNumber}
-                        required={false}
-                        field="batchNumberInput"
-                        value={inputValuesPage2}
-                        handleInputChange={handleInputChange}
-                        tabIndex={9}
-                        lang={lang}></MT_Input>
-                      <MT_DatePicker
-                        question={langData[lang].manufacturingDate}
-                        required={false}
-                        field="manufacturingDateInput"
-                        value={inputValuesPage2}
-                        onChangeDatePicker={onChangeDatePicker}
-                        tabIndex={10}
-                        lang={lang}
-                        format={lang === 'th' ? buddhistEraFormat : 'DD/MM/YYYY'}></MT_DatePicker>
+                        tabIndex={1}
+                      />
                     </div>
                   </div>
-                )}
-                <nav>
-                  <ul className="pagination">
-                    <li>
-                      {currentPage !== 1 && (
-                        <MT_Button
-                          content={langData[lang].previous}
-                          type="white"
-                          func={handleChangePage(currentPage - 1)}
-                          tabIndex={11}></MT_Button>
-                      )}
-                    </li>
-                    <li>
-                      {currentPage !== 4 && (
-                        <MT_Button
-                          content={langData[lang].next}
-                          type="red"
-                          func={handleChangePage(currentPage + 1)}
-                          tabIndex={12}></MT_Button>
-                      )}
-                    </li>
-                  </ul>
-                </nav>
-              </div>
-            )}
-            {currentPage === 3 && (
-              <div>
-                <div>
-                  <div className="home-page-content-title-col-12">
-                    <h5>
-                      {value === 1 ? '14. ' : '10. '}
-                      {langData[lang].attachment}
-                    </h5>
-                    <Upload {...propsUpload}>
-                      <Button icon={<UploadOutlined />}>{langData[lang].uploadFile}</Button>
-                    </Upload>
-                    <br></br>
-                    <Checkbox onChange={handleCheckboxChange}>
-                      <span style={{ color: 'red' }}>* </span> {langData[lang].agreePolicyPrefix}{' '}
-                      <span className="terms-policy" onClick={handleSpanPolicyClick}>
-                        {langData[lang].termsOfService}
-                      </span>{' '}
-                      <span className="privacy-policy" onClick={handleSpanPolicyClick}>
-                        {langData[lang].privacyPolicy}
-                      </span>
-                    </Checkbox>
-
-                    {renderNoteNull('policyChecked')}
-                  </div>
                 </div>
-
-                <nav>
-                  <ul className="pagination">
-                    <li>
-                      <MT_Button
-                        content={langData[lang].previous}
-                        type="white"
-                        func={handleChangePage(currentPage - 1)}></MT_Button>
-                    </li>
-                    <li>
-                      <MT_Button
-                        content={langData[lang].submit}
-                        type="red"
-                        func={handleSubmit}></MT_Button>
-                    </li>
-                  </ul>
-                </nav>
               </div>
-            )}
-
-            <Modal
-              title={langData[lang].termsModalTitle}
-              open={isModalOpenPolicy}
-              onCancel={handleCancelModalPolicy}
-              style={{ paddingTop: '20px', paddingBottom: '20px' }}
-              bodyStyle={{ fontSize: '15px', maxHeight: '80vh', overflowY: 'auto' }} // Thêm scroll cho nội dung dài
-              centered
-              width={'90%'}
-              footer={null}
-              headerStyle={{ color: '#ed1d24', fontWeight: 'bold' }}>
-              {dataPolicy
-                .sort((a, b) => a.Order0 - b.Order0)
-                .map((policy, index) => (
-                  <div key={index}>
-                    <h5 style={{ marginBottom: '10px' }}>
-                      {index + 1}. {lang === 'th' ? policy.PolicyName_THA : policy.PolicyName}
-                    </h5>
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: lang === 'th' ? policy.Description_THA : policy.Description
-                      }}></div>
-                  </div>
-                ))}
-            </Modal>
-
-            <Modal
-              title={langData[lang].clearForm}
-              open={isModalOpen}
-              onOk={handleOk}
-              onCancel={handleCancel}
-              centered
-              bodyStyle={{ fontSize: '16px' }}
-              okText={langData[lang].clearForm}
-              cancelText={langData[lang].cancel}
-              okButtonProps={{ style: { background: '#ed1d24', color: 'white' } }}
-              cancelButtonProps={{
-                style: { background: 'white', color: 'black', borderColor: 'gray' }
-              }}>
-              <p>{langData[lang].clearFormConfirm}</p>
-            </Modal>
+            </div>
           </div>
-          <MT_Footer type={'content'}></MT_Footer>
-        </div>
-      )}
-    </div>
+        )}
+        {currentPage === 5 && (
+          <AssessmentResults
+            lang={lang}
+            responses={inputValuesPage1}
+            showModalResubmit={showModalResubmit}
+            isModalOpenResubmit={isModalOpenResubmit}
+            handleOkResubmit={handleOkResubmit}
+            handleCancelResubmit={handleCancelResubmit}
+          />
+        )}
+        {currentPage > 0 && currentPage < 5 && (
+          <div className="home-page-start">
+            <div className="home-page-content-start-screen" style={{
+              margin: 'auto',
+              maxWidth: '800px',
+              borderRadius: '12px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+              position: 'relative',
+              zIndex: 2
+            }}>
+              <div className="ff-card" style={{ maxHeight: 'none' }}>
+                <div className="ff-header-row">
+                  <img
+                    className="ff-logo-img"
+                    src="./FV-hospital-thomson.png"
+                  />
+                  {isSmallScreen ? (
+                    <Button onClick={showModal} icon={<ClearOutlined />}></Button>
+                  ) : (
+                    <Button onClick={showModal} icon={<ClearOutlined />}>
+                      {langData[lang].clearForm}
+                    </Button>
+                  )}
+                </div>
+                {currentPage === 1 && (
+                  <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
+                    <div style={{ margin: '24px 0', textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.25rem', color: '#3BBA82', fontWeight: 700, marginBottom: 4 }}>
+                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[1]?.title}
+                      </div>
+                      <div style={{ fontSize: '1.05rem', color: '#333', fontWeight: 400 }}>
+                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[1]?.description}
+                      </div>
+                    </div>
+                    <p>
+                      <span style={{ color: 'red' }}>* </span>
+                      {langData[lang].required}
+                    </p>
+                    {langData[lang].questions.slice(0, 5).map((q, idx) => (
+                      <FVH_Radio
+                        key={q.id}
+                        question={`1.${idx + 1} ${q.question}`}
+                        required={true}
+                        value={inputValuesPage1}
+                        field={q.id}
+                        handleInputChange={handleInputChange}
+                        renderNoteNull={renderNoteNull}
+                        options={q.options}
+                        tabIndex={idx + 1}
+                        lang={lang}
+                      />
+                    ))}
+                    <nav>
+                      <ul className="pagination">
+                        <li>
+                          <MT_Button
+                            content={langData[lang].previous}
+                            type="white"
+                            func={handleChangePage(currentPage - 1)}
+                            tabIndex={7}
+                          />
+                        </li>
+                        <li>
+                          <MT_Button
+                            content={langData[lang].next}
+                            type="red"
+                            func={handleChangePage(currentPage + 1)}
+                            tabIndex={7}
+                          />
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                )}
+                {currentPage === 2 && (
+                  <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
+                    <div style={{ margin: '24px 0', textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.25rem', color: '#3BBA82', fontWeight: 700, marginBottom: 4 }}>
+                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[2]?.title}
+                      </div>
+                      <div style={{ fontSize: '1.05rem', color: '#333', fontWeight: 400 }}>
+                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[2]?.description}
+                      </div>
+                    </div>
+                    <p>
+                      <span style={{ color: 'red' }}>* </span>
+                      {langData[lang].required}
+                    </p>
+                    {langData[lang].questions.filter(q => q.page === 2).map((q, idx) => (
+                      <FVH_Radio
+                        key={q.id}
+                        question={`2.${idx + 1} ${q.question}`}
+                        required={true}
+                        value={inputValuesPage1}
+                        field={q.id}
+                        handleInputChange={handleInputChange}
+                        renderNoteNull={renderNoteNull}
+                        options={q.options}
+                        tabIndex={idx + 1}
+                        lang={lang}
+                      />
+                    ))}
+                    <nav>
+                      <ul className="pagination">
+                        <li>
+                          <MT_Button
+                            content={langData[lang].previous}
+                            type="white"
+                            func={handleChangePage(currentPage - 1)}
+                            tabIndex={7}
+                          />
+                        </li>
+                        <li>
+                          <MT_Button
+                            content={langData[lang].next}
+                            type="red"
+                            func={handleChangePage(currentPage + 1)}
+                            tabIndex={7}
+                          />
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                )}
+                {currentPage === 3 && (
+                  <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
+                    <div style={{ margin: '24px 0', textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.25rem', color: '#3BBA82', fontWeight: 700, marginBottom: 4 }}>
+                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[3]?.title}
+                      </div>
+                      <div style={{ fontSize: '1.05rem', color: '#333', fontWeight: 400 }}>
+                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[3]?.description}
+                      </div>
+                    </div>
+                    <p>
+                      <span style={{ color: 'red' }}>* </span>
+                      {langData[lang].required}
+                    </p>
+                    {langData[lang].questions.filter(q => q.page === 3).map((q, idx) => (
+                      <FVH_Radio
+                        key={q.id}
+                        question={`3.${idx + 1} ${q.question}`}
+                        required={true}
+                        value={inputValuesPage1}
+                        field={q.id}
+                        handleInputChange={handleInputChange}
+                        renderNoteNull={renderNoteNull}
+                        options={q.options}
+                        tabIndex={idx + 1}
+                        lang={lang}
+                      />
+                    ))}
+                    <nav>
+                      <ul className="pagination">
+                        <li>
+                          <MT_Button
+                            content={langData[lang].previous}
+                            type="white"
+                            func={handleChangePage(currentPage - 1)}
+                            tabIndex={7}
+                          />
+                        </li>
+                        <li>
+                          <MT_Button
+                            content={langData[lang].next}
+                            type="red"
+                            func={handleChangePage(currentPage + 1)}
+                            tabIndex={7}
+                          />
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                )}
+                {currentPage === 4 && (
+                  <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
+                    <div style={{ margin: '24px 0', textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.25rem', color: '#3BBA82', fontWeight: 700, marginBottom: 4 }}>
+                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[4]?.title}
+                      </div>
+                      <div style={{ fontSize: '1.05rem', color: '#333', fontWeight: 400 }}>
+                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[4]?.description}
+                      </div>
+                    </div>
+                    <p>
+                      <span style={{ color: 'red' }}>* </span>
+                      {langData[lang].required}
+                    </p>
+                    {langData[lang].questions.filter(q => q.page === 4).map((q, idx) => (
+                      <FVH_Radio
+                        key={q.id}
+                        question={`4.${idx + 1} ${q.question}`}
+                        required={true}
+                        value={inputValuesPage1}
+                        field={q.id}
+                        handleInputChange={handleInputChange}
+                        renderNoteNull={renderNoteNull}
+                        options={q.options}
+                        tabIndex={idx + 1}
+                        lang={lang}
+                      />
+                    ))}
+
+                    <nav>
+                      <ul className="pagination">
+                        <li>
+                          <MT_Button
+                            content={langData[lang].previous}
+                            type="white"
+                            func={handleChangePage(currentPage - 1)}></MT_Button>
+                        </li>
+                        <li>
+                          <MT_Button
+                            content={langData[lang].next}
+                            type="red"
+                            func={handleChangePage(currentPage + 1)}
+                            tabIndex={7}
+                          />
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                )}
+
+                <Modal
+                  title={langData[lang].termsModalTitle}
+                  open={isModalOpenPolicy}
+                  onCancel={handleCancelModalPolicy}
+                  style={{ paddingTop: '20px', paddingBottom: '20px' }}
+                  bodyStyle={{ fontSize: '15px', maxHeight: '80vh', overflowY: 'auto' }}
+                  centered
+                  width={'90%'}
+                  footer={null}
+                  headerStyle={{ color: '#3BBA82', fontWeight: 'bold' }}>
+                  {dataPolicy
+                    .sort((a, b) => a.Order0 - b.Order0)
+                    .map((policy, index) => (
+                      <div key={index}>
+                        <h5 style={{ marginBottom: '10px' }}>
+                          {index + 1}. {lang === 'vi' ? policy.PolicyName_THA : policy.PolicyName}
+                        </h5>
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: lang === 'vi' ? policy.Description_THA : policy.Description
+                          }}></div>
+                      </div>
+                    ))}
+                </Modal>
+
+                <Modal
+                  title={langData[lang].clearForm}
+                  open={isModalOpen}
+                  onOk={handleOk}
+                  onCancel={handleCancel}
+                  centered
+                  bodyStyle={{ fontSize: '16px' }}
+                  okText={langData[lang].clearForm}
+                  cancelText={langData[lang].cancel}
+                  okButtonProps={{ style: { background: '#3BBA82', color: 'white' } }}
+                  cancelButtonProps={{
+                    style: { background: 'white', color: 'black', borderColor: 'gray' }
+                  }}>
+                  <p>{langData[lang].clearFormConfirm}</p>
+                </Modal>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   )
 }
 
 export default FeedbackForm
+

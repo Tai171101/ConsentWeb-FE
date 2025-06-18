@@ -15,7 +15,7 @@ const propTypes = {
   lang: PropTypes.string
 }
 
-const MAP_Input = ({
+const FVH_Input = ({
   question,
   required,
   value,
@@ -71,10 +71,10 @@ const MAP_Input = ({
   )
 }
 
-MAP_Input.propTypes = propTypes
+FVH_Input.propTypes = propTypes
 
-MAP_Input.defaultProps = {
+FVH_Input.defaultProps = {
   lang: 'en'
 }
 
-export default MAP_Input
+export default FVH_Input

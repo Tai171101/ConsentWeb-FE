@@ -15,7 +15,7 @@ const propTypes = {
   lang: PropTypes.string
 }
 
-const MAP_TextArea = ({
+const FVH_TextArea = ({
   question,
   required,
   value,
@@ -45,10 +45,10 @@ const MAP_TextArea = ({
   )
 }
 
-MAP_TextArea.propTypes = propTypes
+FVH_TextArea.propTypes = propTypes
 
-MAP_TextArea.defaultProps = {
+FVH_TextArea.defaultProps = {
   lang: 'en'
 }
 
-export default MAP_TextArea
+export default FVH_TextArea

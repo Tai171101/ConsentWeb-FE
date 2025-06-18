@@ -16,7 +16,7 @@ const propTypes = {
   langData: PropTypes.object
 }
 
-const MAP_Select = ({
+const FVH_Select = ({
   question,
   required,
   value,
@@ -66,6 +66,6 @@ const MAP_Select = ({
   )
 }
 
-MAP_Select.propTypes = propTypes
+FVH_Select.propTypes = propTypes
 
-export default MAP_Select
+export default FVH_Select

@@ -6,14 +6,14 @@ const propTypes = {
   type: PropTypes.string
 }
 
-const MAP_Footer = ({ type }) => {
+const FVH_Footer = ({ type }) => {
   const lang = localStorage.getItem('lang') || 'en'
   const t = langData[lang]?.footer || {}
 
   const className = `fb-footer${type ? `-${type}` : ''}`
   const footer = t.details || []
-  const email = t.email || 'sm-bkk-customerservice@motul.co.th'
-  const website = t.website || 'motul.com'
+  const email = t.email || 'sm-bkk-customerservice@FVH.co.th'
+  const website = t.website || 'FVH.com'
 
   return (
     <div className={className}>
@@ -40,6 +40,6 @@ const MAP_Footer = ({ type }) => {
   )
 }
 
-MAP_Footer.propTypes = propTypes
+FVH_Footer.propTypes = propTypes
 
-export default MAP_Footer
+export default FVH_Footer

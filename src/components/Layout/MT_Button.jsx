@@ -9,7 +9,7 @@ const propTypes = {
   tabIndex: PropTypes.number
 }
 
-const MAP_Button = ({ content, type, func, tabIndex }) => {
+const FVH_Button = ({ content, type, func, tabIndex }) => {
   return (
     <button
       className={`btn btn-light ${type === 'white' ? 'fb-button-white' : 'fb-button-red'}`}
@@ -20,6 +20,6 @@ const MAP_Button = ({ content, type, func, tabIndex }) => {
   )
 }
 
-MAP_Button.propTypes = propTypes
+FVH_Button.propTypes = propTypes
 
-export default MAP_Button
+export default FVH_Button

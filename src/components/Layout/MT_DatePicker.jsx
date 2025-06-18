@@ -16,7 +16,7 @@ const propTypes = {
   lang: PropTypes.string
 }
 
-const MAP_DatePicker = ({
+const FVH_DatePicker = ({
   question,
   required,
   field,
@@ -63,10 +63,10 @@ const MAP_DatePicker = ({
   )
 }
 
-MAP_DatePicker.propTypes = propTypes
+FVH_DatePicker.propTypes = propTypes
 
-MAP_DatePicker.defaultProps = {
+FVH_DatePicker.defaultProps = {
   lang: 'en'
 }
 
-export default MAP_DatePicker
+export default FVH_DatePicker
