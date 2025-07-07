@@ -13,11 +13,14 @@
     "yourFeedback": "Thank you for completing the self-assessment! Your results and a link to schedule a consultation will be sent to your email shortly.",
     "thankYouMessage": "Thank you for completing the self-assessment questionnaire. Your responses will help us better understand your situation and provide appropriate recommendations. We will contact you shortly with your personalized results and next steps.",
     "required": "Required",
-    "headerTitleLine1": "🦷 Self-assessment: Risk of Halitosis",
-    "welcomeTitle1": "Answer a few quick questions to find out your risk level of halitosis (bad breath). Your personalized result and a link to book a specialist consultation will be emailed to you",
-    "welcomeTitle2": "🔐 Privacy Notice:",
-    "welcomeTitle3": "Your email is collected only to send you the result. All personal data is strictly confidential and never shared or used for any commercial purpose.",
+    "headerTitleLine1": "🦷 Self-assessment on your risk of bad breath (halitosis):",
+    "welcomeTitle1": "Answer a few quick questions to find out your risk level of halitosis.",
+    "welcomeTitle1_2": "Your personalized result and a link to book a specialist consultation will be emailed to you.",
+    "welcomeTitle2": "🔐 Privacy notice:",
+    "welcomeTitle3": "Your email is collected only to send you the result.",
+    "welcomeTitle3_2": "All personal data is strictly confidential and never shared or used for any commercial purpose.",
     "fieldRequired": "This field is required",
+    "completeRequiredFields": "Please fill in all information",
     "inputPlaceholder": "Input your answer",
     "invalidEmail": "Invalid email format",
     "verifyHuman": "Please verify that you are not a robot.",
@@ -54,199 +57,124 @@
       {
         "id": "q1",
         "page": 1,
-        "question": "My tongue has a visible white/yellow coating",
+        "question": "My tongue has a visible white or yellow coating",
         "sub": "My tongue often has a white or yellow coating",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q2",
         "page": 1,
         "question": "I feel my mouth is dry or sticky during the day",
         "sub": "I feel my mouth is dry or sticky during the day",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q3",
         "page": 1,
         "question": "I have untreated cavities, bleeding gums, or gum disease",
         "sub": "I have untreated cavities, bleeding gums, or gum disease",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q4",
         "page": 1,
         "question": "I wear dental appliances (fillings, crowns, bridges, orthodontic devices, braces, dentures, etc.) that are difficult to clean",
         "sub": "I wear dental appliances (fillings, crowns, bridges, orthodontic devices, braces, dentures, etc.) that are difficult to clean",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q5",
         "page": 1,
         "question": "Food often gets stuck between my teeth after meals",
         "sub": "Food often gets stuck between my teeth after meals",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q6",
         "page": 2,
         "question": "I notice my breath has an unpleasant odor",
         "sub": "I notice my breath has an unpleasant odor",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q7",
         "page": 2,
         "question": "People have reacted or commented negatively about my breath",
         "sub": "People have reacted or commented negatively about my breath",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q8",
         "page": 2,
         "question": "I feel anxious or avoid speaking closely with others because of my breath",
         "sub": "I feel anxious or avoid speaking closely with others because of my breath",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q9",
         "page": 2,
         "question": "I rely on mints, sprays, or gum to hide bad breath.",
         "sub": "I rely on mints, sprays, or gum to hide bad breath.",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q10",
         "page": 3,
         "question": "I eat strong-smelling foods like garlic, onions, fermented dishes, etc",
         "sub": "I eat strong-smelling foods like garlic, onions, fermented dishes, etc",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q11",
         "page": 3,
         "question": "I consume coffee, alcohol, or smoke regularly",
         "sub": "I consume coffee, alcohol, or smoke regularly",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q12",
         "page": 3,
         "question": "I skip meals, go long periods without eating or follow restrictive diet (e.g., low-carb, keto)",
         "sub": "I skip meals, go long periods without eating or follow restrictive diet (e.g., low-carb, keto)",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q13",
         "page": 4,
         "question": "I have chronic sinusitis, post-nasal drip, or allergies",
         "sub": "I have chronic sinusitis, post-nasal drip, or allergies",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q14",
         "page": 4,
         "question": "I have acid reflux, GERD, or stomach issues",
         "sub": "I have acid reflux, GERD, or stomach issues",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       },
       {
         "id": "q15",
         "page": 4,
         "question": "I take medications that cause dry mouth",
         "sub": "I take medications that cause dry mouth",
-        "options": [
-          "Never",
-          "Occasionally",
-          "Frequently",
-          "Always"
-        ]
+        "options": ["Never", "Occasionally", "Frequently", "Always"]
       }
     ],
     "pageDescriptions": {
       "1": {
-        "title": "Section 1: Oral Symptoms",
+        "title": "Section 1: Oral symptoms",
         "description": "Please select the option that best describes your oral symptoms. "
       },
       "2": {
-        "title": "Section 2: Patient Perception",
+        "title": "Section 2: Patient perception",
         "description": "Please indicate how you perceive your breath and its impact."
       },
       "3": {
-        "title": "Section 3: Dietary Factors",
+        "title": "Section 3: Dietary factors",
         "description": "Please tell us about your dietary habits."
       },
       "4": {
-        "title": "Section 4: Medical History",
+        "title": "Section 4: Medical history",
         "description": "  Please provide some information about your medical history."
       }
     }
@@ -264,190 +192,119 @@
     "clearFormConfirm": "Xoá hết câu trả lời ?",
     "yourFeedback": "Cảm ơn bạn đã hoàn thành bài tự đánh giá! Kết quả và liên kết đặt hẹn tư vấn sẽ được gửi đến email của bạn trong ít phút.",
     "required": "Bắt buộc nhập",
-    "headerTitleLine1": "🦷 Tự đánh giá: Nguy cơ hôi miệng",
-    "welcomeTitle1": "Trả lời một vài câu hỏi nhanh để biết bạn có đang gặp nguy cơ hôi miệng hay không. Kết quả cá nhân hóa sẽ được gửi qua email, kèm đường dẫn đặt hẹn với bác sĩ chuyên khoa.",
+    "completeRequiredFields": "Vui lòng điền đầy đủ thông tin",
+    "headerTitleLine1": "🦷 Tự đánh giá: nguy cơ hôi miệng",
+    "welcomeTitle1": "Trả lời một vài câu hỏi nhanh để biết bạn có đang gặp nguy cơ hôi miệng hay không.",
+    "welcomeTitle1_2": "Kết quả cá nhân hóa sẽ được gửi qua email, kèm đường dẫn đặt hẹn với bác sĩ chuyên khoa.",
     "welcomeTitle2": "🔐 Cam kết bảo mật",
-    "welcomeTitle3": "Email của bạn chỉ được thu thập để gửi kết quả khảo sát. Mọi thông tin cá nhân được bảo mật tuyệt đối và không dùng cho bất kỳ mục đích thương mại nào.  ",
+    "welcomeTitle3": "Email của bạn chỉ được thu thập để gửi kết quả khảo sát.",
+    "welcomeTitle3_2": " Mọi thông tin cá nhân được bảo mật tuyệt đối và không dùng cho bất kỳ mục đích thương mại nào.",
+    "invalidEmail": "Email không hợp lệ",
     "questions": [
       {
         "id": "q1",
         "page": 1,
         "question": "Lưỡi tôi thường có mảng bám trắng hoặc vàng",
         "sub": "Lưỡi tôi thường có mảng bám trắng hoặc vàng",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q2",
         "page": 1,
         "question": "Tôi cảm thấy khô miệng hoặc dính miệng vào ban ngày",
         "sub": "Tôi cảm thấy khô miệng hoặc dính miệng vào ban ngày",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q3",
         "page": 1,
         "question": "Tôi có răng sâu, viêm nướu hoặc nướu chảy máu chưa điều trị",
         "sub": "Tôi có răng sâu, viêm nướu hoặc nướu chảy máu chưa điều trị",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q4",
         "page": 1,
         "question": "Tôi có răng trám, mão răng, cầu răng, khí cụ chỉnh nha, mắc cài, răng giả tháo lắp ... khó vệ sinh",
         "sub": "Tôi có răng trám, mão răng, cầu răng, khí cụ chỉnh nha, mắc cài, răng giả tháo lắp ... khó vệ sinh",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q5",
         "page": 1,
         "question": "Tôi thường bị dính thức ăn vào kẽ răng sau khi ăn",
         "sub": "Tôi thường bị dính thức ăn vào kẽ răng sau khi ăn",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q6",
         "page": 2,
         "question": "Tôi tự nhận thấy hơi thở của mình có mùi khó chịu",
         "sub": "Tôi tự nhận thấy hơi thở của mình có mùi khó chịu",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q7",
         "page": 2,
         "question": "Người khác từng phản ứng hoặc góp ý về hơi thở của tôi",
         "sub": "Người khác từng phản ứng hoặc góp ý về hơi thở của tôi",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q8",
         "page": 2,
         "question": "Tôi cảm thấy lo lắng hoặc tránh giao tiếp gần vì hơi thở",
         "sub": "Tôi cảm thấy lo lắng hoặc tránh giao tiếp gần vì hơi thở",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q9",
         "page": 2,
         "question": "Tôi thường xuyên dùng bạc hà, xịt miệng hoặc kẹo cao su để che giấu hơi miệng.",
         "sub": "Tôi thường xuyên dùng bạc hà, xịt miệng hoặc kẹo cao su để che giấu hơi miệng.",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q10",
         "page": 3,
         "question": "Tôi ăn các thực phẩm có mùi nặng như tỏi, hành, món lên men…",
         "sub": "Tôi ăn các thực phẩm có mùi nặng như tỏi, hành, món lên men…",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q11",
         "page": 3,
         "question": "Tôi thường uống cà phê, rượu bia hoặc hút thuốc",
         "sub": "Tôi thường uống cà phê, rượu bia hoặc hút thuốc",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q12",
         "page": 3,
         "question": "Tôi thường bỏ bữa, nhịn ăn trong thời gian dài hoặc theo các chế độ ăn kiêng nghiêm ngặt (ví dụ low-carb, keto)",
         "sub": "Tôi thường bỏ bữa, nhịn ăn trong thời gian dài hoặc theo các chế độ ăn kiêng nghiêm ngặt (ví dụ low-carb, keto)",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q13",
         "page": 4,
         "question": "Tôi bị viêm xoang mãn tính, chảy dịch mũi sau, hoặc dị ứng",
         "sub": "Tôi bị viêm xoang mãn tính, chảy dịch mũi sau, hoặc dị ứng",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q14",
         "page": 4,
         "question": "Tôi bị trào ngược axit, GERD, hoặc các vấn đề về dạ dày",
         "sub": "Tôi bị trào ngược axit, GERD, hoặc các vấn đề về dạ dày",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       },
       {
         "id": "q15",
         "page": 4,
         "question": "Tôi đang dùng thuốc gây khô miệng",
         "sub": "Tôi đang dùng thuốc gây khô miệng",
-        "options": [
-          "Không bao giờ",
-          "Thỉnh thoảng",
-          "Thường xuyên",
-          "Luôn luôn"
-        ]
+        "options": ["Không bao giờ", "Thỉnh thoảng", "Thường xuyên", "Luôn luôn"]
       }
     ],
     "pageDescriptions": {

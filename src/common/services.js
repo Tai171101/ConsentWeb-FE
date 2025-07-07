@@ -188,3 +188,22 @@ export const updateListItemService = async (list, id, item) =>
     data: item,
     method: 'put'
   })
+
+export const getQuestionsService = async () =>
+  fetchAuth({
+    url: '/Sharepoints/questions',
+    method: 'get',
+    headers: {
+      Accept: 'application/json;odata=nometadata'
+    }
+  })
+
+export const submitResultsService = async (data) =>
+  fetchAuth({
+    url: 'Sharepoints/results',
+    method: 'post',
+    data: data,
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })

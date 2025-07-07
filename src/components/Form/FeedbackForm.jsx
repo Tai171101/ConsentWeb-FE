@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import dayjs from 'dayjs'
 import 'dayjs/locale/th'
 import localeData from 'dayjs/plugin/localeData'
+import { useSearchParams } from 'react-router-dom'
 dayjs.extend(localeData)
 // Function to format date in Buddhist Era for Thai language, enforcing Thai locale for month names
 const buddhistEraFormat = (date) => {
@@ -24,7 +25,11 @@ import MT_Input from '../Layout/MT_Input'
 import MT_Select from '../Layout/MT_Select'
 import MT_DatePicker from '../Layout/MT_DatePicker'
 import MT_TextArea from '../Layout/MT_TextArea'
-import { getItemsPublicService } from '../../common/services'
+import {
+  getItemsPublicService,
+  getQuestionsService,
+  submitResultsService
+} from '../../common/services'
 import lists from '../../common/lists'
 import eng_flag from '../../../public/eng_flag.png'
 import vi_flag from '../../../public/vi_flag.png'
@@ -34,55 +39,27 @@ import AssessmentResults from './AssessmentResults'
 
 const FeedbackForm = () => {
   //VARIABLE--------------------------
-  const [lang, setLang] = useState('en' || localStorage.getItem('lang') || 'en')
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlLang = searchParams.get('lang');
+  const localLang = localStorage.getItem('lang');
+  const initialLang = urlLang || localLang || 'en';
+  const [lang, setLang] = useState(initialLang);
   const ui = useUI()
 
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const [isModalOpenPolicy, setIsModalOpenPolicy] = useState(false)
-
   const [isModalOpenResubmit, setIsModalOpenResubmit] = useState(false)
 
-  const [inputDisplayStatusPage1, setInputDisplayStatusPage1] = useState({
-    nameInput: true,
-    emailInput: true
-  })
-
-  const [inputDisplayStatusPage2, setInputDisplayStatusPage2] = useState({
-    productInput: false,
-    lotNumberInput: false,
-    quantityInput: false
-  })
-
-  const [inputDisplayStatusPage3] = useState({
-    issueDescriptionInput: false,
-    requestInput: false
-  })
-
-  const selectedNull = langData[lang].fieldRequired
-
-  const [value, setValue] = useState(0)
-
   const [showNotePage1, setShowNotePage1] = useState(false)
-
   const [showNotePage2, setShowNotePage2] = useState(false)
-
   const [showNotePage3, setShowNotePage3] = useState(false)
+  const [showNotePage4, setShowNotePage4] = useState(false)
 
-  const [dataCountry, setDataCountry] = useState([])
-
-  const [dataTypeUser, setDataTypeUser] = useState([])
-
-  const [dataPolicy, setDataPolicy] = useState([])
+  const [questions, setQuestions] = useState([])
+  const [submissionToken, setSubmissionToken] = useState(null)
 
   const [inputValuesPage1, setInputValuesPage1] = useState({
-    nameInput: null,
-    phoneInput: null,
-    codeInput: '',
     emailInput: null,
-    regionInput: null,
-    companyInput: null,
-    youareInput: null,
     q1: null,
     q2: null,
     q3: null,
@@ -100,43 +77,13 @@ const FeedbackForm = () => {
     q15: null
   })
 
-  const [inputValuesPage2, setInputValuesPage2] = useState({
-    productInput: null,
-    quantityInput: null,
-    batchNumberInput: null,
-    manufacturingDateInput: null,
-    issueDescriptionInput: null,
-    requestInput: null
-  })
-
-  const [inputValuesPage3, setInputValuesPage3] = useState({
-    policyChecked: false
-  })
-
-  const valueToTextMapping = {
-    1: langData[lang].product,
-    2: langData[lang].service,
-    3: langData[lang].promotionProgram,
-    4: langData[lang].others
-  }
-
-  const [fileList, setFileList] = useState([])
-
-  const [inputCheckEmail, setInputCheckEmail] = useState()
-
   const [currentPage, setCurrentPage] = useState(0)
 
-  const itemRadioLine1 = [
-    { label: langData[lang].product, value: 1 },
-    { label: langData[lang].promotionProgram, value: 3 }
-  ]
-
-  const itemRadioLine2 = [
-    { label: langData[lang].service, value: 2 },
-    { label: langData[lang].others, value: 4 }
-  ]
-
   const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth <= 425)
+
+  const [personalizedAdvice, setPersonalizedAdvice] = useState(null);
+  const [generalAdvice, setGeneralAdvice] = useState(null);
+  const [assessmentResult, setAssessmentResult] = useState(null);
 
   //FUNCTION--------------------------
   const showModal = () => {
@@ -149,13 +96,7 @@ const FeedbackForm = () => {
 
   const handleOk = () => {
     setInputValuesPage1({
-      nameInput: null,
-      phoneInput: null,
-      codeInput: null,
       emailInput: null,
-      regionInput: null,
-      companyInput: null,
-      youareInput: null,
       q1: null,
       q2: null,
       q3: null,
@@ -172,48 +113,43 @@ const FeedbackForm = () => {
       q14: null,
       q15: null
     })
-    setInputValuesPage2({
-      productInput: null,
-      quantityInput: null,
-      batchNumberInput: null,
-      manufacturingDateInput: null
-    })
-    setInputValuesPage3({
-      issueDescriptionInput: null,
-      requestInput: null,
-      policyChecked: false
-    })
-    setFileList([])
-    setValue('')
-    setCurrentPage(1)
+    setCurrentPage(0)
     setShowNotePage1(false)
     setShowNotePage2(false)
     setShowNotePage3(false)
+    setShowNotePage4(false)
     setIsModalOpen(false)
   }
 
   const handleOkResubmit = () => {
-    setFileList([])
     setInputValuesPage1({
-      nameInput: '',
-      phoneNumberInput: '',
-      emailInput: ''
+      emailInput: inputValuesPage1.emailInput, // Keep email
+      q1: null,
+      q2: null,
+      q3: null,
+      q4: null,
+      q5: null,
+      q6: null,
+      q7: null,
+      q8: null,
+      q9: null,
+      q10: null,
+      q11: null,
+      q12: null,
+      q13: null,
+      q14: null,
+      q15: null
     })
-    setInputValuesPage2({
-      productInput: '',
-      lotNumberInput: '',
-      quantityInput: ''
-    })
-    setInputValuesPage3({
-      issueDescriptionInput: '',
-      requestInput: ''
-    })
-    setValue('')
     setCurrentPage(1)
     setShowNotePage1(false)
     setShowNotePage2(false)
     setShowNotePage3(false)
+    setShowNotePage4(false)
     setIsModalOpenResubmit(false)
+    setAssessmentResult(null)
+    setPersonalizedAdvice(null)
+    setGeneralAdvice(null)
+    getQuestionsSharepoint()
   }
 
   const handleCancel = () => {
@@ -224,490 +160,141 @@ const FeedbackForm = () => {
     setIsModalOpenResubmit(false)
   }
 
-  const showModalPolicy = () => {
-    setIsModalOpenPolicy(true)
-  }
-
-  const handleCancelModalPolicy = () => {
-    setIsModalOpenPolicy(false)
-  }
-
-  const handleCheckboxChange = (e) => {
-    setInputValuesPage3({
-      ...inputValuesPage3,
-      policyChecked: e.target.checked
-    })
-  }
-
-  const handleSubmit = () => {
-    setShowNotePage3(true)
-    if (
-      !inputValuesPage2.issueDescriptionInput ||
-      !inputValuesPage2.requestInput ||
-      !inputValuesPage3.policyChecked
-    ) {
-      ui.notiWarning('Please complete the required fields')
-      return
-    }
-    // Recaptcha v3
-    // if (!window.grecaptcha) {
-    //   ui.notiWarning('Recaptcha not loaded')
-    //   return
-    // }
-    // window.grecaptcha.ready(() => {
-    //   window.grecaptcha
-    //     .execute('6Lejz0ErAAAAAOvskHrGNcCEKNsBi-NtBskmc0A3', { action: 'submit' })
-    //     .then((token) => {
-    //       // Add token to requestData here
-    //       let uploadbase64 = fileList.map(async (file) => {
-    //         const base64 = await fileToBase64(file)
-    //         return {
-    //           filename: file.name,
-    //           content: base64.split('base64,')[1]
-    //         }
-    //       })
-    //       Promise.all(uploadbase64).then((finalUploadBase64) => {
-    //         const requestData = {
-    //           name: inputValuesPage1.nameInput,
-    //           phoneNumber: `+${inputValuesPage1.codeInput}${inputValuesPage1.phoneInput}`,
-    //           mail: inputValuesPage1.emailInput,
-    //           region: inputValuesPage1.regionInput,
-    //           youareInput: inputValuesPage1.youareInput,
-    //           company: inputValuesPage1.companyInput,
-    //           productChoiceInput: valueToTextMapping[value] || value,
-    //           productInput: inputValuesPage2.productInput || '',
-    //           quantityInput: inputValuesPage2.quantityInput || '',
-    //           batchNumberInput: inputValuesPage2.batchNumberInput || '',
-    //           manufacturingDateInput: inputValuesPage2.manufacturingDateInput || '',
-    //           issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
-    //           requestInput: inputValuesPage2.requestInput,
-    //           attachmentsbase64: finalUploadBase64,
-    //           recaptchaToken: token,
-    //           language: lang // Add language to the payload
-    //         }
-    //         axios
-    //           .post(
-    //             'https://prod-87.southeastasia.logic.azure.com:443/workflows/932ea58f6a2443958ffce7999efedd6f/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LouyybaydFOqMml2xbU9qsPzecpP5460_wwkoI0pmO8',
-    //             requestData
-    //           )
-    //           .then((response) => {
-    //             if (response.status === 200) {
-    //               setCurrentPage(4)
-    //               ui.notiSuccess('Submit successfully')
-    //             }
-    //           })
-    //           .catch((error) => {
-    //             console.error('Error:', error)
-    //             ui.notiWarning('Submission failed')
-    //           })
-    //       })
-    //     })
-    // })
-    // Bỏ qua recaptcha, gửi luôn request
-    let uploadbase64 = fileList.map(async (file) => {
-      const base64 = await fileToBase64(file)
-      return {
-        filename: file.name,
-        content: base64.split('base64,')[1]
-      }
-    })
-    Promise.all(uploadbase64).then((finalUploadBase64) => {
-      const requestData = {
-        name: inputValuesPage1.nameInput,
-        phoneNumber: `+${inputValuesPage1.codeInput}${inputValuesPage1.phoneInput}`,
-        mail: inputValuesPage1.emailInput,
-        region: inputValuesPage1.regionInput,
-        youareInput: inputValuesPage1.youareInput,
-        company: inputValuesPage1.companyInput,
-        productChoiceInput: valueToTextMapping[value] || value,
-        productInput: inputValuesPage2.productInput || '',
-        quantityInput: inputValuesPage2.quantityInput || '',
-        batchNumberInput: inputValuesPage2.batchNumberInput || '',
-        manufacturingDateInput: inputValuesPage2.manufacturingDateInput || '',
-        issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
-        requestInput: inputValuesPage2.requestInput,
-        attachmentsbase64: finalUploadBase64,
-        language: lang // Add language to the payload
-      }
-      axios
-        .post(
-          'https://prod-87.southeastasia.logic.azure.com:443/workflows/932ea58f6a2443958ffce7999efedd6f/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LouyybaydFOqMml2xbU9qsPzecpP5460_wwkoI0pmO8',
-          requestData
-        )
-        .then((response) => {
-          if (response.status === 200) {
-            setCurrentPage(5)
-            ui.notiSuccess('Submit successfully')
-          }
-        })
-        .catch((error) => {
-          console.error('Error:', error)
-          ui.notiWarning('Submission failed')
-        })
-    })
-  }
-
-  const getDataCountrySharepoint = async () => {
+  const getQuestionsSharepoint = async () => {
     try {
-      const result = await getItemsPublicService(lists['MT-Country'])
-      const formattedData = result.value.map((item) => ({
-        label: lang === 'vi' ? item.Name_THA : item.Name_ENG,
-        value: lang === 'vi' ? item.Name_THA : item.Name_ENG,
-        num_code: item.Number_Code
-      }))
-      setDataCountry(formattedData)
+      ui.setLoading(true)
+      const result = await getQuestionsService()
+      setQuestions(result.questions.value)
+      setSubmissionToken(result.submissionToken)
+      ui.setLoading(false)
     } catch (error) {
-      console.error('Error fetching dataCountry:', error)
-    }
-  }
-
-  const getDataPolicySharepoint = async () => {
-    try {
-      const result = await getItemsPublicService(lists['MT-Policy'])
-      await setDataPolicy(result.value)
-    } catch (error) {
-      console.error('Error fetching dataCountry:', error)
-    }
-  }
-
-  const getDataTypeUserSharepoint = async () => {
-    try {
-      const result = await getItemsPublicService(lists['MT-TypeUser'])
-      const formattedData = result.value.map((item) => ({
-        label: lang === 'vi' ? item.Name_THA : item.Name_ENG,
-        value: item.ID
-      }))
-      await setDataTypeUser(formattedData)
-    } catch (error) {
-      console.error('Error fetching dataCountry:', error)
-    }
-  }
-
-  const propsUpload = {
-    onRemove: (file) => {
-      const index = fileList.indexOf(file)
-      const newFileList = fileList.slice()
-      newFileList.splice(index, 1)
-      setFileList(newFileList)
-    },
-    beforeUpload: (file) => {
-      const maxFileCount = 5
-      const maxFileSize = 10 * 1024 * 1024
-      const allowedFormats = [
-        'image/jpeg',
-        'image/png',
-        'image/gif',
-        'image/heic',
-        'image/webp',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/vnd.ms-excel',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        // 'application/vnd.ms-powerpoint',
-        // 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'application/pdf',
-        'video/mp4',
-        'video/avi',
-        'video/mpeg',
-        'video/quicktime',
-        'video/webm',
-        'video/x-ms-wmv',
-        'video/x-matroska'
-      ]
-      const isValidFormat = allowedFormats.includes(file.type)
-      const isValidSize = file.size < maxFileSize
-
-      if (fileList.length >= maxFileCount) {
-        const warningMessage =
-          lang === 'th'
-            ? 'ท่านสามารถอัพโหลดไฟล์ ได้สูงสุด 5 ไฟล์เท่านั้น'
-            : `You can only upload up to ${maxFileCount} files`
-        ui.notiWarning(warningMessage)
-        return false
-      }
-
-      if (!isValidFormat) {
-        const warningMessage =
-          lang === 'th'
-            ? 'คำเตือน! อนุญาตเฉพาะ ไฟล์ประเภท : Word , Excel , PDF , รูปภาพ , วีดิโอ'
-            : 'Allowed file type: Word, Excel, PDF, Picture, Video'
-        ui.notiWarning(warningMessage)
-        return false
-      }
-
-      if (!isValidSize) {
-        const warningMessage =
-          lang === 'th' ? 'ขนาดไฟล์สูงสุดที่อนุญาตคือ 10MB' : 'Maximum file size is 10MB'
-        ui.notiWarning(warningMessage)
-        return false
-      }
-
-      {
-        setFileList([...fileList, file])
-        return false
-      }
-    },
-    fileList
-  }
-
-  const runPowerAutomateAPI = async () => {
-    let uploadbase64 = fileList.map(async (file) => {
-      const base64 = await fileToBase64(file)
-      return {
-        filename: file.name,
-        content: base64.split('base64,')[1]
-      }
-    })
-    uploadbase64 = await Promise.all(uploadbase64)
-
-    try {
-      const requestData = {
-        name: inputValuesPage1.nameInput,
-        phoneNumber: `+${inputValuesPage1.codeInput}${inputValuesPage1.phoneInput}`,
-        mail: inputValuesPage1.emailInput,
-        region: inputValuesPage1.regionInput,
-        youareInput: inputValuesPage1.youareInput,
-        company: inputValuesPage1.companyInput,
-        productChoiceInput: valueToTextMapping[value] || value,
-        productInput: inputValuesPage2.productInput || '',
-        quantityInput: inputValuesPage2.quantityInput || '',
-        batchNumberInput: inputValuesPage2.batchNumberInput || '',
-        manufacturingDateInput: inputValuesPage2.manufacturingDateInput || '',
-        issueDescriptionInput: inputValuesPage2.issueDescriptionInput,
-        requestInput: inputValuesPage2.requestInput,
-        attachmentsbase64: uploadbase64
-      }
-
-      const response = await axios({
-        url: 'https://prod-87.southeastasia.logic.azure.com:443/workflows/932ea58f6a2443958ffce7999efedd6f/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LouyybaydFOqMml2xbU9qsPzecpP5460_wwkoI0pmO8',
-        method: 'POST',
-        data: requestData
-      })
-      if (response.status === 200) {
-        console.log('Power Automate API call successful')
-      } else {
-        console.error('Power Automate API call failed')
-      }
-    } catch (error) {
-      console.error('An error occurred during the Power Automate API call:', error)
-    }
-  }
-
-  const handleSpanPolicyClick = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    showModalPolicy()
-  }
-
-  const isVisiblePage1 = (inputName) => {
-    if (inputDisplayStatusPage1[inputName]) {
-      return inputName === 'nameInput' || inputName === 'phoneInputn' || inputName === 'emailInput'
-    }
-  }
-
-  const isVisiblePage2 = (inputName) => {
-    if (inputDisplayStatusPage2[inputName]) {
-      return (
-        inputName === 'productInput' ||
-        inputName === 'quantityInput' ||
-        inputName === 'batchNumberInput' ||
-        inputName === 'manufacturingDateInput'
-      )
-    }
-  }
-
-  const isVisiblePage3 = (inputName) => {
-    if (inputDisplayStatusPage3[inputName]) {
-      return inputName === 'issueDescriptionInput' || inputName === 'requestInput'
+      ui.setLoading(false)
+      console.error('Error fetching HalitosisQuestions:', error)
     }
   }
 
   const handleInputChange = (fieldName, value) => {
-    if (fieldName.startsWith('q')) {
-      // Handle radio button changes
-      setInputValuesPage1(prev => ({
-        ...prev,
-        [fieldName]: value
-      }))
-    } else if (
-      fieldName === 'nameInput' ||
-      fieldName === 'phoneInput' ||
-      fieldName === 'emailInput' ||
-      fieldName === 'regionInput' ||
-      fieldName === 'codeInput' ||
-      fieldName === 'youareInput' ||
-      fieldName === 'companyInput'
-    ) {
-      if (fieldName === 'emailInput') {
-        setInputCheckEmail(true)
-        setInputValuesPage1({
-          ...inputValuesPage1,
-          [fieldName]: value
-        })
-      } else {
-        setInputValuesPage1({
-          ...inputValuesPage1,
-          [fieldName]: value
-        })
-      }
-    } else if (
-      fieldName === 'productInput' ||
-      fieldName === 'quantityInput' ||
-      fieldName === 'batchNumberInput' ||
-      fieldName === 'manufacturingDateInput'
-    ) {
-      setInputValuesPage2({
-        ...inputValuesPage2,
-        [fieldName]: value
-      })
-    } else if (fieldName === 'issueDescriptionInput' || fieldName === 'requestInput') {
-      setInputValuesPage2({
-        ...inputValuesPage2,
-        [fieldName]: value
-      })
-    }
-
-    if (fieldName === 'nameInput' || fieldName === 'phoneInput' || fieldName === 'emailInput') {
-      if (isVisiblePage1(value)) {
-        setInputDisplayStatusPage1({
-          ...inputDisplayStatusPage1,
-          [fieldName]: true
-        })
-      }
-    } else if (
-      fieldName === 'productInput' ||
-      fieldName === 'quantityInput' ||
-      fieldName === 'batchNumberInput' ||
-      fieldName === 'manufacturingDateInput'
-    ) {
-      if (isVisiblePage2(fieldName)) {
-        setInputDisplayStatusPage2({
-          ...inputDisplayStatusPage2,
-          [fieldName]: true
-        })
-      }
-    } else if (fieldName === 'issueDescriptionInput' || fieldName === 'requestInput') {
-      if (isVisiblePage3(fieldName)) {
-        setInputDisplayStatusPage2({
-          ...inputDisplayStatusPage2,
-          [fieldName]: true
-        })
-      }
-    }
-  }
-
-  const handleCheckInputEmail = (email) => {
-    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-    setInputCheckEmail(emailPattern.test(email))
-    return emailPattern.test(email)
-  }
-
-  const onChangeDatePicker = (date) => {
-    handleInputChange('manufacturingDateInput', date)
+    setInputValuesPage1(prev => ({
+      ...prev,
+      [fieldName]: value
+    }))
   }
 
   const renderNoteNull = (inputName) => {
-    if (
-      [
-        'nameInput',
-        'emailInput',
-        'phoneInput',
-        'regionInput',
-        'companyInput',
-        'youareInput'
-      ].includes(inputName)
-    ) {
-      if (showNotePage1 && !inputValuesPage1[inputName]) {
-        return <p className="note-null">{selectedNull}</p>
+    const question = questions.find(q => q.Title === inputName);
+    if (!question) return null;
+
+    const pageToShowNote = (pageNumber, showNoteState) => {
+      if (question.PageNumber === pageNumber && showNoteState && !inputValuesPage1[inputName]) {
+        return <p className="note-null">{langData[lang].fieldRequired}</p>;
       }
-    }
-    if (inputName === 'issueDescriptionInput' || inputName === 'requestInput') {
-      if (showNotePage2 && !inputValuesPage2[inputName]) {
-        return <p className="note-null">{selectedNull}</p>
-      }
+      return null;
     }
 
-    if (inputName === 'policyChecked') {
-      if (showNotePage3 && !inputValuesPage3[inputName]) {
-        return <p className="note-null">{selectedNull}</p>
-      }
-    }
-
-    return null
-  }
-
-  const renderRadioNull = () => {
-    if (showNotePage2 && value === 0) {
-      return <p className="note-null">{selectedNull}</p>
-    }
-    return null
-  }
-
-  const renderCaptcha = () => {
-    if (!isRecaptchaVerified) {
-      return (
-        <p className="note-null" style={{ paddingLeft: '5%' }}>
-          Please verify that you are not a robot.
-        </p>
-      )
-    }
-    return null
-  }
-
-  const onChangeValue = (e) => {
-    setValue(e.target.value)
+    return pageToShowNote(1, showNotePage1) ||
+      pageToShowNote(2, showNotePage2) ||
+      pageToShowNote(3, showNotePage3) ||
+      pageToShowNote(4, showNotePage4);
   }
 
   const handleChangePage = (page) => () => {
-    if (page < 2) {
+    if (page < currentPage) {
       setCurrentPage(page)
-    } else if (page === 2) {
-      setShowNotePage1(true)
-      setCurrentPage(page)
-    } else if (page === 3) {
-      setShowNotePage2(true)
-      setCurrentPage(page)
-    } else if (page === 4) {
-      setShowNotePage3(true)
-      setCurrentPage(page)
-    } else if (page === 5) {
+      return
+    }
+
+    if (page === 1) {
+      if (!inputValuesPage1.emailInput || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(inputValuesPage1.emailInput)) {
+        ui.notiWarning(langData[lang].invalidEmail)
+        return
+      }
+    }
+
+
+    const questionsOnCurrentPage = questions.filter(q => q.PageNumber === currentPage)
+    const allAnswered = questionsOnCurrentPage.every(q => !!inputValuesPage1[q.Title])
+
+    if (currentPage > 0 && !allAnswered) {
+      if (currentPage === 1) setShowNotePage1(true);
+      if (currentPage === 2) setShowNotePage2(true);
+      if (currentPage === 3) setShowNotePage3(true);
+      if (currentPage === 4) setShowNotePage4(true);
+      ui.notiWarning(langData[lang].completeRequiredFields)
+      return
+    }
+
+    if (page === 5) {
+      handleFinalSubmit()
+    } else {
       setCurrentPage(page)
     }
   }
 
+  const handleFinalSubmit = async () => {
+    ui.setLoading(true)
+    try {
+      const answers = {}
+      for (let i = 1; i <= 15; i++) {
+        const questionId = `q${i}`
+        const answer = inputValuesPage1[questionId]
+        if (answer) {
+          answers[questionId] = answer
+        }
+      }
+
+      const submissionData = {
+        email: inputValuesPage1.emailInput || '',
+        lang: lang,
+        answers: answers
+      }
+
+      const requestData = {
+        submissionToken: submissionToken,
+        data: submissionData
+      }
+
+      const response = await submitResultsService(requestData)
+      setAssessmentResult(response)
+      setPersonalizedAdvice(response?.personalizedAdvice || null)
+      setGeneralAdvice(response?.generalAdvice || null)
+      ui.setLoading(false)
+      setCurrentPage(5)
+      ui.notiSuccess('Submit successfully')
+    } catch (error) {
+      ui.setLoading(false)
+      console.error('Error submitting results:', error)
+      ui.notiWarning('Submission failed')
+    }
+  }
+
+  const handleAutoFillData = () => {
+    if (questions.length === 0) {
+      ui.notiWarning('Questions not loaded yet. Please wait a moment.')
+      return
+    }
+
+    const autoFilledValues = {
+      emailInput: 'test.user@example.com'
+    }
+
+    questions.forEach(q => {
+      const options = (lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')
+      if (options.length > 0) {
+        const randomIndex = Math.floor(Math.random() * options.length)
+        autoFilledValues[q.Title] = options[randomIndex]
+      }
+    })
+
+    setInputValuesPage1(autoFilledValues)
+    console.log('Data autofilled with random answers!')
+  }
+
   const fetchData = async () => {
-    await getDataCountrySharepoint()
-    await getDataTypeUserSharepoint()
-    await getDataPolicySharepoint()
+    await getQuestionsSharepoint()
   }
 
   const handleResize = () => {
     setIsSmallScreen(window.innerWidth <= 425)
-  }
-
-  const handleAutoFillData = () => {
-    setInputValuesPage1({
-      nameInput: 'User testing',
-      phoneInput: '094123456',
-      codeInput: '84',
-      emailInput: 'example@gmail.com',
-      regionInput: 'Vietnamese',
-      companyInput: 'CMC vendor',
-      youareInput: 'Retailer'
-    })
-    setValue(1)
-    setInputValuesPage2({
-      productInput: 'FVH MOTYLGEAR 75W-85',
-      quantityInput: '123',
-      batchNumberInput: '102718',
-      // manufacturingDateInput: dayjs(moment()),
-      issueDescriptionInput:
-        'When attempting to upload a file larger than 10MB in the "File Upload" section, the process hangs indefinitely without providing a clear error message. Smaller files upload successfully, suggesting a file size restriction is in place but not communicated to the user.',
-      requestInput:
-        'To enhance user experience, especially for those working in low-light environments, we request the addition of a dark mode feature. This mode should include a toggle option in the settings menu, allowing users to switch between light and dark themes. '
-    })
-
-    console.log('Data autofilled!')
   }
 
   useEffect(() => {
@@ -726,6 +313,16 @@ const FeedbackForm = () => {
     //   document.body.appendChild(script)
     // }
     // loadRecaptcha()
+
+    // Keep URL in sync with lang
+    if (lang !== urlLang) {
+      setSearchParams(prev => {
+        const newParams = new URLSearchParams(prev);
+        newParams.set('lang', lang);
+        return newParams;
+      });
+    }
+    localStorage.setItem('lang', lang);
 
     return () => {
       window.removeEventListener('resize', handleResize)
@@ -750,10 +347,7 @@ const FeedbackForm = () => {
                   <Select
                     value={lang}
                     className="ff-select-lang"
-                    onChange={(value) => {
-                      setLang(value)
-                      localStorage.setItem('lang', value)
-                    }}
+                    onChange={setLang}
                     options={[
                       {
                         value: 'vi',
@@ -791,21 +385,27 @@ const FeedbackForm = () => {
                       {langData[lang].headerTitleLine1}
                     </p>
                     <p className="ff-title-sub">
-                      {langData[lang].welcomeTitle1}
+                      <ul style={{ marginBottom: 0 }} className="ff-bullet-list">
+                        <li className="ff-title-sub">{langData[lang].welcomeTitle1}</li>
+                        <li className="ff-title-sub">{langData[lang].welcomeTitle1_2}</li>
+                      </ul>
                     </p>
                     <p className="ff-title-sub-bold">
                       {langData[lang].welcomeTitle2}
                     </p>
                     <p className="ff-title-note">
-                      {langData[lang].welcomeTitle3}
+                      <ul style={{ marginBottom: 0 }} className="ff-bullet-list">
+                        <li className="ff-title-note">{langData[lang].welcomeTitle3}</li>
+                        <li className="ff-title-note">{langData[lang].welcomeTitle3_2}</li>
+                      </ul>
                     </p>
                     <p className="ff-input-label">
-                      ✉️ {lang === 'en' ? 'Email Address' : 'Địa chỉ email'}
+                      ✉️ {lang === 'en' ? 'Email address' : 'Địa chỉ email'}:
                     </p>
                     <input
                       className="ff-input"
                       type="email"
-                      value={inputValuesPage1.emailInput}
+                      value={inputValuesPage1.emailInput || ''}
                       onChange={(e) => handleInputChange('emailInput', e.target.value)}
                       placeholder={lang === 'en' ? 'Enter your email address' : 'Nhập địa chỉ email của bạn'}
                     />
@@ -827,7 +427,9 @@ const FeedbackForm = () => {
         {currentPage === 5 && (
           <AssessmentResults
             lang={lang}
-            responses={inputValuesPage1}
+            responses={assessmentResult}
+            personalizedAdvice={assessmentResult?.personalizedAdvice}
+            generalAdvice={assessmentResult?.generalAdvice}
             showModalResubmit={showModalResubmit}
             isModalOpenResubmit={isModalOpenResubmit}
             handleOkResubmit={handleOkResubmit}
@@ -850,13 +452,18 @@ const FeedbackForm = () => {
                     className="ff-logo-img"
                     src="./FV-hospital-thomson.png"
                   />
-                  {isSmallScreen ? (
-                    <Button onClick={showModal} icon={<ClearOutlined />}></Button>
-                  ) : (
-                    <Button onClick={showModal} icon={<ClearOutlined />}>
-                      {langData[lang].clearForm}
+                  <Space>
+                    <Button onClick={handleAutoFillData}>
+                      {lang === 'vi' ? 'Điền tự động (Test)' : 'Auto Fill (Test)'}
                     </Button>
-                  )}
+                    {isSmallScreen ? (
+                      <Button onClick={showModal} icon={<ClearOutlined />}></Button>
+                    ) : (
+                      <Button onClick={showModal} icon={<ClearOutlined />}>
+                        {langData[lang].clearForm}
+                      </Button>
+                    )}
+                  </Space>
                 </div>
                 {currentPage === 1 && (
                   <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
@@ -872,16 +479,16 @@ const FeedbackForm = () => {
                       <span style={{ color: 'red' }}>* </span>
                       {langData[lang].required}
                     </p>
-                    {langData[lang].questions.slice(0, 5).map((q, idx) => (
+                    {questions.filter(q => q.PageNumber === 1).sort((a, b) => a.QuestionOrder - b.QuestionOrder).map((q, idx) => (
                       <FVH_Radio
-                        key={q.id}
-                        question={`1.${idx + 1} ${q.question}`}
+                        key={q.Title}
+                        question={`1.${idx + 1} ${lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN}`}
                         required={true}
                         value={inputValuesPage1}
-                        field={q.id}
+                        field={q.Title}
                         handleInputChange={handleInputChange}
                         renderNoteNull={renderNoteNull}
-                        options={q.options}
+                        options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
                         tabIndex={idx + 1}
                         lang={lang}
                       />
@@ -922,16 +529,16 @@ const FeedbackForm = () => {
                       <span style={{ color: 'red' }}>* </span>
                       {langData[lang].required}
                     </p>
-                    {langData[lang].questions.filter(q => q.page === 2).map((q, idx) => (
+                    {questions.filter(q => q.PageNumber === 2).sort((a, b) => a.QuestionOrder - b.QuestionOrder).map((q, idx) => (
                       <FVH_Radio
-                        key={q.id}
-                        question={`2.${idx + 1} ${q.question}`}
+                        key={q.Title}
+                        question={`2.${idx + 1} ${lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN}`}
                         required={true}
                         value={inputValuesPage1}
-                        field={q.id}
+                        field={q.Title}
                         handleInputChange={handleInputChange}
                         renderNoteNull={renderNoteNull}
-                        options={q.options}
+                        options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
                         tabIndex={idx + 1}
                         lang={lang}
                       />
@@ -972,16 +579,16 @@ const FeedbackForm = () => {
                       <span style={{ color: 'red' }}>* </span>
                       {langData[lang].required}
                     </p>
-                    {langData[lang].questions.filter(q => q.page === 3).map((q, idx) => (
+                    {questions.filter(q => q.PageNumber === 3).sort((a, b) => a.QuestionOrder - b.QuestionOrder).map((q, idx) => (
                       <FVH_Radio
-                        key={q.id}
-                        question={`3.${idx + 1} ${q.question}`}
+                        key={q.Title}
+                        question={`3.${idx + 1} ${lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN}`}
                         required={true}
                         value={inputValuesPage1}
-                        field={q.id}
+                        field={q.Title}
                         handleInputChange={handleInputChange}
                         renderNoteNull={renderNoteNull}
-                        options={q.options}
+                        options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
                         tabIndex={idx + 1}
                         lang={lang}
                       />
@@ -1022,28 +629,29 @@ const FeedbackForm = () => {
                       <span style={{ color: 'red' }}>* </span>
                       {langData[lang].required}
                     </p>
-                    {langData[lang].questions.filter(q => q.page === 4).map((q, idx) => (
+                    {questions.filter(q => q.PageNumber === 4).sort((a, b) => a.QuestionOrder - b.QuestionOrder).map((q, idx) => (
                       <FVH_Radio
-                        key={q.id}
-                        question={`4.${idx + 1} ${q.question}`}
+                        key={q.Title}
+                        question={`4.${idx + 1} ${lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN}`}
                         required={true}
                         value={inputValuesPage1}
-                        field={q.id}
+                        field={q.Title}
                         handleInputChange={handleInputChange}
                         renderNoteNull={renderNoteNull}
-                        options={q.options}
+                        options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
                         tabIndex={idx + 1}
                         lang={lang}
                       />
                     ))}
-
                     <nav>
                       <ul className="pagination">
                         <li>
                           <MT_Button
                             content={langData[lang].previous}
                             type="white"
-                            func={handleChangePage(currentPage - 1)}></MT_Button>
+                            func={handleChangePage(currentPage - 1)}
+                            tabIndex={7}
+                          />
                         </li>
                         <li>
                           <MT_Button
@@ -1057,39 +665,13 @@ const FeedbackForm = () => {
                     </nav>
                   </div>
                 )}
-
-                <Modal
-                  title={langData[lang].termsModalTitle}
-                  open={isModalOpenPolicy}
-                  onCancel={handleCancelModalPolicy}
-                  style={{ paddingTop: '20px', paddingBottom: '20px' }}
-                  bodyStyle={{ fontSize: '15px', maxHeight: '80vh', overflowY: 'auto' }}
-                  centered
-                  width={'90%'}
-                  footer={null}
-                  headerStyle={{ color: '#3BBA82', fontWeight: 'bold' }}>
-                  {dataPolicy
-                    .sort((a, b) => a.Order0 - b.Order0)
-                    .map((policy, index) => (
-                      <div key={index}>
-                        <h5 style={{ marginBottom: '10px' }}>
-                          {index + 1}. {lang === 'vi' ? policy.PolicyName_THA : policy.PolicyName}
-                        </h5>
-                        <div
-                          dangerouslySetInnerHTML={{
-                            __html: lang === 'vi' ? policy.Description_THA : policy.Description
-                          }}></div>
-                      </div>
-                    ))}
-                </Modal>
-
                 <Modal
                   title={langData[lang].clearForm}
                   open={isModalOpen}
                   onOk={handleOk}
                   onCancel={handleCancel}
                   centered
-                  bodyStyle={{ fontSize: '16px' }}
+                  styles={{ body: { fontSize: '16px' } }}
                   okText={langData[lang].clearForm}
                   cancelText={langData[lang].cancel}
                   okButtonProps={{ style: { background: '#3BBA82', color: 'white' } }}
@@ -1108,4 +690,3 @@ const FeedbackForm = () => {
 }
 
 export default FeedbackForm
-
