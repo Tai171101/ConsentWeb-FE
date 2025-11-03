@@ -15,7 +15,7 @@ const propTypes = {
   lang: PropTypes.string
 }
 
-const FVH_Radio = ({
+const UIP_Radio = ({
   question,
   required,
   value,
@@ -49,10 +49,10 @@ const FVH_Radio = ({
   )
 }
 
-FVH_Radio.propTypes = propTypes
+UIP_Radio.propTypes = propTypes
 
-FVH_Radio.defaultProps = {
+UIP_Radio.defaultProps = {
   lang: 'en'
 }
 
-export default FVH_Radio
+export default UIP_Radio

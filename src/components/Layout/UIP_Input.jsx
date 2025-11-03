@@ -15,7 +15,7 @@ const propTypes = {
   lang: PropTypes.string
 }
 
-const FVH_Input = ({
+const UIP_Input = ({
   question,
   required,
   value,
@@ -28,7 +28,7 @@ const FVH_Input = ({
 }) => {
   const handleChange = (e) => {
     const inputValue = e.target.value
-    if (field === 'phoneInput') {
+    if (field === 'PhoneNumber' || field === 'IdentificationNumber' || field === 'phoneInput') {
       const phoneValue = inputValue.replace(/[^\d]/g, '')
       handleInputChange(field, phoneValue)
     } else {
@@ -37,7 +37,7 @@ const FVH_Input = ({
   }
 
   return (
-    <div className="col-sm-6 ">
+    <div className="col-sm-12">
       <div className="home-page-content-title">
         <h5>
           {question} {required && <span> *</span>}
@@ -53,6 +53,7 @@ const FVH_Input = ({
               placeholder={langData[lang].inputPlaceholder}
               value={value[field]}
               tabIndex={tabIndex}
+              
               onInput={handleChange}></Input>
           </div>
         ) : (
@@ -60,21 +61,23 @@ const FVH_Input = ({
             placeholder={langData[lang].inputPlaceholder}
             value={value[field]}
             tabIndex={tabIndex}
+          
             onInput={handleChange}></Input>
         )}
-        {required && renderNoteNull(field)}
-        {field === 'emailInput' && inputCheckEmail === false && (
-          <p className="note-null">{langData[lang].invalidEmail}</p>
-        )}
+       {/* {required && renderNoteNull(field)}
+        {field === 'Email' && inputCheckEmail === false  && value[field] && (
+          
+          <p className="note-null">{langData[lang].invalidEmail} </p>
+        )} */}
       </div>
     </div>
   )
 }
 
-FVH_Input.propTypes = propTypes
+UIP_Input.propTypes = propTypes
 
-FVH_Input.defaultProps = {
+UIP_Input.defaultProps = {
   lang: 'en'
 }
 
-export default FVH_Input
+export default UIP_Input

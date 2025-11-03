@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Modal, Select } from 'antd'
-import MT_Button from '../Layout/MT_Button'
+import UIP_Button from '../Layout/UIP_Button'
 import eng_flag from '../../../public/eng_flag.png'
 import vi_flag from '../../../public/vi_flag.png'
 import langData from '../../lang/langData'
@@ -145,7 +145,7 @@ const AssessmentResults = ({
           </div>
 
           <div style={{ textAlign: 'center' }}>
-            <MT_Button
+            <UIP_Button
               content={lang === 'en' ? 'Submit Another Assessment' : 'Đánh Giá Lại'}
               type="red"
               func={showModalResubmit}

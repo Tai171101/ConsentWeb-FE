@@ -9,10 +9,20 @@ const propTypes = {
   tabIndex: PropTypes.number
 }
 
-const FVH_Button = ({ content, type, func, tabIndex }) => {
+const UIP_Button = ({ content, type, func, tabIndex }) => {
+  
   return (
     <button
-      className={`btn btn-light ${type === 'white' ? 'fb-button-white' : 'fb-button-red'}`}
+     className={`btn btn-light ${
+  type === 'white'
+    ? 'fb-button-white'
+    : type === 'red'
+    ? 'fb-button-red'
+    : type === 'checkbox' || type === 'Details'
+    ? 'fb-button-checkbox'
+    : ''
+}`}
+
       onClick={func}
       tabIndex={tabIndex}>
       {content}
@@ -20,6 +30,6 @@ const FVH_Button = ({ content, type, func, tabIndex }) => {
   )
 }
 
-FVH_Button.propTypes = propTypes
+UIP_Button.propTypes = propTypes
 
-export default FVH_Button
+export default UIP_Button

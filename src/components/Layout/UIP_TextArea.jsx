@@ -15,7 +15,7 @@ const propTypes = {
   lang: PropTypes.string
 }
 
-const FVH_TextArea = ({
+const UIP_TextArea = ({
   question,
   required,
   value,
@@ -45,10 +45,10 @@ const FVH_TextArea = ({
   )
 }
 
-FVH_TextArea.propTypes = propTypes
+UIP_TextArea.propTypes = propTypes
 
-FVH_TextArea.defaultProps = {
+UIP_TextArea.defaultProps = {
   lang: 'en'
 }
 
-export default FVH_TextArea
+export default UIP_TextArea

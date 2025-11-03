@@ -7,7 +7,7 @@ import { store } from '../store'
 
 import * as services from '../common/services'
 import lists from './lists'
-import FeedbackForm from '../components/Form/FeedbackForm'
+import ConsentForm from '../components/Form/ConsentForm'
 
 const Root = () => {
   useEffect(() => {
@@ -27,7 +27,7 @@ const Root = () => {
           {/* Router */}
           <BrowserRouter basename="/halitosis">
             <Routes>
-              <Route path="/" element={<FeedbackForm />} />
+              <Route path="/" element={<ConsentForm />} />
             </Routes>
           </BrowserRouter>
         </ConfigProvider>

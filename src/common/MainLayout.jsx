@@ -17,36 +17,6 @@ const MainLayout = ({ children }) => {
     logout()
   }
 
-  const menuItems = [
-    {
-      title_Vie: 'Trang chủ',
-      title_En: 'Home',
-      key: 'home',
-      url: '/',
-      image: '/menu-home.png'
-    },
-    {
-      title_Vie: 'Báo cáo Quality & Downtime',
-      title_En: 'Quality & Downtime Reporting',
-      key: 'quality-downtime-reporting',
-      url: '/quality-downtime-reporting',
-      image: '/quality-downtime-reporting.png'
-    },
-    {
-      title_Vie: 'Báo cáo CAPA',
-      title_En: 'CAPA Reporting',
-      key: 'capa-reporting',
-      url: '/capa-reporting',
-      image: '/capa-reporting.png'
-    },
-    {
-      title_Vie: 'Quy trình đóng gaps',
-      title_En: 'Gaps Closing process',
-      key: 'gaps-closing-process',
-      url: '/gaps-closing-process',
-      image: '/gaps-closing-process.png'
-    }
-  ]
 
   return (
     <Layout>

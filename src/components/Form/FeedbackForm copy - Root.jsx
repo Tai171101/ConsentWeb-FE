@@ -185,7 +185,7 @@ const FeedbackForm = () => {
     if (!question) return null;
 
     const pageToShowNote = (pageNumber, showNoteState) => {
-      if (question.PageNumber === pageNumber && showNoteState && !inputValuesPage1[inputName]) {
+      if (question.PageNumber=== pageNumber && showNoteState && !inputValuesPage1[inputName]) {
         return <p className="note-null">{langData[lang].fieldRequired}</p>;
       }
       return null;

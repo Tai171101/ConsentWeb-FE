@@ -1,10 +1,10 @@
 import React from 'react'
 
-const FVH_Header = () => {
+const UIP_Header = () => {
   return (
     <div className="home-page-title">
     </div>
   )
 }
 
-export default FVH_Header
+export default UIP_Header
