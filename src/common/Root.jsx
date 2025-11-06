@@ -25,7 +25,7 @@ const Root = () => {
             }
           }}>
           {/* Router */}
-          <BrowserRouter basename="/halitosis">
+          <BrowserRouter basename="/consentform">
             <Routes>
               <Route path="/" element={<ConsentForm />} />
             </Routes>

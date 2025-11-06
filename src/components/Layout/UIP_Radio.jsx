@@ -36,7 +36,7 @@ const UIP_Radio = ({
           value={value[field] || ''}
           tabIndex={tabIndex}
           onChange={(e) => handleInputChange(field, e.target.value)}
-          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          style={{ display: 'flex', flexDirection: 'row', gap: 4,  flexWrap: 'wrap'      }}>
           {options.map((opt, idx) => (
             <Radio key={idx} value={opt} style={{ marginBottom: 8 }}>
               {opt}

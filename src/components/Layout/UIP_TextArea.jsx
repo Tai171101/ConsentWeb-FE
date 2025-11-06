@@ -33,8 +33,9 @@ const UIP_TextArea = ({
         {question} {required && <span> *</span>}
       </h5>
       <TextArea
-        autoSize={{ minRows: minRow, maxRows: maxRow }}
+        autoSize={{ minRows: 1, maxRows: 6 }}
         onChange={(e) => handleInputChange(field, e.target.value)}
+        
         maxLength={255}
         tabIndex={tabIndex}
         value={value[field]}

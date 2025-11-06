@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import dayjs from 'dayjs'
 import 'dayjs/locale/th'
 import localeData from 'dayjs/plugin/localeData'
-import { useSearchParams } from 'react-router-dom'
+import { json, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 dayjs.extend(localeData)
-// Function to format date in Buddhist Era for Thai language, enforcing Thai locale for month names
 const buddhistEraFormat = (date) => {
   if (!date) return ''
   const thaiDate = date.locale('th')
@@ -13,37 +13,40 @@ const buddhistEraFormat = (date) => {
   const thaiDay = thaiDate.format('D')
   return `${thaiDay} ${thaiMonth} ${buddhistYear}`
 }
-import { Button, Checkbox, Modal, Radio, Space, Upload, Select } from 'antd'
+import { Button, Checkbox, Modal, Radio, Space, Upload, Select, Alert } from 'antd'
 import { ClearOutlined, UploadOutlined } from '@ant-design/icons'
 import axios from 'axios'
 import { fileToBase64 } from '../../common/helpers'
 import { useUI } from '../../common/UIProvider'
-import MT_Button from '../Layout/MT_Button'
-import MT_Footer from '../Layout/MT_Footer'
-import MT_Header from '../Layout/MT_Header'
-import MT_Input from '../Layout/MT_Input'
-import MT_Select from '../Layout/MT_Select'
-import MT_DatePicker from '../Layout/MT_DatePicker'
-import MT_TextArea from '../Layout/MT_TextArea'
+import UIP_Button from '../Layout/UIP_Button'
+
+import UIP_Input from '../Layout/UIP_Input'
+import UIP_Select from '../Layout/UIP_Select'
+import UIP_DatePicker from '../Layout/UIP_DatePicker'
+import UIP_Checkbox from '../Layout/UIP_Checkbox'
+import UIP_TextArea from '../Layout/UIP_TextArea'
+import UIP_Stepper from '../Layout/UIPStepper'
 import {
   getItemsPublicService,
   getQuestionsService,
   submitResultsService
 } from '../../common/services'
 import lists from '../../common/lists'
+
 import eng_flag from '../../../public/eng_flag.png'
 import vi_flag from '../../../public/vi_flag.png'
 import langData from '../../lang/langData'
-import FVH_Radio from '../Layout/FVH_Radio'
+import UIP_Radio from '../Layout/UIP_Radio'
 import AssessmentResults from './AssessmentResults'
+import { random, set } from 'lodash'
 
-const FeedbackForm = () => {
+const ConsentForm = () => {
   //VARIABLE--------------------------
-  const [searchParams, setSearchParams] = useSearchParams();
-  const urlLang = searchParams.get('lang');
-  const localLang = localStorage.getItem('lang');
-  const initialLang = urlLang || localLang || 'en';
-  const [lang, setLang] = useState(initialLang);
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlLang = searchParams.get('lang')
+  const localLang = localStorage.getItem('lang')
+  const initialLang = urlLang || localLang || 'en'
+  const [lang, setLang] = useState(initialLang)
   const ui = useUI()
 
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -58,143 +61,378 @@ const FeedbackForm = () => {
   const [questions, setQuestions] = useState([])
   const [submissionToken, setSubmissionToken] = useState(null)
 
-  const [inputValuesPage1, setInputValuesPage1] = useState({
-    emailInput: null,
-    q1: null,
-    q2: null,
-    q3: null,
-    q4: null,
-    q5: null,
-    q6: null,
-    q7: null,
-    q8: null,
-    q9: null,
-    q10: null,
-    q11: null,
-    q12: null,
-    q13: null,
-    q14: null,
-    q15: null
-  })
+  const onChangeDatePicker = (date) => {
+    handleInputChange('manufacturingDateInput', date ? date.format('YYYY-MM-DD') : null)
+  }
+
+  const [inputValuesPage1, setInputValuesPage1] = useState(() =>
+    Object.fromEntries(questions.map((q) => [`${q.Field_Key}`, '']))
+  )
+  const [CheckboxValuesPage2, setCheckboxValuesPage2] = useState({ confirmAll: false })
+
+  const [formInfo, setFormInfo] = useState(null)
+  const [formFields, setFormFields] = useState([])
+  const [fieldInfos, setFieldInfos] = useState([])
+  const [formConsents, setFormConsents] = useState([])
+  const [Consents, setConsents] = useState([])
+  const location = useLocation()
+
+  // 🧩 Lấy GUID từ URL (?GUID=....)
+  const queryParams = new URLSearchParams(location.search)
+  const GUID = queryParams.get('GUID')
+
+  useEffect(() => {
+    if (GUID) fetchAllData(GUID)
+  }, [GUID])
+
+  const API_BASE = 'http://localhost:5150/api/v1/Sharepoints/public'
+
+  // 🔹 Hàm 1: Lấy ECW-Forms theo GUID
+  const getFormsByGUID = async (guid) => {
+    const url = `_api/web/lists/getbytitle('ECW-Forms')/items?$select=*,Department_Id/Department_Name&$expand=Department_Id&$filter=GUID0 eq '${guid}' and Status eq 'Active'`
+    const response = await axios.get(API_BASE, { params: { url } })
+    const data = response.data.Data
+
+    return data
+  }
+
+  // 🔹 Hàm 2: Lấy ECW-Form_Fields theo Form_Id
+  const getFormFieldsByFormId = async (formId) => {
+    const url = `_api/web/lists/getbytitle('ECW-Form_Fields')/items?$select=*&$filter=Form_Id eq ${formId} and Status eq 'Active'`
+    const response = await axios.get(API_BASE, { params: { url } })
+    const data = response.data.Data
+    return data
+  }
+
+  // 🔹 Hàm 3: Lấy ECW-Field_Infomations theo ID
+  const getFieldInfosById = async (id) => {
+    const url = `_api/web/lists/getbytitle('ECW-Field_Infomations')/items?$select=*&$filter=ID eq ${id} and Status eq 'Active'`
+
+    const response = await axios.get(API_BASE, { params: { url } })
+
+    const data = response.data.Data
+    return data
+  }
+
+  // 🔹 Hàm 4: Lấy ECW-Form_Consents theo Form_Id
+  const getFormConsentsByFormId = async (formId) => {
+    const url = `_api/web/lists/getbytitle('ECW-Form_Consents')/items?$select=*&$filter=Form_Id eq ${formId} and Status eq 'Active'`
+    const response = await axios.get(API_BASE, { params: { url } })
+    const data = response.data.Data
+    return data
+  }
+
+  // 🔹 Hàm 5: Lấy ECW-consenttheo ID
+  const getConsentsById = async (id) => {
+    const url = `_api/web/lists/getbytitle('ECW-Consents')/items?$select=*&$filter=ID eq ${id} and Status eq 'Active'`
+
+    const response = await axios.get(API_BASE, { params: { url } })
+
+    const data = response.data.Data
+    return data
+  }
+
+  // 🔹 Hàm 6: Merge formFields & fieldInfos theo Field_Id
+  const mergeFields = (formFields, fieldInfos) => {
+    if (!formFields?.length || !fieldInfos?.length) return []
+
+    return formFields.map((f) => {
+      const fieldId = f.Field_IdId
+      const info = fieldInfos.find((fi) => fi.ID === fieldId)
+
+      const merged = {
+        ...f,
+        ...info,
+        Field_Id: fieldId
+      }
+      // 🧩 Convert các trường Yes/No thành boolean
+      merged.Is_Required = info?.Is_Required === 'Yes' || info?.Is_Required === true
+      merged.IsInputCheckEmail =
+        info?.IsInputCheckEmail === 'Yes' || info?.IsInputCheckEmail === true
+      merged.IsInputCheckPhone =
+        info?.IsInputCheckPhone === 'Yes' || info?.IsInputCheckPhone === true
+
+      return merged
+    })
+  }
+
+  // 🔹 Hàm 7: Merge consent List & Consent theo Field_Id
+  const mergeConsents = (consentList, allConsent) => {
+    if (!consentList?.length || !allConsent?.length) return []
+
+    return consentList.map((c) => {
+      const Consent_IdId = c.Consent_IdId
+
+      const cons = allConsent.find((co) => co.ID === Consent_IdId)
+      const merged = {
+        ...c,
+        ...cons,
+        Consent_Id: Consent_IdId
+      }
+      return merged
+    })
+  }
+
+  // 🔹 Chuỗi xử lý chính
+  const fetchAllData = async (guid) => {
+    try {
+      // 1 Lấy form theo GUID
+      const forms = await getFormsByGUID(guid)
+      if (!forms?.length) {
+        alert('❌ Error404.')
+        return
+      }
+
+      const form = forms[0]
+      setFormInfo(form)
+
+      // 2 Lấy Form_Fields theo Form_Id
+      const formId = form?.ID
+      const fields = await getFormFieldsByFormId(formId)
+      setFormFields(fields || [])
+
+      // 3 Lấy Field_Infomations cho từng field (song song)
+      const fieldInfoPromises = (fields || []).map((f) => getFieldInfosById(f.Field_IdId))
+      const allFieldInfos = (await Promise.all(fieldInfoPromises)).flat()
+
+      setFieldInfos(mergeFields(fields, allFieldInfos))
+
+      //Consent
+      // 4 Lấy Form_Consent theo Form_Id
+      const consentList = await getFormConsentsByFormId(formId)
+      setFormConsents(consentList || [])
+
+      // 5 Lấy consent List cho từng field (song song)
+      const ConsentPromises = (consentList || []).map((c) => getConsentsById(c.Consent_IdId))
+      const allConsent = (await Promise.all(ConsentPromises)).flat()
+
+      const mergedConsents = mergeConsents(consentList, allConsent)
+      setConsents(mergedConsents)
+    } catch (error) {
+      console.error('❌ Lỗi khi tải dữ liệu:', error)
+      alert('❌ Không thể tải dữ liệu từ SharePoint.')
+    }
+  }
+  useEffect(() => {
+    if (Consents && Consents.length > 0) {
+      const pageConsents = Consents
+
+      const initValues = Object.fromEntries(pageConsents.map((c) => [c.Consent_Code, false]))
+
+      // 🔹 Thêm confirmAll mặc định là false
+      setCheckboxValuesPage2({
+        ...initValues,
+        confirmAll: false
+      })
+    }
+  }, [Consents])
+
+
 
   const [currentPage, setCurrentPage] = useState(0)
+  const [otpValues, setOtpValues] = useState(['', '', '', ''])
+  const otpRefs = useRef([])
+  const [OTP, setOTP] = useState(null)
+
+  function generateOTP() {
+    return Math.floor(1000 + Math.random() * 9000)
+  }
+
+  /* trạng thái gửi OTP */
+  const [isSendingOtp, setIsSendingOtp] = useState(false)
+  const [otpSent, setOtpSent] = useState(false)
+  const [sendError, setSendError] = useState(null)
+  /* --- Gửi OTP --- */
+
+  const handleSendOtp = async () => {
+    const email = inputValuesPage1?.Email || ''
+    if (!email) {
+      setSendError(langData[lang].otpSendError)
+      return
+    }
+
+    setSendError(null)
+    setIsSendingOtp(true)
+
+    try {
+      await new Promise((res) => setTimeout(res, 1500))
+
+      const newOtp = generateOTP()
+      setOTP(newOtp)
+
+      setIsSendingOtp(false)
+      setOtpSent(true)
+
+      setTimeout(() => {
+        otpRefs.current?.[0]?.focus()
+      }, 100)
+
+      ui.notiWarning(`${langData[lang].otpSendText} ${email}`)
+    } catch (err) {
+      setIsSendingOtp(false)
+      setSendError(langData[lang].otpFailed)
+    }
+  }
+
+  /* --- handle change và backspace cho ô nhập OTP --- */
+  const handleOTPChange = (e, idx) => {
+    const val = e.target.value.replace(/[^0-9]/g, '')
+    const newOTP = [...otpValues]
+    newOTP[idx] = val
+    setOtpValues(newOTP)
+
+    // tự động chuyển sang ô tiếp theo
+    if (val && idx < otpRefs.current.length - 1) {
+      otpRefs.current[idx + 1]?.focus()
+    }
+
+    if (newOTP.join('').length === 4) {
+      console.log('OTP nhập đủ:', newOTP.join(''))
+    }
+  }
+
+  /* --- Xử lý phím Backspace --- */
+  const handleKeyDown = (e, idx) => {
+    if (e.key === 'Backspace' && !otpValues[idx] && idx > 0) {
+      otpRefs.current[idx - 1]?.focus()
+    }
+  }
+
+  /* --- Xác nhận OTP --- */
+  const handleSubmitOtp = () => {
+    const code = otpValues.join('')
+
+    if (code.length !== 4) {
+      ui.notiWarning(langData[lang].otpEnterAllDigits)
+      return
+    }
+
+    if (code === OTP?.toString()) {
+      setCurrentPage(currentPage + 1)
+    } else {
+      ui.notiWarning(langData[lang].otpIncorrect)
+    }
+  }
 
   const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth <= 425)
 
-  const [personalizedAdvice, setPersonalizedAdvice] = useState(null);
-  const [generalAdvice, setGeneralAdvice] = useState(null);
-  const [assessmentResult, setAssessmentResult] = useState(null);
-
-  //FUNCTION--------------------------
-  const showModal = () => {
-    setIsModalOpen(true)
-  }
-
-  const showModalResubmit = () => {
-    setIsModalOpenResubmit(true)
-  }
-
-  const handleOk = () => {
-    setInputValuesPage1({
-      emailInput: null,
-      q1: null,
-      q2: null,
-      q3: null,
-      q4: null,
-      q5: null,
-      q6: null,
-      q7: null,
-      q8: null,
-      q9: null,
-      q10: null,
-      q11: null,
-      q12: null,
-      q13: null,
-      q14: null,
-      q15: null
-    })
-    setCurrentPage(0)
-    setShowNotePage1(false)
-    setShowNotePage2(false)
-    setShowNotePage3(false)
-    setShowNotePage4(false)
-    setIsModalOpen(false)
-  }
-
-  const handleOkResubmit = () => {
-    setInputValuesPage1({
-      emailInput: inputValuesPage1.emailInput, // Keep email
-      q1: null,
-      q2: null,
-      q3: null,
-      q4: null,
-      q5: null,
-      q6: null,
-      q7: null,
-      q8: null,
-      q9: null,
-      q10: null,
-      q11: null,
-      q12: null,
-      q13: null,
-      q14: null,
-      q15: null
-    })
-    setCurrentPage(1)
-    setShowNotePage1(false)
-    setShowNotePage2(false)
-    setShowNotePage3(false)
-    setShowNotePage4(false)
-    setIsModalOpenResubmit(false)
-    setAssessmentResult(null)
-    setPersonalizedAdvice(null)
-    setGeneralAdvice(null)
-    getQuestionsSharepoint()
-  }
-
-  const handleCancel = () => {
-    setIsModalOpen(false)
-  }
-
-  const handleCancelResubmit = () => {
-    setIsModalOpenResubmit(false)
-  }
+  const [personalizedAdvice, setPersonalizedAdvice] = useState(null)
+  const [generalAdvice, setGeneralAdvice] = useState(null)
+  const [assessmentResult, setAssessmentResult] = useState(null)
 
   const getQuestionsSharepoint = async () => {
     try {
       ui.setLoading(true)
       const result = await getQuestionsService()
-      setQuestions(result.questions.value)
+      setQuestions(result.Questions.value)
       setSubmissionToken(result.submissionToken)
       ui.setLoading(false)
     } catch (error) {
       ui.setLoading(false)
-      console.error('Error fetching HalitosisQuestions:', error)
+      console.error('Error fetching:', error)
     }
   }
 
   const handleInputChange = (fieldName, value) => {
-    setInputValuesPage1(prev => ({
+    setInputValuesPage1((prev) => ({
       ...prev,
       [fieldName]: value
     }))
   }
 
+  const handleCheckboxChange = (field, checked) => {
+    setCheckboxValuesPage2((prev) => {
+      let newValues = { ...prev, [field]: checked }
+
+      if (field === 'confirmAll') {
+        Object.keys(prev).forEach((key) => {
+          newValues[key] = checked
+        })
+      }
+
+      if (field !== 'confirmAll' && prev.confirmAll && !checked) {
+        newValues.confirmAll = false
+      }
+
+      // console.log('Updated values:', newValues)
+      return newValues
+    })
+  }
+
+  const handleNext = () => {
+    if (currentPage === 1) {
+      const requiredQs = questions.filter(
+        (q) => q.PageNumber === currentPage + 1 && (q.Required || q.Required == true)
+      )
+
+      const allRequiredChecked = requiredQs.every((q) => {
+        const key = q.Field || q.Title
+        const value = CheckboxValuesPage2[key]
+        return value !== undefined && value !== null && value !== false
+      })
+
+      if (!CheckboxValuesPage2.confirmAll && !allRequiredChecked) {
+        ui.notiWarning(langData[lang].requiredConsent)
+        return
+      }
+
+      if (currentPage === 1) {
+        handleSendOtp()
+      }
+
+      setCurrentPage((prev) => prev + 1)
+    }
+  }
+
+  const [pdfUrl, setPdfUrl] = useState(null)
+
+  const handleOpenPDF = (url) => {
+    setPdfUrl(url)
+    document.getElementById('pdfDialog').showModal()
+  }
+
+  const handleClosePDF = () => {
+    document.getElementById('pdfDialog').close()
+  }
+
   const renderNoteNull = (inputName) => {
-    const question = questions.find(q => q.Title === inputName);
-    if (!question) return null;
+    const question = questions.find((q) => q.Title === inputName || q.Field === inputName)
+    if (!question) return null
 
     const pageToShowNote = (pageNumber, showNoteState) => {
-      if (question.PageNumber=== pageNumber && showNoteState && !inputValuesPage1[inputName]) {
-        return <p className="note-null">{langData[lang].fieldRequired}</p>;
+      if (
+        question.PageNumber === pageNumber &&
+        showNoteState &&
+        !inputValuesPage1[inputName]?.toString().trim() &&
+        !inputValuesPage1[inputName]?.length > 0
+      ) {
+        return <p className="note-null">{langData[lang].fieldRequired}</p>
       }
-      return null;
+      return null
     }
 
-    return pageToShowNote(1, showNotePage1) ||
+    return (
+      pageToShowNote(1, showNotePage1) ||
       pageToShowNote(2, showNotePage2) ||
       pageToShowNote(3, showNotePage3) ||
-      pageToShowNote(4, showNotePage4);
+      pageToShowNote(4, showNotePage4)
+    )
+  }
+
+  function isValidFullName(name) {
+    if (!name) return false
+
+    const trimmed = name.trim()
+
+    const words = trimmed.split(/\s+/)
+    if (words.length < 2) return false
+
+    if (words.some((word) => word.length < 2)) return false
+
+    const regex = /^[a-zA-ZÀ-ỹ\s]+$/
+    if (!regex.test(trimmed)) return false
+
+    return true
   }
 
   const handleChangePage = (page) => () => {
@@ -203,24 +441,69 @@ const FeedbackForm = () => {
       return
     }
 
-    if (page === 1) {
-      if (!inputValuesPage1.emailInput || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(inputValuesPage1.emailInput)) {
-        ui.notiWarning(langData[lang].invalidEmail)
-        return
-      }
+    // ✅ Validate chỉ khi required
+    const currentField = fieldInfos.filter((f) => (f.Status = 'Active'))
+
+    const isRequired = (fieldName) => {
+      const q = currentField.find((x) => x.Field_Key === fieldName)
+      return q?.Is_Required
     }
 
-
-    const questionsOnCurrentPage = questions.filter(q => q.PageNumber === currentPage)
-    const allAnswered = questionsOnCurrentPage.every(q => !!inputValuesPage1[q.Title])
-
-    if (currentPage > 0 && !allAnswered) {
-      if (currentPage === 1) setShowNotePage1(true);
-      if (currentPage === 2) setShowNotePage2(true);
-      if (currentPage === 3) setShowNotePage3(true);
-      if (currentPage === 4) setShowNotePage4(true);
-      ui.notiWarning(langData[lang].completeRequiredFields)
+    if (
+      isRequired('FullName') &&
+      inputValuesPage1.FullName &&
+      !isValidFullName(inputValuesPage1.FullName)
+    ) {
+      ui.notiWarning(langData[lang].InvalidFullName)
       return
+    }
+
+    if (
+      isRequired('Email') &&
+      inputValuesPage1.Email &&
+      !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(inputValuesPage1.Email)
+    ) {
+      ui.notiWarning(langData[lang].invalidEmail)
+      return
+    }
+
+    if (isRequired('PhoneNumber') && !inputValuesPage1.PhoneNumber) {
+      ui.notiWarning(langData[lang].emptyPhone)
+      return
+    }
+    if (
+      isRequired('PhoneNumber') &&
+      inputValuesPage1.PhoneNumber &&
+      !/^[0-9]{9,15}$/.test(inputValuesPage1.PhoneNumber)
+    ) {
+      ui.notiWarning(langData[lang].invalidPhone)
+      return
+    }
+
+    const FieldOnTargetPage = fieldInfos.filter((f) => (f.Status = 'Active'))
+
+    const requiredField = FieldOnTargetPage.filter((f) => f.Is_Required || f.Is_Required == true)
+    const requiredLength = requiredField.length
+    const allAnswered = requiredField.every((q) => {
+      const key = q.Field_Key
+      const value = inputValuesPage1[key]
+      return value !== undefined && value !== null && value.toString().trim() !== ''
+    })
+
+    if (!allAnswered && requiredLength > 0) {
+      if (page === 0) setShowNotePage1(true)
+      if (page === 1) setShowNotePage2(true)
+      if (page === 2) setShowNotePage3(true)
+      if (page === 3) setShowNotePage4(true)
+      ui.notiWarning(langData[lang].completeRequiredFields + '{' + requiredLength + '}')
+      return
+    }
+
+    if (page === 0) {
+      if (!inputValuesPage1.Email || !inputValuesPage1.PhoneNumber) {
+        ui.notiWarning(langData[lang].completeRequiredFields)
+        return
+      }
     }
 
     if (page === 5) {
@@ -267,28 +550,6 @@ const FeedbackForm = () => {
     }
   }
 
-  const handleAutoFillData = () => {
-    if (questions.length === 0) {
-      ui.notiWarning('Questions not loaded yet. Please wait a moment.')
-      return
-    }
-
-    const autoFilledValues = {
-      emailInput: 'test.user@example.com'
-    }
-
-    questions.forEach(q => {
-      const options = (lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')
-      if (options.length > 0) {
-        const randomIndex = Math.floor(Math.random() * options.length)
-        autoFilledValues[q.Title] = options[randomIndex]
-      }
-    })
-
-    setInputValuesPage1(autoFilledValues)
-    console.log('Data autofilled with random answers!')
-  }
-
   const fetchData = async () => {
     await getQuestionsSharepoint()
   }
@@ -316,13 +577,13 @@ const FeedbackForm = () => {
 
     // Keep URL in sync with lang
     if (lang !== urlLang) {
-      setSearchParams(prev => {
-        const newParams = new URLSearchParams(prev);
-        newParams.set('lang', lang);
-        return newParams;
-      });
+      setSearchParams((prev) => {
+        const newParams = new URLSearchParams(prev)
+        newParams.set('lang', lang)
+        return newParams
+      })
     }
-    localStorage.setItem('lang', lang);
+    localStorage.setItem('lang', lang)
 
     return () => {
       window.removeEventListener('resize', handleResize)
@@ -333,17 +594,55 @@ const FeedbackForm = () => {
     <>
       {/* Fixed background layer */}
       <div className="ff-bg-fixed" />
-      {/* Content layer */}
+
       <div className="ff-content-layer">
-        {currentPage === 0 && (
+        {
           <div className="home-page-start">
             <div className="home-page-content-start">
-              <div className="ff-card">
+              <div className="ff-card" style={{ overflowX: 'hidden' }}>
                 <div className="ff-header-row">
-                  <img
-                    className="ff-logo-img"
-                    src="./FV-hospital-thomson.png"
+                  <a
+                    href="https://unitedpharma.com.vn/"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    <img className="ff-logo-img" src="./UIP-logo.png" alt="United Pharma" />
+                  </a>
+
+                  {currentPage == 0 && (
+                    <p>
+                      {` -> Field: ${fieldInfos.length}(reqir: ${
+                        fieldInfos.filter((f) => f.Is_Required).length
+                      }) ->Consent: ${Consents.length}
+                      })`}
+                      <br />
+                      {JSON.stringify(inputValuesPage1, null, 2)}
+                    </p>
+                  )}
+                  {currentPage == 1 && (
+                    <p>
+                      {`-> Field: ${fieldInfos.length} ->Consent: ${Consents.length}(reqir: ${
+                        Consents.filter((f) => f.Is_Required).length
+                      })`}
+                      <br />
+                      {JSON.stringify(CheckboxValuesPage2, null, 2)}
+                    </p>
+                  )}
+
+                  {currentPage == 2 && (
+                    <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
+                      { otpValues },
+                      null,
+                      2
+                    )}}`}</p>
+                  )}
+
+                  <UIP_Button
+                    content={`Back`}
+                    type="red"
+                    func={handleChangePage(currentPage - 1)}
+                    tabIndex={7}
                   />
+
                   <Select
                     value={lang}
                     className="ff-select-lang"
@@ -379,314 +678,416 @@ const FeedbackForm = () => {
                   />
                 </div>
 
-                <div className="home-page-content-start-screen-title" >
-                  <div style={{ textAlign: 'left' }}>
-                    <p className="ff-title-main">
-                      {langData[lang].headerTitleLine1}
-                    </p>
-                    <p className="ff-title-sub">
-                      <ul style={{ marginBottom: 0 }} className="ff-bullet-list">
-                        <li className="ff-title-sub">{langData[lang].welcomeTitle1}</li>
-                        <li className="ff-title-sub">{langData[lang].welcomeTitle1_2}</li>
-                      </ul>
-                    </p>
-                    <p className="ff-title-sub-bold">
-                      {langData[lang].welcomeTitle2}
-                    </p>
-                    <p className="ff-title-note">
-                      <ul style={{ marginBottom: 0 }} className="ff-bullet-list">
-                        <li className="ff-title-note">{langData[lang].welcomeTitle3}</li>
-                        <li className="ff-title-note">{langData[lang].welcomeTitle3_2}</li>
-                      </ul>
-                    </p>
-                    <p className="ff-input-label">
-                      ✉️ {lang === 'en' ? 'Email address' : 'Địa chỉ email'}:
-                    </p>
-                    <input
-                      className="ff-input"
-                      type="email"
-                      value={inputValuesPage1.emailInput || ''}
-                      onChange={(e) => handleInputChange('emailInput', e.target.value)}
-                      placeholder={lang === 'en' ? 'Enter your email address' : 'Nhập địa chỉ email của bạn'}
-                    />
-                    <div style={{ justifyContent: 'center', display: 'flex', marginTop: '20px', marginBottom: '0px' }}>
-                      <MT_Button
-                        className="ff-btn-main"
-                        content={langData[lang].startNow}
-                        type="red"
-                        func={handleChangePage(currentPage + 1)}
-                        tabIndex={1}
-                      />
+                <UIP_Stepper
+                  currentPage={currentPage}
+                  langData={langData}
+                  lang={lang}
+                  func={handleChangePage(currentPage)}
+                />
+
+                {/* // Page 0 - Introduction */}
+                {currentPage == 0 && (
+                  <div>
+                    <div style={{ textAlign: 'left' }}>
+                      <p className="ff-title-main">
+                        {/* langData[lang].headerTitlePage0 */}
+
+                        {lang === 'vi'
+                          ? `Tôi ${
+                              inputValuesPage1?.FullName || '__________'
+                            } là Chủ thể Dữ liệu Cá nhân:`
+                          : `I, ${
+                              inputValuesPage1?.FullName || '__________'
+                            } being the Personal Data Subject:`}
+                      </p>
                     </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-        {currentPage === 5 && (
-          <AssessmentResults
-            lang={lang}
-            responses={assessmentResult}
-            personalizedAdvice={assessmentResult?.personalizedAdvice}
-            generalAdvice={assessmentResult?.generalAdvice}
-            showModalResubmit={showModalResubmit}
-            isModalOpenResubmit={isModalOpenResubmit}
-            handleOkResubmit={handleOkResubmit}
-            handleCancelResubmit={handleCancelResubmit}
-          />
-        )}
-        {currentPage > 0 && currentPage < 5 && (
-          <div className="home-page-start">
-            <div className="home-page-content-start-screen" style={{
-              margin: 'auto',
-              maxWidth: '800px',
-              borderRadius: '12px',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-              position: 'relative',
-              zIndex: 2
-            }}>
-              <div className="ff-card" style={{ maxHeight: 'none' }}>
-                <div className="ff-header-row">
-                  <img
-                    className="ff-logo-img"
-                    src="./FV-hospital-thomson.png"
-                  />
-                  <Space>
-                    <Button onClick={handleAutoFillData}>
-                      {lang === 'vi' ? 'Điền tự động (Test)' : 'Auto Fill (Test)'}
-                    </Button>
-                    {isSmallScreen ? (
-                      <Button onClick={showModal} icon={<ClearOutlined />}></Button>
-                    ) : (
-                      <Button onClick={showModal} icon={<ClearOutlined />}>
-                        {langData[lang].clearForm}
-                      </Button>
-                    )}
-                  </Space>
-                </div>
-                {currentPage === 1 && (
-                  <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
-                    <div style={{ margin: '24px 0', textAlign: 'center' }}>
-                      <div style={{ fontSize: '1.25rem', color: '#3BBA82', fontWeight: 700, marginBottom: 4 }}>
-                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[1]?.title}
+                    <div className="home-page-content-start-screen-title">
+                      <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
+                        <div className="question-grid">
+                          {fieldInfos
+                            .filter((f) => (f.Status = 'Active'))
+                            .sort((a, b) => a.Field_No - b.Field_No)
+                            .map((f, idx) =>
+                              f.Field_Type == 'Text' ? (
+                                <UIP_Input
+                                  key={f.Field_Key}
+                                  question={`${
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
+                                  }`}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key} //{`q${q.Id}`}
+                                  value={inputValuesPage1}
+                                  handleInputChange={handleInputChange}
+                                  renderNoteNull={renderNoteNull}
+                                  inputCheckEmail={f.IsInputCheckEmail}
+                                  tabIndex={1}
+                                  lang={lang}
+                                />
+                              ) : f.Field_Type == 'TextArea' ? (
+                                <UIP_TextArea
+                                  key={f.Field_Key}
+                                  question={`${
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
+                                  }`}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
+                                  value={inputValuesPage1}
+                                  handleInputChange={handleInputChange}
+                                  renderNoteNull={renderNoteNull}
+                                  tabIndex={1}
+                                  lang={lang}
+                                />
+                              ) : f.Field_Type == 'DatePicker' ? (
+                                <UIP_DatePicker
+                                  key={`${f.Title || 'datepicker'}-${idx}`}
+                                  question={`${
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
+                                  }`}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
+                                  value={inputValuesPage1}
+                                  onChangeDatePicker={onChangeDatePicker}
+                                  tabIndex={1}
+                                  lang={lang}
+                                  format="DD/MM/YYYY"
+                                />
+                              ) : f.Field_Type == 'Select' ? (
+                                <UIP_Select
+                                  key={f.Field_Key}
+                                  question={`${
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
+                                  }`}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
+                                  value={inputValuesPage1}
+                                  handleInputChange={handleInputChange}
+                                  renderNoteNull={renderNoteNull}
+                                  setInputValuesPage1={setInputValuesPage1}
+                                  array={
+                                    (lang === 'vi'
+                                      ? f.Field_Choice_Value_VI
+                                      : f.Field_Choice_Value_EN
+                                    )
+                                      ?.split(';')
+                                      .map((opt) => ({
+                                        label: opt.trim(),
+                                        value: opt.trim()
+                                      })) || []
+                                  }
+                                  tabIndex={2}
+                                  lang={lang}
+                                />
+                              ) : f.Field_Type == 'Radio' ? (
+                                <UIP_Radio
+                                  key={f.Field_Key}
+                                  question={`${
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
+                                  }`}
+                                  required={f.Is_Required}
+                                  value={inputValuesPage1}
+                                  field={f.Field_Key}
+                                  handleInputChange={handleInputChange}
+                                  renderNoteNull={renderNoteNull}
+                                  options={(lang === 'vi'
+                                    ? f.Field_Choice_Value_VI
+                                    : f.Field_Choice_Value_EN
+                                  ).split(';')}
+                                  tabIndex={idx + 1}
+                                  lang={lang}
+                                />
+                              ) : f.Field_Type == 'Checkbox' ? (
+                                <UIP_Checkbox
+                                  key={f.Field_Key}
+                                  question={` ${
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
+                                  }`}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
+                                  value={CheckboxValuesPage2}
+                                  handleInputChange={handleInputChange}
+                                  handleCheckboxChange={handleCheckboxChange}
+                                  lang={lang}
+                                />
+                              ) : null
+                            )}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '1.05rem', color: '#333', fontWeight: 400 }}>
-                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[1]?.description}
-                      </div>
-                    </div>
-                    <p>
-                      <span style={{ color: 'red' }}>* </span>
-                      {langData[lang].required}
-                    </p>
-                    {questions.filter(q => q.PageNumber === 1).sort((a, b) => a.QuestionOrder - b.QuestionOrder).map((q, idx) => (
-                      <FVH_Radio
-                        key={q.Title}
-                        question={`1.${idx + 1} ${lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN}`}
-                        required={true}
-                        value={inputValuesPage1}
-                        field={q.Title}
-                        handleInputChange={handleInputChange}
-                        renderNoteNull={renderNoteNull}
-                        options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
-                        tabIndex={idx + 1}
-                        lang={lang}
-                      />
-                    ))}
-                    <nav>
-                      <ul className="pagination">
-                        <li>
-                          <MT_Button
-                            content={langData[lang].previous}
-                            type="white"
-                            func={handleChangePage(currentPage - 1)}
-                            tabIndex={7}
-                          />
-                        </li>
-                        <li>
-                          <MT_Button
+                      <nav>
+                        <div
+                          style={{
+                            justifyContent: 'right',
+                            display: 'flex',
+                            marginTop: '20px',
+                            marginBottom: '0px'
+                          }}>
+                          <UIP_Button
+                            className="ff-btn-main"
                             content={langData[lang].next}
                             type="red"
                             func={handleChangePage(currentPage + 1)}
-                            tabIndex={7}
+                            tabIndex={1}
                           />
-                        </li>
-                      </ul>
-                    </nav>
+                        </div>
+                      </nav>
+                    </div>
                   </div>
                 )}
+                {/* // Page 1 - Consent */}
+                {currentPage == 1 && (
+                  <div>
+                    <div style={{ textAlign: 'left' }}>
+                      <p className="ff-title-main">{langData[lang].headerTitlePage1}</p>
+                    </div>
+                    <div className="home-page-content-start-screen-title">
+                      <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
+                        {Consents
+                          // .filter((c) => (c.Status = 'Active'))
+                          .sort((a, b) => a.Consent_No - b.Consent_No)
+                          .map((c, idx) => (
+                            <table className="mt-checkbox-table" key={c.Consent_Code}>
+                              <tbody>
+                                <tr>
+                                  {/* Cột trái: Checkbox + text */}
+                                  <td className="mt-checkbox-left">
+                                    <UIP_Checkbox
+                                      question={`${
+                                        lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
+                                      }`}
+                                      required={c.Is_Required}
+                                      field={c.Consent_Code}
+                                      value={CheckboxValuesPage2}
+                                      handleInputChange={handleInputChange}
+                                      handleCheckboxChange={handleCheckboxChange}
+                                      lang={lang}
+                                    />
+                                  </td>
+                                  <td className="mt-checkbox-center">
+                                    <span className="mt-checkbox-text">
+                                      <p
+                                        dangerouslySetInnerHTML={{
+                                          __html: `${
+                                            lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
+                                          }`
+                                        }}></p>
+                                    </span>
+                                  </td>
+
+                                  <td className="mt-checkbox-right">
+                                    <UIP_Button
+                                      className="fb-button-checkbox"
+                                      content={langData[lang].details}
+                                      type="checkbox"
+                                      func={() => handleOpenPDF('')}
+                                    />
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          ))}
+
+                        <dialog id="pdfDialog" className="pdf-dialog">
+                          <div className="pdf-dialog-content">
+                            <div className="pdf-dialog-close-wrapper">
+                              <button className="pdf-dialog-close" onClick={handleClosePDF}>
+                                ✕
+                              </button>
+                            </div>
+
+                            {pdfUrl ? (
+                              <iframe
+                                src={`data:application/pdf;base64,${pdfUrl}#zoom=page-width&toolbar=0&navpanes=0`}
+                                title="PDF Preview"
+                              />
+                            ) : (
+                              <p>PDF not available</p>
+                            )}
+                          </div>
+                        </dialog>
+
+                        <div className="confirm-all-section">
+                          <p
+                            className="confirm-all-desc"
+                            dangerouslySetInnerHTML={{
+                              __html: langData[lang].consentInstruction
+                            }}></p>
+
+                          <div className="confirm-all-checkbox">
+                            <label>
+                              <UIP_Checkbox
+                                key="confirmAll"
+                                question=""
+                                required={false}
+                                field="confirmAll"
+                                value={CheckboxValuesPage2}
+                                handleInputChange={handleInputChange}
+                                handleCheckboxChange={handleCheckboxChange}
+                                lang={lang}
+                              />
+
+                              <span className="confirm-all-checkbox">
+                                <strong>{langData[lang].consentLabel}</strong>
+                              </span>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+
+                      <nav>
+                        <div
+                          style={{
+                            justifyContent: 'right',
+                            display: 'flex',
+                            marginTop: '20px',
+                            marginBottom: '0px'
+                          }}>
+                          <UIP_Button
+                            className="ff-btn-main"
+                            content={langData[lang].previous}
+                            type="red"
+                            func={handleChangePage(currentPage - 1)}
+                            tabIndex={7}
+                          />
+                          <UIP_Button
+                            className="ff-btn-main"
+                            content={langData[lang].next}
+                            type="red"
+                            func={handleNext}
+                            tabIndex={1}
+                          />
+                        </div>
+                      </nav>
+                    </div>
+                  </div>
+                )}
+                {/* // Page 2 - OTP */}
                 {currentPage === 2 && (
-                  <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
-                    <div style={{ margin: '24px 0', textAlign: 'center' }}>
-                      <div style={{ fontSize: '1.25rem', color: '#3BBA82', fontWeight: 700, marginBottom: 4 }}>
-                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[2]?.title}
-                      </div>
-                      <div style={{ fontSize: '1.05rem', color: '#333', fontWeight: 400 }}>
-                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[2]?.description}
+                  <div>
+                    <div className="home-page-content-start-screen-title">
+                      <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
+                        {/* ======================        */}
+                        <div className="fvh-page fvh-page-otp">
+                          <h2 className="otp-title">{langData[lang].otpTitle}</h2>
+
+                          <div className="otp-image-wrap">
+                            <img className="ff-logo-img" src="./OTP.png" alt="OTP" />
+                          </div>
+
+                          <div className="otp-box">
+                            {/* Nếu chưa gửi OTP: hiển thị confirm email + nút Gửi */}
+                            {!otpSent && false ? (
+                              <>
+                                <p className="otp-desc">
+                                  {langData[lang].otpSendEmailDesc.split('{email}')[0]}
+                                  <b>{inputValuesPage1?.Email || '__________'}</b>
+                                  {langData[lang].otpSendEmailDesc.split('{email}')[1]}
+                                </p>
+                                {sendError && (
+                                  <p style={{ color: 'red', marginBottom: 8 }}>{sendError}</p>
+                                )}
+
+                                <div
+                                  className="otp-send-wrap"
+                                  style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
+                                  <button
+                                    className=" otp-send-btn fb-button-red"
+                                    onClick={handleSendOtp}
+                                    disabled={isSendingOtp}
+                                    style={{
+                                      minWidth: 120,
+                                      border: '1px solid #ddd',
+                                      borderRadius: 6
+                                    }}>
+                                    {isSendingOtp
+                                      ? langData[lang].otpSending
+                                      : langData[lang].otpSendBtn}
+                                  </button>
+
+                                  <button
+                                    className="otp-edit-email-btn"
+                                    onClick={() => setCurrentPage(0)}
+                                    type="button"
+                                    style={{
+                                      background: 'transparent',
+                                      border: '1px solid #ddd',
+                                      padding: '5px 8px',
+                                      borderRadius: 6
+                                    }}>
+                                    {langData[lang].otpEditEmailBtn}
+                                  </button>
+                                </div>
+                              </>
+                            ) : (
+                              /* Sau khi gửi: hiển thị ô nhập mã + submit + resend */
+
+                              <>
+                                <p className="otp-desc">{langData[lang].otpDesc1}</p>
+                                <p className="otp-desc">{langData[lang].otpDesc2}</p>
+                                <div className="otp-input-wrap" style={{ marginTop: 16 }}>
+                                  {otpValues.map((val, idx) => (
+                                    <input
+                                      key={idx}
+                                      ref={(el) => (otpRefs.current[idx] = el)}
+                                      type="text"
+                                      maxLength="1"
+                                      value={val}
+                                      onChange={(e) => handleOTPChange(e, idx)}
+                                      onKeyDown={(e) => handleKeyDown(e, idx)}
+                                      className="otp-input"
+                                    />
+                                  ))}
+                                </div>
+                                <p className="otp-resend" style={{ marginTop: 12 }}>
+                                  {langData[lang].otpResend}{' '}
+                                  <a
+                                    href="#"
+                                    className="otp-resend-link"
+                                    onClick={(e) => {
+                                      e.preventDefault()
+                                      // reset về trạng thái chưa gửi để cho user bấm Gửi lại
+                                      setOtpSent(false)
+                                      setOtpValues(['', '', '', ''])
+                                      setSendError(null)
+                                    }}>
+                                    {langData[lang].otpResendLink}
+                                  </a>
+                                </p>
+
+                                <div className="otp-button-wrap" style={{ marginTop: 12 }}>
+                                  <button className="otp-submit-btn" onClick={handleSubmitOtp}>
+                                    {langData[lang].otpSubmit}
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <p>
-                      <span style={{ color: 'red' }}>* </span>
-                      {langData[lang].required}
-                    </p>
-                    {questions.filter(q => q.PageNumber === 2).sort((a, b) => a.QuestionOrder - b.QuestionOrder).map((q, idx) => (
-                      <FVH_Radio
-                        key={q.Title}
-                        question={`2.${idx + 1} ${lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN}`}
-                        required={true}
-                        value={inputValuesPage1}
-                        field={q.Title}
-                        handleInputChange={handleInputChange}
-                        renderNoteNull={renderNoteNull}
-                        options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
-                        tabIndex={idx + 1}
-                        lang={lang}
-                      />
-                    ))}
-                    <nav>
-                      <ul className="pagination">
-                        <li>
-                          <MT_Button
-                            content={langData[lang].previous}
-                            type="white"
-                            func={handleChangePage(currentPage - 1)}
-                            tabIndex={7}
-                          />
-                        </li>
-                        <li>
-                          <MT_Button
-                            content={langData[lang].next}
-                            type="red"
-                            func={handleChangePage(currentPage + 1)}
-                            tabIndex={7}
-                          />
-                        </li>
-                      </ul>
-                    </nav>
                   </div>
                 )}
+                {/* // Page 3 - verification OTP success*/}
                 {currentPage === 3 && (
-                  <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
-                    <div style={{ margin: '24px 0', textAlign: 'center' }}>
-                      <div style={{ fontSize: '1.25rem', color: '#3BBA82', fontWeight: 700, marginBottom: 4 }}>
-                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[3]?.title}
+                  <div>
+                    <div className="fvh-page fvh-page-success">
+                      <h2 className="success-title">{langData[lang].otpSuccessTitle}</h2>
+
+                      <div className="success-image-wrap">
+                        <img className="success-image" src="./mobile.gif" alt="Success" />
                       </div>
-                      <div style={{ fontSize: '1.05rem', color: '#333', fontWeight: 400 }}>
-                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[3]?.description}
-                      </div>
-                    </div>
-                    <p>
-                      <span style={{ color: 'red' }}>* </span>
-                      {langData[lang].required}
-                    </p>
-                    {questions.filter(q => q.PageNumber === 3).sort((a, b) => a.QuestionOrder - b.QuestionOrder).map((q, idx) => (
-                      <FVH_Radio
-                        key={q.Title}
-                        question={`3.${idx + 1} ${lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN}`}
-                        required={true}
-                        value={inputValuesPage1}
-                        field={q.Title}
-                        handleInputChange={handleInputChange}
-                        renderNoteNull={renderNoteNull}
-                        options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
-                        tabIndex={idx + 1}
-                        lang={lang}
-                      />
-                    ))}
-                    <nav>
-                      <ul className="pagination">
-                        <li>
-                          <MT_Button
-                            content={langData[lang].previous}
-                            type="white"
-                            func={handleChangePage(currentPage - 1)}
-                            tabIndex={7}
-                          />
-                        </li>
-                        <li>
-                          <MT_Button
-                            content={langData[lang].next}
-                            type="red"
-                            func={handleChangePage(currentPage + 1)}
-                            tabIndex={7}
-                          />
-                        </li>
-                      </ul>
-                    </nav>
-                  </div>
-                )}
-                {currentPage === 4 && (
-                  <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
-                    <div style={{ margin: '24px 0', textAlign: 'center' }}>
-                      <div style={{ fontSize: '1.25rem', color: '#3BBA82', fontWeight: 700, marginBottom: 4 }}>
-                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[4]?.title}
-                      </div>
-                      <div style={{ fontSize: '1.05rem', color: '#333', fontWeight: 400 }}>
-                        {langData[lang].pageDescriptions && langData[lang].pageDescriptions[4]?.description}
+
+                      <div className="success-box">
+                        <p className="success-desc">{langData[lang].otpSuccessMessage}</p>
                       </div>
                     </div>
-                    <p>
-                      <span style={{ color: 'red' }}>* </span>
-                      {langData[lang].required}
-                    </p>
-                    {questions.filter(q => q.PageNumber === 4).sort((a, b) => a.QuestionOrder - b.QuestionOrder).map((q, idx) => (
-                      <FVH_Radio
-                        key={q.Title}
-                        question={`4.${idx + 1} ${lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN}`}
-                        required={true}
-                        value={inputValuesPage1}
-                        field={q.Title}
-                        handleInputChange={handleInputChange}
-                        renderNoteNull={renderNoteNull}
-                        options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
-                        tabIndex={idx + 1}
-                        lang={lang}
-                      />
-                    ))}
-                    <nav>
-                      <ul className="pagination">
-                        <li>
-                          <MT_Button
-                            content={langData[lang].previous}
-                            type="white"
-                            func={handleChangePage(currentPage - 1)}
-                            tabIndex={7}
-                          />
-                        </li>
-                        <li>
-                          <MT_Button
-                            content={langData[lang].next}
-                            type="red"
-                            func={handleChangePage(currentPage + 1)}
-                            tabIndex={7}
-                          />
-                        </li>
-                      </ul>
-                    </nav>
                   </div>
                 )}
-                <Modal
-                  title={langData[lang].clearForm}
-                  open={isModalOpen}
-                  onOk={handleOk}
-                  onCancel={handleCancel}
-                  centered
-                  styles={{ body: { fontSize: '16px' } }}
-                  okText={langData[lang].clearForm}
-                  cancelText={langData[lang].cancel}
-                  okButtonProps={{ style: { background: '#3BBA82', color: 'white' } }}
-                  cancelButtonProps={{
-                    style: { background: 'white', color: 'black', borderColor: 'gray' }
-                  }}>
-                  <p>{langData[lang].clearFormConfirm}</p>
-                </Modal>
               </div>
             </div>
           </div>
-        )}
+        }
       </div>
     </>
   )
 }
 
-export default FeedbackForm
+export default ConsentForm

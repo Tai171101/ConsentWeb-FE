@@ -189,10 +189,11 @@ export const updateListItemService = async (list, id, item) =>
     method: 'put'
   })
 
-export const getQuestionsService = async () =>
+export const getConsentFormService = async (guid,dept) =>
   fetchAuth({
-    url: '/Sharepoints/questions',
+    url: '/Sharepoints/form-consents',
     method: 'get',
+     params: { guid: guid ,departmentName: dept},
     headers: {
       Accept: 'application/json;odata=nometadata'
     }

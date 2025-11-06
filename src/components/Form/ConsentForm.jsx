@@ -1,12 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react'
-
 import dayjs from 'dayjs'
 import 'dayjs/locale/th'
 import localeData from 'dayjs/plugin/localeData'
-import { useSearchParams } from 'react-router-dom'
-
+import { json, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 dayjs.extend(localeData)
-// Function to format date in Buddhist Era for Thai language, enforcing Thai locale for month names
 const buddhistEraFormat = (date) => {
   if (!date) return ''
   const thaiDate = date.locale('th')
@@ -30,7 +28,7 @@ import UIP_TextArea from '../Layout/UIP_TextArea'
 import UIP_Stepper from '../Layout/UIPStepper'
 import {
   getItemsPublicService,
-  getQuestionsService,
+  getConsentFormService,
   submitResultsService
 } from '../../common/services'
 import lists from '../../common/lists'
@@ -41,6 +39,7 @@ import langData from '../../lang/langData'
 import UIP_Radio from '../Layout/UIP_Radio'
 import AssessmentResults from './AssessmentResults'
 import { random, set } from 'lodash'
+import config from '../../common/config'
 
 const ConsentForm = () => {
   //VARIABLE--------------------------
@@ -68,22 +67,58 @@ const ConsentForm = () => {
   }
 
   const [inputValuesPage1, setInputValuesPage1] = useState(() =>
-    Object.fromEntries(questions.map((q) => [`${q.Title}`, '']))
+    Object.fromEntries(questions.map((q) => [`${q.Field_Key}`, '']))
   )
   const [CheckboxValuesPage2, setCheckboxValuesPage2] = useState({ confirmAll: false })
 
-  useEffect(() => {
-    if (questions && questions.length > 0) {
-      const init = Object.fromEntries(
-        questions.filter((q) => q.PageNumber === 2).map((q) => [`${q.Title}`, false])
-      )
-      setCheckboxValuesPage2({ ...init, confirmAll: false })
-    }
-  }, [questions])
+  const [formInfo, setFormInfo] = useState(null)
+  const [formFields, setFormFields] = useState([])
+  const [fieldInfos, setFieldInfos] = useState([])
+  const [formConsents, setFormConsents] = useState([])
+  const [Consents, setConsents] = useState([])
+  const location = useLocation()
 
-  {
-    /* ======================        */
-  }
+  // 🧩 Lấy GUID từ URL (?GUID=....)
+  const queryParams = new URLSearchParams(location.search)
+  const GUID = queryParams.get('GUID')
+  const dept = queryParams.get('dept')
+
+  // // 🔹 ECW-Forms theo GUID
+  // const getFormsByGUID = async (guid) => {
+  //   const list = { site: config.MAP_CUSTOMER_VOICE_SITE, listName: 'ECW-Forms' }
+
+  //   const filter = `GUID0 eq '${guid}' and Status eq 'Active'`
+  //   const select = '*,Department_Id/Department_Name'
+  //   const expand = 'Department_Id'
+
+  //   const result = await getItemsPublicService(list, { filter, select, expand })
+  //   return result?.Data || []
+  // }
+
+  // const API_BASE = config.BASE_URL + 'Sharepoints/public'
+
+  // // 🔹 Hàm 1: Lấy ECW-Forms theo GUID
+  // const getFormsByGUID = async (guid) => {
+  //   const url = `_api/web/lists/getbytitle('ECW-Forms')/items?$select=*,Department_Id/Department_Name&$expand=Department_Id&$filter=GUID0 eq '${guid}' and Status eq 'Active'`
+  //   const response = await axios.get(API_BASE, { params: { url } })
+  //   const data = response.data.Data
+
+  //   return data
+  // }
+
+  useEffect(() => {
+    if (Consents && Consents.length > 0) {
+      const pageConsents = Consents
+
+      const initValues = Object.fromEntries(pageConsents.map((c) => [c.Consent_Code, false]))
+
+      // 🔹 Thêm confirmAll mặc định là false
+      setCheckboxValuesPage2({
+        ...initValues,
+        confirmAll: false
+      })
+    }
+  }, [Consents])
 
   const [currentPage, setCurrentPage] = useState(0)
   const [otpValues, setOtpValues] = useState(['', '', '', ''])
@@ -106,16 +141,36 @@ const ConsentForm = () => {
       setSendError(langData[lang].otpSendError)
       return
     }
+    const newOtp = generateOTP()
+    setOTP(newOtp)
 
+    const payload = {
+      TemplateID: 'OTP_CONFIRM',
+      Receivers: [email],
+      Params: {
+        UserName: inputValuesPage1?.FullName || 'Người dùng',
+        OtpCode: newOtp.toString()
+      }
+    }
     setSendError(null)
     setIsSendingOtp(true)
 
+    alert(JSON.stringify(payload))
     try {
-      await new Promise((res) => setTimeout(res, 1500))
+      /*const res = await fetch(config.BASE_URL+'Mail/send-template', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
 
-      const newOtp = generateOTP()
-      setOTP(newOtp)
-
+      await new Promise((res) => setTimeout(res, 1000))
+      const result = await res.json()
+      alert(result.success)
+      if (result.success) {
+        alert('✅ Gửi mail OTP thành công!')
+      } else {
+        alert('❌ Gửi mail thất bại.')
+      }*/
       setIsSendingOtp(false)
       setOtpSent(true)
 
@@ -123,8 +178,7 @@ const ConsentForm = () => {
         otpRefs.current?.[0]?.focus()
       }, 100)
 
-      //  alert(`${langData[lang].otpSendText} ${email}  ==>  ${newOtp}`)
-      ui.notiWarning(`${langData[lang].otpSendText} ${email}  ==>  ${newOtp}`)
+      ui.notiWarning(`${langData[lang].otpSendText} ${email}`)
     } catch (err) {
       setIsSendingOtp(false)
       setSendError(langData[lang].otpFailed)
@@ -177,87 +231,20 @@ const ConsentForm = () => {
   const [generalAdvice, setGeneralAdvice] = useState(null)
   const [assessmentResult, setAssessmentResult] = useState(null)
 
-  //FUNCTION--------------------------
-  // const showModal = () => {
-  //   setIsModalOpen(true)
-  // }
-
-  // const showModalResubmit = () => {
-  //   setIsModalOpenResubmit(true)
-  // }
-
-  // const handleOk = () => {
-  //   setInputValuesPage1({
-  //     emailInput: null,
-  //     q1: null,
-  //     q2: null,
-  //     q3: null,
-  //     q4: null,
-  //     q5: null,
-  //     q6: null,
-  //     q7: null,
-  //     q8: null,
-  //     q9: null,
-  //     q10: null,
-  //     q11: null,
-  //     q12: null,
-  //     q13: null,
-  //     q14: null,
-  //     q15: null
-  //   })
-  //   setCurrentPage(0)
-  //   setShowNotePage1(false)
-  //   setShowNotePage2(false)
-  //   setShowNotePage3(false)
-  //   setShowNotePage4(false)
-  //   setIsModalOpen(false)
-  // }
-
-  // const handleOkResubmit = () => {
-  //   setInputValuesPage1({
-  //     emailInput: inputValuesPage1.emailInput, // Keep email
-  //     q1: null,
-  //     q2: null,
-  //     q3: null,
-  //     q4: null,
-  //     q5: null,
-  //     q6: null,
-  //     q7: null,
-  //     q8: null,
-  //     q9: null,
-  //     q10: null,
-  //     q11: null,
-  //     q12: null,
-  //     q13: null,
-  //     q14: null,
-  //     q15: null
-  //   })
-  //   setCurrentPage(1)
-  //   setShowNotePage1(false)
-  //   setShowNotePage2(false)
-  //   setShowNotePage3(false)
-  //   setShowNotePage4(false)
-  //   setIsModalOpenResubmit(false)
-  //   setAssessmentResult(null)
-  //   setPersonalizedAdvice(null)
-  //   setGeneralAdvice(null)
-  //   getQuestionsSharepoint()
-  // }
-
-  // const handleCancel = () => {
-  //   setIsModalOpen(false)
-  // }
-
-  // const handleCancelResubmit = () => {
-  //   setIsModalOpenResubmit(false)
-  // }
-
-  const getQuestionsSharepoint = async () => {
+  const getConsentFormSharepoint = async () => {
     try {
       ui.setLoading(true)
-      const result = await getQuestionsService()
-      setQuestions(result.questions.value)
+
+      const result = await getConsentFormService(GUID, dept)
+
       setSubmissionToken(result.submissionToken)
+
+      setFormInfo(result.FormsResponse)
+
+      setFieldInfos(result.FormFieldsResponse)
+
+      setConsents(result.FormConsentsResponse)
+
       ui.setLoading(false)
     } catch (error) {
       ui.setLoading(false)
@@ -293,23 +280,20 @@ const ConsentForm = () => {
 
   const handleNext = () => {
     if (currentPage === 1) {
-
-      const requiredQs = questions.filter(
-        (q) => q.PageNumber === currentPage + 1 && (q.Required || q.Required == true)
+      const requiredQs = Consents.filter(
+        (c) =>(c.Is_Required || c.Is_Required == true)
       )
 
       const allRequiredChecked = requiredQs.every((q) => {
-        const key = q.Field || q.Title
+        const key = q.Consent_Code 
         const value = CheckboxValuesPage2[key]
         return value !== undefined && value !== null && value !== false
       })
-
 
       if (!CheckboxValuesPage2.confirmAll && !allRequiredChecked) {
         ui.notiWarning(langData[lang].requiredConsent)
         return
       }
-
 
       if (currentPage === 1) {
         handleSendOtp()
@@ -358,11 +342,10 @@ const ConsentForm = () => {
     if (!name) return false
 
     const trimmed = name.trim()
- 
+
     const words = trimmed.split(/\s+/)
     if (words.length < 2) return false
 
-    
     if (words.some((word) => word.length < 2)) return false
 
     const regex = /^[a-zA-ZÀ-ỹ\s]+$/
@@ -372,20 +355,30 @@ const ConsentForm = () => {
   }
 
   const handleChangePage = (page) => () => {
-
     if (page < currentPage) {
       setCurrentPage(page)
       return
     }
 
-    
-    if (inputValuesPage1.FullName && !isValidFullName(inputValuesPage1.FullName)) {
+    // ✅ Validate chỉ khi required
+    const currentField = fieldInfos.filter((f) => (f.Status = 'Active'))
+
+    const isRequired = (fieldName) => {
+      const q = currentField.find((x) => x.Field_Key === fieldName)
+      return q?.Is_Required
+    }
+
+    if (
+      isRequired('FullName') &&
+      inputValuesPage1.FullName &&
+      !isValidFullName(inputValuesPage1.FullName)
+    ) {
       ui.notiWarning(langData[lang].InvalidFullName)
       return
     }
 
- 
     if (
+      isRequired('Email') &&
       inputValuesPage1.Email &&
       !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(inputValuesPage1.Email)
     ) {
@@ -393,33 +386,38 @@ const ConsentForm = () => {
       return
     }
 
-
-    if (inputValuesPage1.PhoneNumber && !/^[0-9]{9,15}$/.test(inputValuesPage1.PhoneNumber)) {
+    if (isRequired('PhoneNumber') && !inputValuesPage1.PhoneNumber) {
+      ui.notiWarning(langData[lang].emptyPhone)
+      return
+    }
+    if (
+      isRequired('PhoneNumber') &&
+      inputValuesPage1.PhoneNumber &&
+      !/^[0-9]{9,15}$/.test(inputValuesPage1.PhoneNumber)
+    ) {
       ui.notiWarning(langData[lang].invalidPhone)
       return
     }
 
-   
-    const questionsOnTargetPage = questions.filter((q) => q.PageNumber === page)
+    const FieldOnTargetPage = fieldInfos.filter((f) => (f.Status = 'Active'))
 
-    const requiredQuestions = questionsOnTargetPage.filter((q) => q.Required || q.Required == true)
-
-    const allAnswered = requiredQuestions.every((q) => {
-      const key = q.Field || q.Title
+    const requiredField = FieldOnTargetPage.filter((f) => f.Is_Required || f.Is_Required == true)
+    const requiredLength = requiredField.length
+    const allAnswered = requiredField.every((q) => {
+      const key = q.Field_Key
       const value = inputValuesPage1[key]
       return value !== undefined && value !== null && value.toString().trim() !== ''
     })
 
-    if (!allAnswered) {
+    if (!allAnswered && requiredLength > 0) {
       if (page === 0) setShowNotePage1(true)
       if (page === 1) setShowNotePage2(true)
       if (page === 2) setShowNotePage3(true)
       if (page === 3) setShowNotePage4(true)
-      ui.notiWarning(langData[lang].completeRequiredFields)
+      ui.notiWarning(langData[lang].completeRequiredFields + '{' + requiredLength + '}')
       return
     }
 
-   
     if (page === 0) {
       if (!inputValuesPage1.Email || !inputValuesPage1.PhoneNumber) {
         ui.notiWarning(langData[lang].completeRequiredFields)
@@ -427,7 +425,6 @@ const ConsentForm = () => {
       }
     }
 
-  
     if (page === 5) {
       handleFinalSubmit()
     } else {
@@ -472,30 +469,8 @@ const ConsentForm = () => {
     }
   }
 
-  const handleAutoFillData = () => {
-    if (questions.length === 0) {
-      ui.notiWarning('Questions not loaded yet. Please wait a moment.')
-      return
-    }
-
-    const autoFilledValues = {
-      emailInput: 'test.user@example.com'
-    }
-
-    questions.forEach((q) => {
-      const options = (lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')
-      if (options.length > 0) {
-        const randomIndex = Math.floor(Math.random() * options.length)
-        autoFilledValues[q.Title] = options[randomIndex]
-      }
-    })
-
-    setInputValuesPage1(autoFilledValues)
-    console.log('Data autofilled with random answers!')
-  }
-
   const fetchData = async () => {
-    await getQuestionsSharepoint()
+    await getConsentFormSharepoint()
   }
 
   const handleResize = () => {
@@ -545,17 +520,42 @@ const ConsentForm = () => {
             <div className="home-page-content-start">
               <div className="ff-card" style={{ overflowX: 'hidden' }}>
                 <div className="ff-header-row">
-                  <img className="ff-logo-img" src="./UIP-logo.png" />
+                  <a href="https://unitedpharma.com.vn/" target="_blank" rel="noopener noreferrer">
+                    <img className="ff-logo-img" src="./UIP-logo.png" alt="United Pharma" />
+                  </a>
+
+                  {currentPage == 0 && (
+                    <p>
+                      {`${JSON.stringify(formInfo, null, 2)} -> Field: ${fieldInfos.length}(reqir: ${
+                        fieldInfos.filter((f) => f.Is_Required).length
+                      }) ->Consent: ${Consents.length}
+                      })`}
+                      <br />
+                      {JSON.stringify(inputValuesPage1, null, 2)}
+                    </p>
+                  )}
+                  {currentPage == 1 && (
+                    <p>
+                      {`-> Field: ${fieldInfos.length} ->Consent: ${Consents.length}(reqir: ${
+                        Consents.filter((f) => f.Is_Required).length
+                      })`}
+                      <br />
+                      {JSON.stringify(CheckboxValuesPage2, null, 2)}
+                    </p>
+                  )}
+
+                  {currentPage == 2 && (
+                    <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
+                      { otpValues },
+                      null,
+                      2
+                    )}}`}</p>
+                  )}
+
                   <UIP_Button
-                    content={`Back -> ${currentPage}`}
+                    content={`Back`}
                     type="red"
                     func={handleChangePage(currentPage - 1)}
-                    tabIndex={7}
-                  />
-                  <UIP_Button
-                    content={langData[lang].next}
-                    type="red"
-                    func={handleChangePage(currentPage + 1)}
                     tabIndex={7}
                   />
 
@@ -620,67 +620,70 @@ const ConsentForm = () => {
                     <div className="home-page-content-start-screen-title">
                       <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
                         <div className="question-grid">
-                          {questions
-                            .filter((q) => q.PageNumber === 1)
-                            .sort((a, b) => a.QuestionOrder - b.QuestionOrder)
-                            .map((q, idx) =>
-                              q.TypeControl == 'Input' ? (
+                          {fieldInfos
+                            .filter((f) => (f.Status = 'Active'))
+                            .sort((a, b) => a.Field_No - b.Field_No)
+                            .map((f, idx) =>
+                              f.Field_Type == 'Text' ? (
                                 <UIP_Input
-                                  key={q.Title}
+                                  key={f.Field_Key}
                                   question={`${
-                                    lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
                                   }`}
-                                  required={q.Required}
-                                  field={q.Title} //{`q${q.Id}`}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key} //{`q${q.Id}`}
                                   value={inputValuesPage1}
                                   handleInputChange={handleInputChange}
                                   renderNoteNull={renderNoteNull}
-                                  inputCheckEmail={q.IsInputCheckEmail}
+                                  inputCheckEmail={f.IsInputCheckEmail}
                                   tabIndex={1}
                                   lang={lang}
                                 />
-                              ) : q.TypeControl == 'TextArea' ? (
+                              ) : f.Field_Type == 'TextArea' ? (
                                 <UIP_TextArea
-                                  key={q.Title}
+                                  key={f.Field_Key}
                                   question={`${
-                                    lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
                                   }`}
-                                  required={q.Required}
-                                  field={q.Title}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
                                   value={inputValuesPage1}
                                   handleInputChange={handleInputChange}
                                   renderNoteNull={renderNoteNull}
                                   tabIndex={1}
                                   lang={lang}
                                 />
-                              ) : q.TypeControl == 'DatePicker' ? (
+                              ) : f.Field_Type == 'DatePicker' ? (
                                 <UIP_DatePicker
-                                  key={`${q.Title || 'datepicker'}-${idx}`}
+                                  key={`${f.Title || 'datepicker'}-${idx}`}
                                   question={`${
-                                    lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
                                   }`}
-                                  required={q.Required}
-                                  field={q.Title}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
                                   value={inputValuesPage1}
                                   onChangeDatePicker={onChangeDatePicker}
                                   tabIndex={1}
                                   lang={lang}
                                   format="DD/MM/YYYY"
                                 />
-                              ) : q.TypeControl == 'Select' ? (
+                              ) : f.Field_Type == 'Select' ? (
                                 <UIP_Select
-                                  key={q.Title}
+                                  key={f.Field_Key}
                                   question={`${
-                                    lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
                                   }`}
-                                  required={q.Required}
-                                  field={q.Title}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
                                   value={inputValuesPage1}
                                   handleInputChange={handleInputChange}
                                   renderNoteNull={renderNoteNull}
                                   setInputValuesPage1={setInputValuesPage1}
                                   array={
-                                    (lang === 'vi' ? q.Options_VI : q.Options_EN)
+                                    (lang === 'vi'
+                                      ? f.Field_Choice_Value_VI
+                                      : f.Field_Choice_Value_EN
+                                    )
                                       ?.split(';')
                                       .map((opt) => ({
                                         label: opt.trim(),
@@ -690,29 +693,32 @@ const ConsentForm = () => {
                                   tabIndex={2}
                                   lang={lang}
                                 />
-                              ) : q.TypeControl == 'Radio' ? (
+                              ) : f.Field_Type == 'Radio' ? (
                                 <UIP_Radio
-                                  key={q.Title}
-                                  question={`1.${idx + 1} ${
-                                    lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN
+                                  key={f.Field_Key}
+                                  question={`${
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
                                   }`}
-                                  required={q.Required}
+                                  required={f.Is_Required}
                                   value={inputValuesPage1}
-                                  field={q.Title}
+                                  field={f.Field_Key}
                                   handleInputChange={handleInputChange}
                                   renderNoteNull={renderNoteNull}
-                                  options={(lang === 'vi' ? q.Options_VI : q.Options_EN).split(';')}
+                                  options={(lang === 'vi'
+                                    ? f.Field_Choice_Value_VI
+                                    : f.Field_Choice_Value_EN
+                                  ).split(';')}
                                   tabIndex={idx + 1}
                                   lang={lang}
                                 />
-                              ) : q.TypeControl == 'Checkbox' ? (
+                              ) : f.Field_Type == 'Checkbox' ? (
                                 <UIP_Checkbox
-                                  key={q.Title}
+                                  key={f.Field_Key}
                                   question={` ${
-                                    lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN
+                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
                                   }`}
-                                  required={q.Required}
-                                  field={q.Title}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
                                   value={CheckboxValuesPage2}
                                   handleInputChange={handleInputChange}
                                   handleCheckboxChange={handleCheckboxChange}
@@ -721,8 +727,6 @@ const ConsentForm = () => {
                               ) : null
                             )}
                         </div>
-
-                        {JSON.stringify(inputValuesPage1, null, 2)}
                       </div>
                       <nav>
                         <div
@@ -752,21 +756,21 @@ const ConsentForm = () => {
                     </div>
                     <div className="home-page-content-start-screen-title">
                       <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
-                        {questions
-                          .filter((q) => q.PageNumber === 2)
-                          .sort((a, b) => a.QuestionOrder - b.QuestionOrder)
-                          .map((q, idx) => (
-                            <table className="mt-checkbox-table" key={q.Title}>
+                        {Consents
+                          // .filter((c) => (c.Status = 'Active'))
+                          .sort((a, b) => a.Consent_No - b.Consent_No)
+                          .map((c, idx) => (
+                            <table className="mt-checkbox-table" key={c.Consent_Code}>
                               <tbody>
                                 <tr>
                                   {/* Cột trái: Checkbox + text */}
                                   <td className="mt-checkbox-left">
                                     <UIP_Checkbox
                                       question={`${
-                                        lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN
+                                        lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
                                       }`}
-                                      required={q.Required}
-                                      field={q.Title}
+                                      required={c.Is_Required}
+                                      field={c.Consent_Code}
                                       value={CheckboxValuesPage2}
                                       handleInputChange={handleInputChange}
                                       handleCheckboxChange={handleCheckboxChange}
@@ -778,7 +782,7 @@ const ConsentForm = () => {
                                       <p
                                         dangerouslySetInnerHTML={{
                                           __html: `${
-                                            lang === 'vi' ? q.QuestionText_VI : q.QuestionText_EN
+                                            lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
                                           }`
                                         }}></p>
                                     </span>
@@ -789,7 +793,7 @@ const ConsentForm = () => {
                                       className="fb-button-checkbox"
                                       content={langData[lang].details}
                                       type="checkbox"
-                                      func={() => handleOpenPDF(q.Base64Pdf)}
+                                      func={() => handleOpenPDF('')}
                                     />
                                   </td>
                                 </tr>
@@ -807,7 +811,7 @@ const ConsentForm = () => {
 
                             {pdfUrl ? (
                               <iframe
-                                src={`data:application/pdf;base64,${pdfUrl}#zoom=page-width&toolbar=0&navpanes=0`}
+                                src={`https://unitedpharma.com.vn/vi/dieu-khoan-su-dung-chinh-sach-ve-quyen-rieng-tu/`}
                                 title="PDF Preview"
                               />
                             ) : (
@@ -845,8 +849,6 @@ const ConsentForm = () => {
                       </div>
 
                       <nav>
-                        {JSON.stringify(CheckboxValuesPage2, null, 2)}
-
                         <div
                           style={{
                             justifyContent: 'right',
@@ -863,7 +865,7 @@ const ConsentForm = () => {
                           />
                           <UIP_Button
                             className="ff-btn-main"
-                            content={langData[lang].next}
+                            content={langData[lang].submit}
                             type="red"
                             func={handleNext}
                             tabIndex={1}
@@ -965,7 +967,7 @@ const ConsentForm = () => {
                                     {langData[lang].otpResendLink}
                                   </a>
                                 </p>
-                                {setOTP} -- {JSON.stringify({ otpValues }, null, 2)}
+
                                 <div className="otp-button-wrap" style={{ marginTop: 12 }}>
                                   <button className="otp-submit-btn" onClick={handleSubmitOtp}>
                                     {langData[lang].otpSubmit}
@@ -975,7 +977,6 @@ const ConsentForm = () => {
                             )}
                           </div>
                         </div>
-
                       </div>
                     </div>
                   </div>

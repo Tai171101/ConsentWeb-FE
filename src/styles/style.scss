@@ -168,13 +168,13 @@ body {
 .home-page-content-title-col-12 {
   margin-left: 0.5%;
   // margin-right: 3.5%;
-  padding-bottom: 30px;
+  //padding-bottom: 30px;
 }
 
 @media (max-width: 576px) {
   .home-page-content-title-col-12 {
     margin-left: 0%;
-    margin-right: 7%;
+    //margin-right: 7%;
   }
 }
 
@@ -1200,12 +1200,10 @@ body {
 .mt-checkbox-table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .mt-checkbox-table td {
-  // vertical-align: left;
-  width: auto;
   padding-left: 8px;
 }
 
@@ -1216,7 +1214,7 @@ body {
 
 /* Bên trái 75% */
 .mt-checkbox-center {
-  width: 85%;
+  width: 88%;
   text-align: left;
 }
 

@@ -33,7 +33,7 @@ const MainLayout = ({ children }) => {
         width="280px">
         {/* Logo */}
         <div className="logo " onClick={() => navigate('/')}>
-          <img className="logo-EHS m-2" src="/logo-EHS.png" alt="" />
+          <img className="logo-EHS m-2" src="" alt="" />
         </div>
         {/* Slider */}
         <div className="sidebar">
