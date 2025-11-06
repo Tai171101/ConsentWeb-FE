@@ -59,17 +59,13 @@ const ConsentForm = () => {
   const [showNotePage3, setShowNotePage3] = useState(false)
   const [showNotePage4, setShowNotePage4] = useState(false)
 
-  const [questions, setQuestions] = useState([])
+  // const [questions, setQuestions] = useState([])
   const [submissionToken, setSubmissionToken] = useState(null)
 
   const onChangeDatePicker = (date) => {
     handleInputChange('manufacturingDateInput', date ? date.format('YYYY-MM-DD') : null)
   }
 
-  const [inputValuesPage1, setInputValuesPage1] = useState(() =>
-    Object.fromEntries(questions.map((q) => [`${q.Field_Key}`, '']))
-  )
-  const [CheckboxValuesPage2, setCheckboxValuesPage2] = useState({ confirmAll: false })
 
   const [formInfo, setFormInfo] = useState(null)
   const [formFields, setFormFields] = useState([])
@@ -82,29 +78,6 @@ const ConsentForm = () => {
   const queryParams = new URLSearchParams(location.search)
   const GUID = queryParams.get('GUID')
   const dept = queryParams.get('dept')
-
-  // // 🔹 ECW-Forms theo GUID
-  // const getFormsByGUID = async (guid) => {
-  //   const list = { site: config.MAP_CUSTOMER_VOICE_SITE, listName: 'ECW-Forms' }
-
-  //   const filter = `GUID0 eq '${guid}' and Status eq 'Active'`
-  //   const select = '*,Department_Id/Department_Name'
-  //   const expand = 'Department_Id'
-
-  //   const result = await getItemsPublicService(list, { filter, select, expand })
-  //   return result?.Data || []
-  // }
-
-  // const API_BASE = config.BASE_URL + 'Sharepoints/public'
-
-  // // 🔹 Hàm 1: Lấy ECW-Forms theo GUID
-  // const getFormsByGUID = async (guid) => {
-  //   const url = `_api/web/lists/getbytitle('ECW-Forms')/items?$select=*,Department_Id/Department_Name&$expand=Department_Id&$filter=GUID0 eq '${guid}' and Status eq 'Active'`
-  //   const response = await axios.get(API_BASE, { params: { url } })
-  //   const data = response.data.Data
-
-  //   return data
-  // }
 
   useEffect(() => {
     if (Consents && Consents.length > 0) {
@@ -155,7 +128,7 @@ const ConsentForm = () => {
     setSendError(null)
     setIsSendingOtp(true)
 
-    alert(JSON.stringify(payload))
+   // alert(JSON.stringify(payload))
     try {
       /*const res = await fetch(config.BASE_URL+'Mail/send-template', {
         method: 'POST',
@@ -237,7 +210,7 @@ const ConsentForm = () => {
 
       const result = await getConsentFormService(GUID, dept)
 
-      setSubmissionToken(result.submissionToken)
+      setSubmissionToken(result.SubmissionToken)
 
       setFormInfo(result.FormsResponse)
 
@@ -249,6 +222,51 @@ const ConsentForm = () => {
     } catch (error) {
       ui.setLoading(false)
       console.error('Error fetching:', error)
+    }
+  }
+
+    const [inputValuesPage1, setInputValuesPage1] = useState(() =>
+    Object.fromEntries(fieldInfos.map((f) => [`${f.Field_Key}`, '']))
+  )
+  const [CheckboxValuesPage2, setCheckboxValuesPage2] = useState({ confirmAll: false })
+
+  const handleFinalSubmit = async () => {
+    ui.setLoading(true)
+    try {
+      const mappedForm = {
+        ...formInfo,
+        Client_GUID: crypto.randomUUID()
+      }
+
+      const mappedFields = fieldInfos.map((f) => ({
+        ...f,
+        ValueInput: inputValuesPage1[f.Field_Key] || ''
+      }))
+
+      const mappedConsents = Consents.map((c) => ({
+        ...c,
+        Value: CheckboxValuesPage2[c.Consent_Code] || false
+      }))
+
+      const payload = {
+        FormsSubmission: mappedForm,
+        SubmissionToken: submissionToken,
+        FormFieldsData: mappedFields,
+        FormConsentsData: mappedConsents
+      }
+      const response = await submitResultsService(payload)
+      if (response.IsSuccessed) {
+        handleSendOtp()
+        setCurrentPage((prev) => prev + 1)
+      }
+
+      ui.setLoading(false)
+
+      ui.notiSuccess('Submit successfully')
+    } catch (error) {
+      ui.setLoading(false)
+      console.error('Error submitting results:', error)
+      ui.notiWarning('Submission failed')
     }
   }
 
@@ -280,12 +298,10 @@ const ConsentForm = () => {
 
   const handleNext = () => {
     if (currentPage === 1) {
-      const requiredQs = Consents.filter(
-        (c) =>(c.Is_Required || c.Is_Required == true)
-      )
+      const requiredQs = Consents.filter((c) => c.Is_Required || c.Is_Required == true)
 
       const allRequiredChecked = requiredQs.every((q) => {
-        const key = q.Consent_Code 
+        const key = q.Consent_Code
         const value = CheckboxValuesPage2[key]
         return value !== undefined && value !== null && value !== false
       })
@@ -296,10 +312,8 @@ const ConsentForm = () => {
       }
 
       if (currentPage === 1) {
-        handleSendOtp()
+        handleFinalSubmit()
       }
-
-      setCurrentPage((prev) => prev + 1)
     }
   }
 
@@ -315,27 +329,7 @@ const ConsentForm = () => {
   }
 
   const renderNoteNull = (inputName) => {
-    const question = questions.find((q) => q.Title === inputName || q.Field === inputName)
-    if (!question) return null
-
-    const pageToShowNote = (pageNumber, showNoteState) => {
-      if (
-        question.PageNumber === pageNumber &&
-        showNoteState &&
-        !inputValuesPage1[inputName]?.toString().trim() &&
-        !inputValuesPage1[inputName]?.length > 0
-      ) {
-        return <p className="note-null">{langData[lang].fieldRequired}</p>
-      }
-      return null
-    }
-
-    return (
-      pageToShowNote(1, showNotePage1) ||
-      pageToShowNote(2, showNotePage2) ||
-      pageToShowNote(3, showNotePage3) ||
-      pageToShowNote(4, showNotePage4)
-    )
+   return
   }
 
   function isValidFullName(name) {
@@ -432,43 +426,6 @@ const ConsentForm = () => {
     }
   }
 
-  const handleFinalSubmit = async () => {
-    ui.setLoading(true)
-    try {
-      const answers = {}
-      for (let i = 1; i <= 15; i++) {
-        const questionId = `q${i}`
-        const answer = inputValuesPage1[questionId]
-        if (answer) {
-          answers[questionId] = answer
-        }
-      }
-
-      const submissionData = {
-        email: inputValuesPage1.emailInput || '',
-        lang: lang,
-        answers: answers
-      }
-
-      const requestData = {
-        submissionToken: submissionToken,
-        data: submissionData
-      }
-
-      const response = await submitResultsService(requestData)
-      setAssessmentResult(response)
-      setPersonalizedAdvice(response?.personalizedAdvice || null)
-      setGeneralAdvice(response?.generalAdvice || null)
-      ui.setLoading(false)
-      setCurrentPage(5)
-      ui.notiSuccess('Submit successfully')
-    } catch (error) {
-      ui.setLoading(false)
-      console.error('Error submitting results:', error)
-      ui.notiWarning('Submission failed')
-    }
-  }
-
   const fetchData = async () => {
     await getConsentFormSharepoint()
   }
@@ -526,9 +483,13 @@ const ConsentForm = () => {
 
                   {currentPage == 0 && (
                     <p>
-                      {`${JSON.stringify(formInfo, null, 2)} -> Field: ${fieldInfos.length}(reqir: ${
-                        fieldInfos.filter((f) => f.Is_Required).length
-                      }) ->Consent: ${Consents.length}
+                      <a href='http://localhost:5173/consentform?lang=vi&GUID=8279c4c6876b&dept=HR_ADMIN'>Link param</a>
+                      <br/>
+                      {`-> Field: ${
+                        fieldInfos.length
+                      }(reqir: ${fieldInfos.filter((f) => f.Is_Required).length}) ->Consent: ${
+                        Consents.length
+                      }
                       })`}
                       <br />
                       {JSON.stringify(inputValuesPage1, null, 2)}
