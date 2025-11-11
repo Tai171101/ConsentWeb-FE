@@ -189,16 +189,47 @@ export const updateListItemService = async (list, id, item) =>
     method: 'put'
   })
 
-export const getConsentFormService = async (guid,dept) =>
+export const getConsentFormService = async (guid, dept) =>
   fetchAuth({
     url: '/Sharepoints/form-consents',
     method: 'get',
-     params: { guid: guid ,departmentName: dept},
+    params: { guid: guid, departmentName: dept },
     headers: {
       Accept: 'application/json;odata=nometadata'
     }
   })
 
+export const postRequestOTPService = async (submissionToken, email, title, content) =>
+  fetchAuth({
+    url: '/Sharepoints/request-otp',
+    method: 'POST',
+    headers: {
+      Accept: 'application/json;odata=nometadata',
+      'Content-Type': 'application/json'
+    },
+    data: {
+      SubmissionToken: submissionToken,
+      EmailRequest: {
+        Receivers: email,
+        Title: title,
+        Content: content
+      }
+    }
+  })
+
+export const postVerifyOTPService = async (submissionToken, code, verify) =>
+  fetchAuth({
+    url: '/Sharepoints/verify-otp',
+    method: 'POST',
+    headers: {
+      Accept: 'application/json;odata=nometadata'
+    },
+    params: JSON.stringify({
+      SubmissionToken: submissionToken,
+      Code: code,
+      Verify: verify
+    })
+  })
 export const submitResultsService = async (data) =>
   fetchAuth({
     url: 'Sharepoints/results',

@@ -199,7 +199,7 @@ body {
 }
 
 .home-page-content-title Input {
-  padding-left: 15px;
+ // padding-left: 15px;
   font-size: 15px;
   height: 35px;
   width: 100%;
@@ -325,6 +325,9 @@ body {
   /* Change to your desired color */
 }
 
+.ant-radio-label {
+  font-size: 1.05rem;
+}
 .ant-checkbox-input:focus+.ant-checkbox-inner {
   border-color: #3BBA82 !important;
   /* Viền khi focus */
