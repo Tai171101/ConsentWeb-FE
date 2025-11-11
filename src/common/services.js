@@ -2,6 +2,7 @@ import { fetchAuth } from './fetch'
 import { fetchAxios } from './fetch'
 import endpoints from './endpoints'
 import config from './config'
+import axios from 'axios';
 
 // Auth
 export const loginService = async (userName, password) =>
@@ -222,20 +223,25 @@ export const postVerifyOTPService = async (submissionToken, code, verify) =>
     url: '/Sharepoints/verify-otp',
     method: 'POST',
     headers: {
-      Accept: 'application/json;odata=nometadata'
-    },
-    params: JSON.stringify({
-      SubmissionToken: submissionToken,
-      Code: code,
-      Verify: verify
-    })
-  })
-export const submitResultsService = async (data) =>
-  fetchAuth({
-    url: 'Sharepoints/results',
-    method: 'post',
-    data: data,
-    headers: {
+      Accept: 'application/json;odata=nometadata',
       'Content-Type': 'application/json'
+    },
+    data: {
+      SubmissionToken: submissionToken,
+      Otp: code,
+      Verify: verify
     }
   })
+
+export const submitResultsService = async (data, files = []) => {
+  const formData = new FormData()
+  formData.append('jsonData', JSON.stringify(data))
+
+  files.forEach(file => formData.append('files', file))
+
+  return fetchAuth({
+    url: 'Sharepoints/results',
+    method: 'POST',
+    data: formData
+  })
+}

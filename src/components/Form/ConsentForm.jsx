@@ -44,6 +44,7 @@ import UIP_Radio from '../Layout/UIP_Radio'
 import AssessmentResults from './AssessmentResults'
 import { random, set } from 'lodash'
 import config from '../../common/config'
+import { width } from '@fortawesome/free-regular-svg-icons/faAddressBook'
 
 const ConsentForm = () => {
   //VARIABLE--------------------------
@@ -53,6 +54,10 @@ const ConsentForm = () => {
   const initialLang = urlLang || localLang || 'en'
   const [lang, setLang] = useState(initialLang)
   const ui = useUI()
+
+  // 🔹 State
+  const [resendTimer, setResendTimer] = useState(0)
+  const [timerId, setTimerId] = useState(null)
 
   const [isModalOpen, setIsModalOpen] = useState(false)
 
@@ -65,7 +70,7 @@ const ConsentForm = () => {
 
   // const [questions, setQuestions] = useState([])
   const [submissionToken, setSubmissionToken] = useState(null)
-
+  const [submissionTokenOTP, setSubmissionTokenOTP] = useState(null)
   const onChangeDatePicker = (field, date) => {
     handleInputChange(field, date ? date.format('YYYY-MM-DD') : null)
   }
@@ -102,24 +107,21 @@ const ConsentForm = () => {
   const otpRefs = useRef([])
   const [OTP, setOTP] = useState(null)
 
-  function generateOTP() {
-    return Math.floor(1000 + Math.random() * 9000)
-  }
-
   /* trạng thái gửi OTP */
   const [isSendingOtp, setIsSendingOtp] = useState(false)
   const [otpSent, setOtpSent] = useState(false)
   const [sendError, setSendError] = useState(null)
   /* --- Gửi OTP --- */
 
-  const handleSendOtp = async () => {
+  const handleSendOtp = async (tokenParam) => {
+    const tokenToUse = tokenParam || submissionTokenOTP
     const email = inputValuesPage1?.Email || ''
     if (!email) {
       setSendError(langData[lang].otpSendError)
       return
     }
 
-    // const newOtp = generateOTP() 
+    // const newOtp = generateOTP()
     // setOTP(newOtp)
 
     const title = '[E-Consent] Mã xác nhận OTP của bạn'
@@ -131,17 +133,18 @@ const ConsentForm = () => {
     setIsSendingOtp(true)
 
     try {
-      const response = await postRequestOTPService(submissionToken, email, title, content)
-      alert(response)
-      if (response.IsSuccessed) {
-        setOTP(response.OTP)
-      }
-      setIsSendingOtp(false)
-      setOtpSent(true)
+      const response = await postRequestOTPService(tokenToUse, email, title, content)
 
-      setTimeout(() => {
-        otpRefs.current?.[0]?.focus()
-      }, 100)
+      if (response.IsSuccessed) {
+        setOTP(response.ResultObj.OTPTest)
+        setIsSendingOtp(false)
+        setOtpSent(true)
+        setCurrentPage(2)
+        setResendTimer(120)
+        setTimeout(() => {
+          otpRefs.current?.[0]?.focus()
+        }, 100)
+      }
 
       ui.notiWarning(`${langData[lang].otpSendText} ${email}`)
     } catch (err) {
@@ -184,13 +187,12 @@ const ConsentForm = () => {
       return
     }
 
-    const verifyLabel = verifyType === 'otp' ? 'OTP' : verifyType === 'link' ? 'Link' : 'unknown'
+    const verifyLabel = verifyType === 'link' ? 'Link' : 'OTP'
     try {
-      // const response = await postVerifyOTPService(submissionToken, code, verifyLabel)
+      const response = await postVerifyOTPService(submissionTokenOTP, code, verifyLabel)
 
-      // if (response.IsSuccessed) {
-      //   setOTP(response.OTP)
-      // }
+      if (response.IsSuccessed) {
+      }
       setIsSendingOtp(false)
       setOtpSent(true)
 
@@ -198,17 +200,16 @@ const ConsentForm = () => {
         otpRefs.current?.[0]?.focus()
       }, 100)
 
+      if (response.ResultObj.Status == 'Verified' || code === OTP?.toString()) {
+        alert(lang === 'vi' ? 'Xác thực OTP thành công!' : 'OTP verified successfully!')
+        setCurrentPage((prev) => prev + 1)
+      } else {
+        ui.notiWarning(langData[lang].otpIncorrect)
+      }
       ui.notiWarning(`${langData[lang].otpSendText} ${email}`)
     } catch (err) {
       setIsSendingOtp(false)
       setSendError(langData[lang].otpFailed)
-    }
-
-    if (code === OTP?.toString()) {
-      alert(lang === 'vi' ? 'Xác thực OTP thành công!' : 'OTP verified successfully!')
-      setCurrentPage((prev) => prev + 1)
-    } else {
-      ui.notiWarning(langData[lang].otpIncorrect)
     }
   }
 
@@ -255,11 +256,12 @@ const ConsentForm = () => {
         Client_GUID: crypto.randomUUID()
       }
 
-      const mappedFields = fieldInfos.map((f) => ({
-        ...f,
-        ValueInput: inputValuesPage1[f.Field_Key] || ''
-      }))
-
+      const mappedFields = fieldInfos
+        .filter((f) => f.Field_Type !== 'Attachment') // loại bỏ field Attachment
+        .map((f) => ({
+          ...f,
+          ValueInput: inputValuesPage1[f.Field_Key] || ''
+        }))
       const mappedConsents = Consents.map((c) => ({
         ...c,
         Value: CheckboxValuesPage2[c.Consent_Code] || false
@@ -271,13 +273,18 @@ const ConsentForm = () => {
         FormFieldsData: mappedFields,
         FormConsentsData: mappedConsents
       }
-      // const response = await submitResultsService(payload)
-      // if (response.IsSuccessed) {
-      //   handleSendOtp()
-      //   setCurrentPage((prev) => prev + 1)
-      // }
-      handleSendOtp()
-      setCurrentPage((prev) => prev + 1)
+
+      const filesToUpload = inputValuesPage1?.CV || []
+      const response = await submitResultsService(payload, filesToUpload)
+
+      if (response.IsSuccessed) {
+        const newToken = response.ResultObj.SubmissionToken
+        setSubmissionTokenOTP(newToken)
+        handleSendOtp(newToken)
+        //setCurrentPage((prev) => prev + 1)
+      }
+      // handleSendOtp()
+      // setCurrentPage((prev) => prev + 1)
       ui.setLoading(false)
 
       ui.notiSuccess('Submit successfully')
@@ -288,12 +295,19 @@ const ConsentForm = () => {
     }
   }
 
-  // const handleInputChange = (fieldName, value) => {
-  //   setInputValuesPage1((prev) => ({
-  //     ...prev,
-  //     [fieldName]: value
-  //   }))
-  // }
+  // 🔹 useEffect để đếm ngược
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const id = setInterval(() => {
+        setResendTimer((prev) => prev - 1)
+      }, 1000)
+      setTimerId(id)
+      return () => clearInterval(id)
+    } else if (resendTimer === 0 && timerId) {
+      clearInterval(timerId)
+      setTimerId(null)
+    }
+  }, [resendTimer])
 
   const handleInputChange = (field, value) => {
     setInputValuesPage1((prev) => {
@@ -412,11 +426,7 @@ const ConsentForm = () => {
       ui.notiWarning(langData[lang].emptyPhone)
       return
     }
-    if (
-      isRequired('PhoneNumber') &&
-      inputValuesPage1.PhoneNumber &&
-      !/^[0-9]{9,15}$/.test(inputValuesPage1.PhoneNumber)
-    ) {
+    if (inputValuesPage1.PhoneNumber && !/^[0-9]{9,15}$/.test(inputValuesPage1.PhoneNumber)) {
       ui.notiWarning(langData[lang].invalidPhone)
       return
     }
@@ -512,10 +522,14 @@ const ConsentForm = () => {
                   {currentPage == 0 && (
                     <p>
                       <a href="http://localhost:5173/consentform?lang=vi&GUID=8279c4c6876b&dept=HR_ADMIN">
-                        Link param
+                        HR - full option -- demo
                       </a>
                       <br />
-                      {`${submissionToken}-> Field: ${fieldInfos.length}(reqir: ${
+                      <a href="http://localhost:5173/consentform?lang=vi&GUID=8279c4c6876c&dept=SALES">
+                        SALES - 2 filed - 1 Attachment -- Test attachment + mail
+                      </a>
+                      <br />
+                      {`-> Field: ${fieldInfos.length}(reqir: ${
                         fieldInfos.filter((f) => f.Is_Required).length
                       }) ->Consent: ${Consents.length}
                       })`}
@@ -565,11 +579,12 @@ const ConsentForm = () => {
                   )}
 
                   {currentPage == 2 && (
-                    <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
-                      { otpValues },
-                      null,
-                      2
-                    )}}`}</p>
+                    // <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
+                    //   { otpValues },
+                    //   null,
+                    //   2
+                    // )}}`}</p>
+                    <p>{` -> OTP: ${OTP} `}</p>
                   )}
 
                   <UIP_Button
@@ -969,7 +984,13 @@ const ConsentForm = () => {
 
                                   <button
                                     className="otp-edit-email-btn"
-                                    onClick={() => setCurrentPage(0)}
+                                    onClick={(e) => {
+                                      e.preventDefault()
+                                      // reset về trạng thái chưa gửi để cho user bấm Gửi lại
+                                      setOtpSent(false)
+                                      setOtpValues(['', '', '', ''])
+                                      setSendError(null)
+                                    }}
                                     type="button"
                                     style={{
                                       background: 'transparent',
@@ -1001,20 +1022,29 @@ const ConsentForm = () => {
                                     />
                                   ))}
                                 </div>
+
                                 <p className="otp-resend" style={{ marginTop: 12 }}>
                                   {langData[lang].otpResend}{' '}
-                                  <a
-                                    href="#"
-                                    className="otp-resend-link"
-                                    onClick={(e) => {
-                                      e.preventDefault()
-                                      // reset về trạng thái chưa gửi để cho user bấm Gửi lại
-                                      setOtpSent(false)
-                                      setOtpValues(['', '', '', ''])
-                                      setSendError(null)
-                                    }}>
-                                    {langData[lang].otpResendLink}
-                                  </a>
+                                  {resendTimer > 0 ? (
+                                    <span style={{ color: '#999' }}>
+                                      {langData[lang].otpResendLink}({Math.floor(resendTimer / 60)}:
+                                      {(resendTimer % 60).toString().padStart(2, '0')})
+                                    </span>
+                                  ) : (
+                                    <a
+                                      href="#"
+                                      className="otp-resend-link"
+                                      onClick={(e) => {
+                                        e.preventDefault()
+                                        setOtpSent(false)
+                                        setOtpValues(['', '', '', ''])
+                                        setSendError(null)
+                                        handleSendOtp(submissionTokenOTP)
+                                        setResendTimer(120) // ⏳ bắt đầu đếm 3 phút
+                                      }}>
+                                      {langData[lang].otpResendLink}
+                                    </a>
+                                  )}
                                 </p>
 
                                 <div className="otp-button-wrap" style={{ marginTop: 12 }}>

@@ -36,7 +36,7 @@ const UIP_TextArea = ({
         autoSize={{ minRows: 1, maxRows: 6 }}
         onChange={(e) => handleInputChange(field, e.target.value)}
         
-        maxLength={255}
+        
         tabIndex={tabIndex}
         value={value[field]}
         placeholder={langData[lang].inputPlaceholder}

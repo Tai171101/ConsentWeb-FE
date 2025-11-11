@@ -53,7 +53,7 @@ const UIP_Input = ({
               placeholder={langData[lang].inputPlaceholder}
               value={value[field]}
               tabIndex={tabIndex}
-              
+              maxLength={255}
               onInput={handleChange}></Input>
           </div>
         ) : (
@@ -61,7 +61,7 @@ const UIP_Input = ({
             placeholder={langData[lang].inputPlaceholder}
             value={value[field]}
             tabIndex={tabIndex}
-          
+          maxLength={255}
             onInput={handleChange}></Input>
         )}
        {/* {required && renderNoteNull(field)}

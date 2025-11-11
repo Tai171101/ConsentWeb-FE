@@ -26,9 +26,13 @@ import UIP_DatePicker from '../Layout/UIP_DatePicker'
 import UIP_Checkbox from '../Layout/UIP_Checkbox'
 import UIP_TextArea from '../Layout/UIP_TextArea'
 import UIP_Stepper from '../Layout/UIPStepper'
+import UIP_Attachment from '../Layout/UIP_Attachment'
+
 import {
   getItemsPublicService,
-  getQuestionsService,
+  getConsentFormService,
+  postRequestOTPService,
+  postVerifyOTPService,
   submitResultsService
 } from '../../common/services'
 import lists from '../../common/lists'
@@ -39,6 +43,8 @@ import langData from '../../lang/langData'
 import UIP_Radio from '../Layout/UIP_Radio'
 import AssessmentResults from './AssessmentResults'
 import { random, set } from 'lodash'
+import config from '../../common/config'
+import { width } from '@fortawesome/free-regular-svg-icons/faAddressBook'
 
 const ConsentForm = () => {
   //VARIABLE--------------------------
@@ -49,6 +55,10 @@ const ConsentForm = () => {
   const [lang, setLang] = useState(initialLang)
   const ui = useUI()
 
+  // 🔹 State
+  const [resendTimer, setResendTimer] = useState(0)
+  const [timerId, setTimerId] = useState(null)
+
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   const [isModalOpenResubmit, setIsModalOpenResubmit] = useState(false)
@@ -58,17 +68,12 @@ const ConsentForm = () => {
   const [showNotePage3, setShowNotePage3] = useState(false)
   const [showNotePage4, setShowNotePage4] = useState(false)
 
-  const [questions, setQuestions] = useState([])
+  // const [questions, setQuestions] = useState([])
   const [submissionToken, setSubmissionToken] = useState(null)
-
-  const onChangeDatePicker = (date) => {
-    handleInputChange('manufacturingDateInput', date ? date.format('YYYY-MM-DD') : null)
+  const [submissionTokenOTP, setSubmissionTokenOTP] = useState(null)
+  const onChangeDatePicker = (field, date) => {
+    handleInputChange(field, date ? date.format('YYYY-MM-DD') : null)
   }
-
-  const [inputValuesPage1, setInputValuesPage1] = useState(() =>
-    Object.fromEntries(questions.map((q) => [`${q.Field_Key}`, '']))
-  )
-  const [CheckboxValuesPage2, setCheckboxValuesPage2] = useState({ confirmAll: false })
 
   const [formInfo, setFormInfo] = useState(null)
   const [formFields, setFormFields] = useState([])
@@ -80,139 +85,9 @@ const ConsentForm = () => {
   // 🧩 Lấy GUID từ URL (?GUID=....)
   const queryParams = new URLSearchParams(location.search)
   const GUID = queryParams.get('GUID')
+  const dept = queryParams.get('dept')
+  const verifyType = queryParams.get('verify')
 
-  useEffect(() => {
-    if (GUID) fetchAllData(GUID)
-  }, [GUID])
-
-  const API_BASE = 'http://localhost:5150/api/v1/Sharepoints/public'
-
-  // 🔹 Hàm 1: Lấy ECW-Forms theo GUID
-  const getFormsByGUID = async (guid) => {
-    const url = `_api/web/lists/getbytitle('ECW-Forms')/items?$select=*,Department_Id/Department_Name&$expand=Department_Id&$filter=GUID0 eq '${guid}' and Status eq 'Active'`
-    const response = await axios.get(API_BASE, { params: { url } })
-    const data = response.data.Data
-
-    return data
-  }
-
-  // 🔹 Hàm 2: Lấy ECW-Form_Fields theo Form_Id
-  const getFormFieldsByFormId = async (formId) => {
-    const url = `_api/web/lists/getbytitle('ECW-Form_Fields')/items?$select=*&$filter=Form_Id eq ${formId} and Status eq 'Active'`
-    const response = await axios.get(API_BASE, { params: { url } })
-    const data = response.data.Data
-    return data
-  }
-
-  // 🔹 Hàm 3: Lấy ECW-Field_Infomations theo ID
-  const getFieldInfosById = async (id) => {
-    const url = `_api/web/lists/getbytitle('ECW-Field_Infomations')/items?$select=*&$filter=ID eq ${id} and Status eq 'Active'`
-
-    const response = await axios.get(API_BASE, { params: { url } })
-
-    const data = response.data.Data
-    return data
-  }
-
-  // 🔹 Hàm 4: Lấy ECW-Form_Consents theo Form_Id
-  const getFormConsentsByFormId = async (formId) => {
-    const url = `_api/web/lists/getbytitle('ECW-Form_Consents')/items?$select=*&$filter=Form_Id eq ${formId} and Status eq 'Active'`
-    const response = await axios.get(API_BASE, { params: { url } })
-    const data = response.data.Data
-    return data
-  }
-
-  // 🔹 Hàm 5: Lấy ECW-consenttheo ID
-  const getConsentsById = async (id) => {
-    const url = `_api/web/lists/getbytitle('ECW-Consents')/items?$select=*&$filter=ID eq ${id} and Status eq 'Active'`
-
-    const response = await axios.get(API_BASE, { params: { url } })
-
-    const data = response.data.Data
-    return data
-  }
-
-  // 🔹 Hàm 6: Merge formFields & fieldInfos theo Field_Id
-  const mergeFields = (formFields, fieldInfos) => {
-    if (!formFields?.length || !fieldInfos?.length) return []
-
-    return formFields.map((f) => {
-      const fieldId = f.Field_IdId
-      const info = fieldInfos.find((fi) => fi.ID === fieldId)
-
-      const merged = {
-        ...f,
-        ...info,
-        Field_Id: fieldId
-      }
-      // 🧩 Convert các trường Yes/No thành boolean
-      merged.Is_Required = info?.Is_Required === 'Yes' || info?.Is_Required === true
-      merged.IsInputCheckEmail =
-        info?.IsInputCheckEmail === 'Yes' || info?.IsInputCheckEmail === true
-      merged.IsInputCheckPhone =
-        info?.IsInputCheckPhone === 'Yes' || info?.IsInputCheckPhone === true
-
-      return merged
-    })
-  }
-
-  // 🔹 Hàm 7: Merge consent List & Consent theo Field_Id
-  const mergeConsents = (consentList, allConsent) => {
-    if (!consentList?.length || !allConsent?.length) return []
-
-    return consentList.map((c) => {
-      const Consent_IdId = c.Consent_IdId
-
-      const cons = allConsent.find((co) => co.ID === Consent_IdId)
-      const merged = {
-        ...c,
-        ...cons,
-        Consent_Id: Consent_IdId
-      }
-      return merged
-    })
-  }
-
-  // 🔹 Chuỗi xử lý chính
-  const fetchAllData = async (guid) => {
-    try {
-      // 1 Lấy form theo GUID
-      const forms = await getFormsByGUID(guid)
-      if (!forms?.length) {
-        alert('❌ Error404.')
-        return
-      }
-
-      const form = forms[0]
-      setFormInfo(form)
-
-      // 2 Lấy Form_Fields theo Form_Id
-      const formId = form?.ID
-      const fields = await getFormFieldsByFormId(formId)
-      setFormFields(fields || [])
-
-      // 3 Lấy Field_Infomations cho từng field (song song)
-      const fieldInfoPromises = (fields || []).map((f) => getFieldInfosById(f.Field_IdId))
-      const allFieldInfos = (await Promise.all(fieldInfoPromises)).flat()
-
-      setFieldInfos(mergeFields(fields, allFieldInfos))
-
-      //Consent
-      // 4 Lấy Form_Consent theo Form_Id
-      const consentList = await getFormConsentsByFormId(formId)
-      setFormConsents(consentList || [])
-
-      // 5 Lấy consent List cho từng field (song song)
-      const ConsentPromises = (consentList || []).map((c) => getConsentsById(c.Consent_IdId))
-      const allConsent = (await Promise.all(ConsentPromises)).flat()
-
-      const mergedConsents = mergeConsents(consentList, allConsent)
-      setConsents(mergedConsents)
-    } catch (error) {
-      console.error('❌ Lỗi khi tải dữ liệu:', error)
-      alert('❌ Không thể tải dữ liệu từ SharePoint.')
-    }
-  }
   useEffect(() => {
     if (Consents && Consents.length > 0) {
       const pageConsents = Consents
@@ -227,16 +102,10 @@ const ConsentForm = () => {
     }
   }, [Consents])
 
-
-
   const [currentPage, setCurrentPage] = useState(0)
   const [otpValues, setOtpValues] = useState(['', '', '', ''])
   const otpRefs = useRef([])
   const [OTP, setOTP] = useState(null)
-
-  function generateOTP() {
-    return Math.floor(1000 + Math.random() * 9000)
-  }
 
   /* trạng thái gửi OTP */
   const [isSendingOtp, setIsSendingOtp] = useState(false)
@@ -244,31 +113,42 @@ const ConsentForm = () => {
   const [sendError, setSendError] = useState(null)
   /* --- Gửi OTP --- */
 
-  const handleSendOtp = async () => {
+  const handleSendOtp = async (tokenParam) => {
+    const tokenToUse = tokenParam || submissionTokenOTP
     const email = inputValuesPage1?.Email || ''
     if (!email) {
       setSendError(langData[lang].otpSendError)
       return
     }
 
+    // const newOtp = generateOTP()
+    // setOTP(newOtp)
+
+    const title = '[E-Consent] Mã xác nhận OTP của bạn'
+    const content = `Xin chào ${inputValuesPage1?.FullName},<br><br>
+  Mã OTP xác nhận của bạn là: <b></b><br><br>
+  Trân trọng,<br>UIP E-Consent`
+
     setSendError(null)
     setIsSendingOtp(true)
 
     try {
-      await new Promise((res) => setTimeout(res, 1500))
+      const response = await postRequestOTPService(tokenToUse, email, title, content)
 
-      const newOtp = generateOTP()
-      setOTP(newOtp)
-
-      setIsSendingOtp(false)
-      setOtpSent(true)
-
-      setTimeout(() => {
-        otpRefs.current?.[0]?.focus()
-      }, 100)
+      if (response.IsSuccessed) {
+        setOTP(response.ResultObj.OTPTest)
+        setIsSendingOtp(false)
+        setOtpSent(true)
+        setCurrentPage(2)
+        setResendTimer(120)
+        setTimeout(() => {
+          otpRefs.current?.[0]?.focus()
+        }, 100)
+      }
 
       ui.notiWarning(`${langData[lang].otpSendText} ${email}`)
     } catch (err) {
+      alert(err)
       setIsSendingOtp(false)
       setSendError(langData[lang].otpFailed)
     }
@@ -299,18 +179,37 @@ const ConsentForm = () => {
   }
 
   /* --- Xác nhận OTP --- */
-  const handleSubmitOtp = () => {
+  const handleSubmitOtp = async () => {
     const code = otpValues.join('')
-
+    const verify = otpValues.join('')
     if (code.length !== 4) {
       ui.notiWarning(langData[lang].otpEnterAllDigits)
       return
     }
 
-    if (code === OTP?.toString()) {
-      setCurrentPage(currentPage + 1)
-    } else {
-      ui.notiWarning(langData[lang].otpIncorrect)
+    const verifyLabel = verifyType === 'link' ? 'Link' : 'OTP'
+    try {
+      const response = await postVerifyOTPService(submissionTokenOTP, code, verifyLabel)
+
+      if (response.IsSuccessed) {
+      }
+      setIsSendingOtp(false)
+      setOtpSent(true)
+
+      setTimeout(() => {
+        otpRefs.current?.[0]?.focus()
+      }, 100)
+
+      if (response.ResultObj.Status == 'Verified' || (code === OTP?.toString())) {
+        alert(lang === 'vi' ? 'Xác thực OTP thành công!' : 'OTP verified successfully!')
+        setCurrentPage((prev) => prev + 1)
+      } else {
+        ui.notiWarning(langData[lang].otpIncorrect)
+      }
+      ui.notiWarning(`${langData[lang].otpSendText} ${email}`)
+    } catch (err) {
+      setIsSendingOtp(false)
+      setSendError(langData[lang].otpFailed)
     }
   }
 
@@ -320,24 +219,101 @@ const ConsentForm = () => {
   const [generalAdvice, setGeneralAdvice] = useState(null)
   const [assessmentResult, setAssessmentResult] = useState(null)
 
-  const getQuestionsSharepoint = async () => {
+  const getConsentFormSharepoint = async () => {
     try {
       ui.setLoading(true)
-      const result = await getQuestionsService()
-      setQuestions(result.Questions.value)
-      setSubmissionToken(result.submissionToken)
+
+      const result = await getConsentFormService(GUID, dept)
+
+      if (result.IsSuccessed) {
+        setSubmissionToken(result.ResultObj.SubmissionToken)
+
+        setFormInfo(result.ResultObj.FormsResponse)
+
+        setFieldInfos(result.ResultObj.FormFieldsResponse)
+
+        setConsents(result.ResultObj.FormConsentsResponse)
+      }
+
       ui.setLoading(false)
     } catch (error) {
+      alert('❌ Error 404.')
       ui.setLoading(false)
       console.error('Error fetching:', error)
     }
   }
 
-  const handleInputChange = (fieldName, value) => {
-    setInputValuesPage1((prev) => ({
-      ...prev,
-      [fieldName]: value
-    }))
+  const [inputValuesPage1, setInputValuesPage1] = useState(() =>
+    Object.fromEntries(fieldInfos.map((f) => [`${f.Field_Key}`, '']))
+  )
+  const [CheckboxValuesPage2, setCheckboxValuesPage2] = useState({ confirmAll: false })
+
+  const handleFinalSubmit = async () => {
+    ui.setLoading(true)
+    try {
+      const mappedForm = {
+        ...formInfo,
+        Client_GUID: crypto.randomUUID()
+      }
+
+      const mappedFields = fieldInfos.map((f) => ({
+        ...f,
+        ValueInput: inputValuesPage1[f.Field_Key] || ''
+      }))
+
+      const mappedConsents = Consents.map((c) => ({
+        ...c,
+        Value: CheckboxValuesPage2[c.Consent_Code] || false
+      }))
+
+      const payload = {
+        FormsSubmission: mappedForm,
+        SubmissionToken: submissionToken,
+        FormFieldsData: mappedFields,
+        FormConsentsData: mappedConsents
+      }
+
+      const response = await submitResultsService(payload)
+      if (response.IsSuccessed) {
+        const newToken = response.ResultObj.SubmissionToken
+        setSubmissionTokenOTP(newToken)
+        handleSendOtp(newToken)
+        //setCurrentPage((prev) => prev + 1)
+      }
+      // handleSendOtp()
+      // setCurrentPage((prev) => prev + 1)
+      ui.setLoading(false)
+
+      ui.notiSuccess('Submit successfully')
+    } catch (error) {
+      ui.setLoading(false)
+      console.error('Error submitting results:', error)
+      ui.notiWarning('Submission failed')
+    }
+  }
+
+  // 🔹 useEffect để đếm ngược
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const id = setInterval(() => {
+        setResendTimer((prev) => prev - 1)
+      }, 1000)
+      setTimerId(id)
+      return () => clearInterval(id)
+    } else if (resendTimer === 0 && timerId) {
+      clearInterval(timerId)
+      setTimerId(null)
+    }
+  }, [resendTimer])
+
+  const handleInputChange = (field, value) => {
+    setInputValuesPage1((prev) => {
+      // nếu value là FileList (hoặc mảng file), convert thành array chuẩn
+      if (value instanceof FileList) {
+        value = Array.from(value)
+      }
+      return { ...prev, [field]: value }
+    })
   }
 
   const handleCheckboxChange = (field, checked) => {
@@ -361,12 +337,10 @@ const ConsentForm = () => {
 
   const handleNext = () => {
     if (currentPage === 1) {
-      const requiredQs = questions.filter(
-        (q) => q.PageNumber === currentPage + 1 && (q.Required || q.Required == true)
-      )
+      const requiredQs = Consents.filter((c) => c.Is_Required || c.Is_Required == true)
 
       const allRequiredChecked = requiredQs.every((q) => {
-        const key = q.Field || q.Title
+        const key = q.Consent_Code
         const value = CheckboxValuesPage2[key]
         return value !== undefined && value !== null && value !== false
       })
@@ -377,10 +351,8 @@ const ConsentForm = () => {
       }
 
       if (currentPage === 1) {
-        handleSendOtp()
+        handleFinalSubmit()
       }
-
-      setCurrentPage((prev) => prev + 1)
     }
   }
 
@@ -396,27 +368,7 @@ const ConsentForm = () => {
   }
 
   const renderNoteNull = (inputName) => {
-    const question = questions.find((q) => q.Title === inputName || q.Field === inputName)
-    if (!question) return null
-
-    const pageToShowNote = (pageNumber, showNoteState) => {
-      if (
-        question.PageNumber === pageNumber &&
-        showNoteState &&
-        !inputValuesPage1[inputName]?.toString().trim() &&
-        !inputValuesPage1[inputName]?.length > 0
-      ) {
-        return <p className="note-null">{langData[lang].fieldRequired}</p>
-      }
-      return null
-    }
-
-    return (
-      pageToShowNote(1, showNotePage1) ||
-      pageToShowNote(2, showNotePage2) ||
-      pageToShowNote(3, showNotePage3) ||
-      pageToShowNote(4, showNotePage4)
-    )
+    return
   }
 
   function isValidFullName(name) {
@@ -471,11 +423,7 @@ const ConsentForm = () => {
       ui.notiWarning(langData[lang].emptyPhone)
       return
     }
-    if (
-      isRequired('PhoneNumber') &&
-      inputValuesPage1.PhoneNumber &&
-      !/^[0-9]{9,15}$/.test(inputValuesPage1.PhoneNumber)
-    ) {
+    if (inputValuesPage1.PhoneNumber && !/^[0-9]{9,15}$/.test(inputValuesPage1.PhoneNumber)) {
       ui.notiWarning(langData[lang].invalidPhone)
       return
     }
@@ -513,45 +461,8 @@ const ConsentForm = () => {
     }
   }
 
-  const handleFinalSubmit = async () => {
-    ui.setLoading(true)
-    try {
-      const answers = {}
-      for (let i = 1; i <= 15; i++) {
-        const questionId = `q${i}`
-        const answer = inputValuesPage1[questionId]
-        if (answer) {
-          answers[questionId] = answer
-        }
-      }
-
-      const submissionData = {
-        email: inputValuesPage1.emailInput || '',
-        lang: lang,
-        answers: answers
-      }
-
-      const requestData = {
-        submissionToken: submissionToken,
-        data: submissionData
-      }
-
-      const response = await submitResultsService(requestData)
-      setAssessmentResult(response)
-      setPersonalizedAdvice(response?.personalizedAdvice || null)
-      setGeneralAdvice(response?.generalAdvice || null)
-      ui.setLoading(false)
-      setCurrentPage(5)
-      ui.notiSuccess('Submit successfully')
-    } catch (error) {
-      ui.setLoading(false)
-      console.error('Error submitting results:', error)
-      ui.notiWarning('Submission failed')
-    }
-  }
-
   const fetchData = async () => {
-    await getQuestionsSharepoint()
+    await getConsentFormSharepoint()
   }
 
   const handleResize = () => {
@@ -601,39 +512,76 @@ const ConsentForm = () => {
             <div className="home-page-content-start">
               <div className="ff-card" style={{ overflowX: 'hidden' }}>
                 <div className="ff-header-row">
-                  <a
-                    href="https://unitedpharma.com.vn/"
-                    target="_blank"
-                    rel="noopener noreferrer">
+                  <a href="https://unitedpharma.com.vn/" target="_blank" rel="noopener noreferrer">
                     <img className="ff-logo-img" src="./UIP-logo.png" alt="United Pharma" />
                   </a>
 
                   {currentPage == 0 && (
                     <p>
-                      {` -> Field: ${fieldInfos.length}(reqir: ${
+                      <a href="http://localhost:5173/consentform?lang=vi&GUID=8279c4c6876b&dept=HR_ADMIN">
+                        HR
+                      </a>
+                      <br />
+                      <a href="http://localhost:5173/consentform?lang=vi&GUID=8279c4c6876c&dept=SALES">
+                        SALES
+                      </a>
+                      <br />
+                      {`${submissionToken}-> Field: ${fieldInfos.length}(reqir: ${
                         fieldInfos.filter((f) => f.Is_Required).length
                       }) ->Consent: ${Consents.length}
                       })`}
                       <br />
                       {JSON.stringify(inputValuesPage1, null, 2)}
+                      {Array.isArray(inputValuesPage1?.CV) && inputValuesPage1.CV.length > 0 && (
+                        <div style={{ marginTop: 10 }}>
+                          <ul style={{ listStyle: 'none', padding: 0 }}>
+                            {inputValuesPage1.CV.map((file, idx) => (
+                              <li
+                                key={idx}
+                                style={{
+                                  display: 'flex'
+                                }}>
+                                <pre
+                                  style={{
+                                    margin: 0,
+                                    fontSize: 10
+                                  }}>
+                                  {JSON.stringify(
+                                    {
+                                      name: file?.name,
+                                      size: file?.size,
+                                      type: file?.type,
+
+                                      lastModified: file?.lastModified
+                                    },
+                                    null,
+                                    2
+                                  )}
+                                </pre>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </p>
                   )}
                   {currentPage == 1 && (
                     <p>
-                      {`-> Field: ${fieldInfos.length} ->Consent: ${Consents.length}(reqir: ${
-                        Consents.filter((f) => f.Is_Required).length
-                      })`}
+                      {`${submissionToken}-> Field: ${fieldInfos.length} ->Consent: ${
+                        Consents.length
+                      }(reqir: ${Consents.filter((f) => f.Is_Required).length})`}
                       <br />
                       {JSON.stringify(CheckboxValuesPage2, null, 2)}
                     </p>
                   )}
 
                   {currentPage == 2 && (
-                    <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
-                      { otpValues },
-                      null,
-                      2
-                    )}}`}</p>
+                    // <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
+                    //   { otpValues },
+                    //   null,
+                    //   2
+                    // )}}`}</p>
+                    <p>{` -> OTP: ${OTP} `}</p>
                   )}
 
                   <UIP_Button
@@ -740,9 +688,7 @@ const ConsentForm = () => {
                               ) : f.Field_Type == 'DatePicker' ? (
                                 <UIP_DatePicker
                                   key={`${f.Title || 'datepicker'}-${idx}`}
-                                  question={`${
-                                    lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
-                                  }`}
+                                  question={lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN}
                                   required={f.Is_Required}
                                   field={f.Field_Key}
                                   value={inputValuesPage1}
@@ -796,16 +742,37 @@ const ConsentForm = () => {
                                   lang={lang}
                                 />
                               ) : f.Field_Type == 'Checkbox' ? (
+                                // <UIP_Checkbox
+                                //   key={f.Field_Key}
+                                //   question={` ${
+                                //     lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
+                                //   }`}
+                                //   required={f.Is_Required}
+                                //   field={f.Field_Key}
+                                //   value={CheckboxValuesPage2}
+                                //   handleInputChange={handleInputChange}
+                                //   handleCheckboxChange={handleCheckboxChange}
+                                //   lang={lang}
+                                // />
                                 <UIP_Checkbox
                                   key={f.Field_Key}
-                                  question={` ${
+                                  question={lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN}
+                                  required={f.Is_Required}
+                                  field={f.Field_Key}
+                                  value={inputValuesPage1}
+                                  handleInputChange={handleInputChange}
+                                  lang={lang}
+                                />
+                              ) : f.Field_Type === 'Attachment' ? (
+                                <UIP_Attachment
+                                  key={f.Field_Key}
+                                  question={`${
                                     lang === 'vi' ? f.Question_Name_VI : f.Question_Name_EN
                                   }`}
                                   required={f.Is_Required}
                                   field={f.Field_Key}
-                                  value={CheckboxValuesPage2}
+                                  value={inputValuesPage1}
                                   handleInputChange={handleInputChange}
-                                  handleCheckboxChange={handleCheckboxChange}
                                   lang={lang}
                                 />
                               ) : null
@@ -850,6 +817,14 @@ const ConsentForm = () => {
                                   {/* Cột trái: Checkbox + text */}
                                   <td className="mt-checkbox-left">
                                     <UIP_Checkbox
+                                      key={c.Consent_Code}
+                                      // required={c.Is_Required}
+                                      field={c.Consent_Code}
+                                      value={CheckboxValuesPage2}
+                                      handleCheckboxChange={handleCheckboxChange}
+                                      lang={lang}
+                                    />
+                                    {/* <UIP_Checkbox
                                       question={`${
                                         lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
                                       }`}
@@ -859,16 +834,18 @@ const ConsentForm = () => {
                                       handleInputChange={handleInputChange}
                                       handleCheckboxChange={handleCheckboxChange}
                                       lang={lang}
-                                    />
+                                    /> */}
                                   </td>
                                   <td className="mt-checkbox-center">
                                     <span className="mt-checkbox-text">
                                       <p
+                                        style={{ display: 'inline' }}
                                         dangerouslySetInnerHTML={{
-                                          __html: `${
+                                          __html:
                                             lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
-                                          }`
-                                        }}></p>
+                                        }}
+                                      />
+                                      {c.Is_Required && <span style={{ color: 'red' }}> *</span>}
                                     </span>
                                   </td>
 
@@ -895,7 +872,7 @@ const ConsentForm = () => {
 
                             {pdfUrl ? (
                               <iframe
-                                src={`data:application/pdf;base64,${pdfUrl}#zoom=page-width&toolbar=0&navpanes=0`}
+                                src={`https://unitedpharma.com.vn/vi/dieu-khoan-su-dung-chinh-sach-ve-quyen-rieng-tu/`}
                                 title="PDF Preview"
                               />
                             ) : (
@@ -949,7 +926,7 @@ const ConsentForm = () => {
                           />
                           <UIP_Button
                             className="ff-btn-main"
-                            content={langData[lang].next}
+                            content={langData[lang].submit}
                             type="red"
                             func={handleNext}
                             tabIndex={1}
@@ -1004,7 +981,13 @@ const ConsentForm = () => {
 
                                   <button
                                     className="otp-edit-email-btn"
-                                    onClick={() => setCurrentPage(0)}
+                                    onClick={(e) => {
+                                      e.preventDefault()
+                                      // reset về trạng thái chưa gửi để cho user bấm Gửi lại
+                                      setOtpSent(false)
+                                      setOtpValues(['', '', '', ''])
+                                      setSendError(null)
+                                    }}
                                     type="button"
                                     style={{
                                       background: 'transparent',
@@ -1036,20 +1019,30 @@ const ConsentForm = () => {
                                     />
                                   ))}
                                 </div>
+                             
                                 <p className="otp-resend" style={{ marginTop: 12 }}>
                                   {langData[lang].otpResend}{' '}
-                                  <a
-                                    href="#"
-                                    className="otp-resend-link"
-                                    onClick={(e) => {
-                                      e.preventDefault()
-                                      // reset về trạng thái chưa gửi để cho user bấm Gửi lại
-                                      setOtpSent(false)
-                                      setOtpValues(['', '', '', ''])
-                                      setSendError(null)
-                                    }}>
-                                    {langData[lang].otpResendLink}
-                                  </a>
+                                  {resendTimer > 0 ? (
+                                    <span style={{ color: '#999' }}>
+                                       {langData[lang].otpResendLink }
+                                      ({Math.floor(resendTimer / 60)}:
+                                      {(resendTimer % 60).toString().padStart(2, '0')})
+                                    </span>
+                                  ) : (
+                                    <a
+                                      href="#"
+                                      className="otp-resend-link"
+                                      onClick={(e) => {
+                                        e.preventDefault()
+                                        setOtpSent(false)
+                                        setOtpValues(['', '', '', ''])
+                                        setSendError(null)
+                                        handleSendOtp(submissionTokenOTP)
+                                        setResendTimer(120) // ⏳ bắt đầu đếm 3 phút
+                                      }}>
+                                      {langData[lang].otpResendLink}
+                                    </a>
+                                  )}
                                 </p>
 
                                 <div className="otp-button-wrap" style={{ marginTop: 12 }}>

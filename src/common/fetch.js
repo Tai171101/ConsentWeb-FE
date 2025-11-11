@@ -33,14 +33,23 @@ export const fetchAuth = async ({
   token,
   url,
   params,
-  headers,
-  method,
+  headers = {},
+  method = 'GET',
   data,
   ...options
 }) => {
   try {
-    // console.time(url)
     const tokenKey = token || localStorage.getItem('accessToken')
+
+    const finalHeaders = {
+      Authorization: `Bearer ${tokenKey}`,
+      ...headers
+    }
+
+    // ⚠️ Nếu data là FormData → KHÔNG set Content-Type, axios sẽ tự thêm boundary
+    if (!(data instanceof FormData)) {
+      finalHeaders['Content-Type'] = 'application/json'
+    }
 
     const res = await axios({
       url,
@@ -48,15 +57,10 @@ export const fetchAuth = async ({
       method,
       data,
       timeout: config.TIMEOUT,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${tokenKey}`,
-        ...headers
-      },
+      headers: finalHeaders,
       ...options
     })
 
-    // console.timeEnd(url)
     return res.data
   } catch (error) {
     if (handleError(error) === '"401"') {
@@ -70,6 +74,7 @@ export const fetchAuth = async ({
     }
   }
 }
+
 
 export const fetchAxios = async ({ url, headers, method, data, ...options }) => {
   // console.time(url)
