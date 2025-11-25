@@ -15,7 +15,6 @@
 }
 
 
-
 .fb-button-white {
   color: black;
   background-color: white;
@@ -611,7 +610,7 @@ body {
     padding-right: 15%;
     padding-bottom: 50px;
     z-index: 1;
-    background-image: url('./background-FV.jpg');
+  //  background-image: url('./background-FV.jpg');
     background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;
@@ -1339,6 +1338,119 @@ body {
     padding: 5px 8px;
   }
 }
+/* MOBILE: Chỉ đưa nút xuống dưới, giữ checkbox + text ngang hàng */
+@media (max-width: 768px) {
+  .mt-checkbox-table tr {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    grid-template-areas:
+      "check text"
+      "button button";
+    row-gap: 6px;
+    column-gap: 8px;
+  }
+
+  .mt-checkbox-left {
+    grid-area: check;
+    text-align: left;
+    width: auto;
+  }
+
+  .mt-checkbox-center {
+    grid-area: text;
+    text-align: left;
+    width: 100%;
+  }
+
+  .mt-checkbox-right {
+    grid-area: button;
+    text-align: left;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .fb-button-checkbox {
+    padding: 6px 14px;
+  }
+}
+
+.mt-checkbox-button-row {
+  display: none;
+}
+
+.mt-checkbox-empty {
+  width: 20%;  /* giữ đúng layout desktop */
+}
+@media (max-width: 768px) {
+
+  /* Hàng button hiện lại */
+  .mt-checkbox-button-row {
+    display: table-row;
+  }
+
+  /* Ẩn cột trống */
+  .mt-checkbox-empty {
+    display: none;
+  }
+
+  /* Button full width + thẳng hàng với text */
+  .mt-checkbox-button-wrapper {
+    padding-top: 6px;
+    text-align: left !important;
+    padding-left: 36px; /* để thẳng hàng với text (36px = checkbox width + gap) */
+  }
+
+  .fb-button-checkbox {
+    width: auto;
+    padding: 6px 14px;
+  }
+}
+
+
+/* MOBILE: Chỉ đưa nút xuống dưới, giữ checkbox + text ngang hàng */
+@media (max-width: 768px) {
+  .mt-checkbox-table tr {
+    display: grid;
+    grid-template-columns: 28px 1fr; /* checkbox + text */
+    grid-template-areas:
+      "check text"
+      "button button"; /* button chiếm 100% bên dưới */
+    row-gap: 6px;
+    column-gap: 8px;
+  }
+
+  .mt-checkbox-left {
+    grid-area: check;
+    width: auto !important;
+    text-align: left !important;
+    padding-left: 0 !important;
+  }
+
+  .mt-checkbox-center {
+    grid-area: text;
+    width: 100% !important;
+    text-align: left !important;
+    padding-left: 0 !important;
+  }
+
+  .mt-checkbox-right {
+    grid-area: button;
+    width: 100% !important;
+    text-align: left !important; /* căn trái thẳng text */
+    margin-top: 4px;
+    padding-left: 0 !important;
+  }
+
+  .spacer-col {
+   display: inline;
+   padding-inline: 24px;
+  }
+  .fb-button-checkbox {
+    width: auto;
+    padding: 6px 14px;
+  }
+}
+
 
 //================================
 .pdf-dialog {
@@ -1609,6 +1721,52 @@ body {
 }
 
 //================================
+
+.withdraw-container {
+  padding: 20px;
+  margin: auto;
+}
+
+.withdraw-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #153e76;
+  margin-bottom: 16px;
+}
+
+.withdraw-intro {
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+
+.withdraw-section {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background: #f2f7fc;
+  border-radius: 8px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.withdraw-btn {
+  width: 100%;
+  padding: 12px;
+  background: #153e76;
+  color: white;
+  border-radius: 6px;
+  font-size: 16px;
+  border: none;
+}
+
+
+//================================
+
+
+
 .fvh-page-success {
   text-align: center;
   padding: 40px 20px;

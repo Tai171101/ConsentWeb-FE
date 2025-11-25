@@ -41,7 +41,6 @@ import eng_flag from '../../../public/eng_flag.png'
 import vi_flag from '../../../public/vi_flag.png'
 import langData from '../../lang/langData'
 import UIP_Radio from '../Layout/UIP_Radio'
-import AssessmentResults from './AssessmentResults'
 import { random, set } from 'lodash'
 import config from '../../common/config'
 import { width } from '@fortawesome/free-regular-svg-icons/faAddressBook'
@@ -67,6 +66,7 @@ const ConsentForm = () => {
   const [showNotePage2, setShowNotePage2] = useState(false)
   const [showNotePage3, setShowNotePage3] = useState(false)
   const [showNotePage4, setShowNotePage4] = useState(false)
+  const [consentDetailHtml, setConsentDetailHtml] = useState('')
 
   // const [questions, setQuestions] = useState([])
   const [submissionToken, setSubmissionToken] = useState(null)
@@ -84,7 +84,7 @@ const ConsentForm = () => {
 
   // 🧩 Lấy GUID từ URL (?GUID=....)
   const queryParams = new URLSearchParams(location.search)
-  const GUID = queryParams.get('GUID')
+  const GUID = queryParams.get('guid')
   const dept = queryParams.get('dept')
   const verifyType = queryParams.get('verify')
 
@@ -124,10 +124,8 @@ const ConsentForm = () => {
     // const newOtp = generateOTP()
     // setOTP(newOtp)
 
-    const title = '[E-Consent] Mã xác nhận OTP của bạn'
-    const content = `Xin chào ${inputValuesPage1?.FullName},<br><br>
-  Mã OTP xác nhận của bạn là: <b></b><br><br>
-  Trân trọng,<br>UIP E-Consent`
+    const title = '[E-Consent] '
+    const content = `Xin chào`
 
     setSendError(null)
     setIsSendingOtp(true)
@@ -140,7 +138,7 @@ const ConsentForm = () => {
         setIsSendingOtp(false)
         setOtpSent(true)
         setCurrentPage(2)
-        setResendTimer(120)
+        setResendTimer(10)
         setTimeout(() => {
           otpRefs.current?.[0]?.focus()
         }, 100)
@@ -188,28 +186,69 @@ const ConsentForm = () => {
     }
 
     const verifyLabel = verifyType === 'link' ? 'Link' : 'OTP'
+
     try {
       const response = await postVerifyOTPService(submissionTokenOTP, code, verifyLabel)
 
       if (response.IsSuccessed) {
-      }
-      setIsSendingOtp(false)
-      setOtpSent(true)
+        setIsSendingOtp(false)
+        setOtpSent(true)
 
-      setTimeout(() => {
-        otpRefs.current?.[0]?.focus()
-      }, 100)
+        setTimeout(() => {
+          otpRefs.current?.[0]?.focus()
+        }, 100)
 
-      if (response.ResultObj.Status == 'Verified' || code === OTP?.toString()) {
-        alert(lang === 'vi' ? 'Xác thực OTP thành công!' : 'OTP verified successfully!')
-        setCurrentPage((prev) => prev + 1)
+        if (response.ResultObj.Status === 'Verified' || code === OTP?.toString()) {
+          ui.notiSuccess(langData[lang].otpVerified)
+
+          setCurrentPage((prev) => prev + 1)
+        } else {
+          ui.notiWarning(langData[lang].otpIncorrect)
+        }
       } else {
-        ui.notiWarning(langData[lang].otpIncorrect)
+        ui.notiWarning(response.Message || langData[lang].otpFailed)
+        setIsSendingOtp(false)
       }
-      ui.notiWarning(`${langData[lang].otpSendText} ${email}`)
     } catch (err) {
       setIsSendingOtp(false)
-      setSendError(langData[lang].otpFailed)
+
+      // 🔹 Trường hợp Axios lỗi
+      if (err.response) {
+        const status = err.response.status
+        const message = err.response.data?.Message || err.response.data?.title || ''
+
+        switch (status) {
+          case 400:
+            ui.notiWarning(`❌ Bad Request (400): ${message || 'Invalid input.'}`)
+            break
+          case 401:
+            ui.notiWarning(`⚠️ Unauthorized (401): Token không hợp lệ hoặc đã hết hạn.`)
+            break
+          case 403:
+            ui.notiWarning(`🚫 Forbidden (403): Không có quyền truy cập.`)
+            break
+          case 404:
+            ui.notiWarning(`🔍 Not Found (404): API hoặc dữ liệu không tồn tại.`)
+            break
+          case 429:
+            ui.notiWarning(`⏳ Quá nhiều yêu cầu (429): Vui lòng thử lại sau.`)
+            break
+          case 500:
+            ui.notiWarning(`💥 Server error (500): Lỗi hệ thống nội bộ.`)
+            break
+          default:
+            ui.notiWarning(`❗ Lỗi ${status}: ${message || 'Unknown error.'}`)
+            break
+        }
+      } else if (err.request) {
+        // 🔹 Không có phản hồi từ server
+        ui.notiWarning(`⚠️ Không nhận được phản hồi từ server. Vui lòng kiểm tra kết nối.`)
+      } else {
+        // 🔹 Lỗi khác (VD: lỗi JS)
+        ui.notiWarning(`❌ Lỗi không xác định: ${err.message}`)
+      }
+
+      console.error('Error verifying OTP:', err)
     }
   }
 
@@ -227,19 +266,50 @@ const ConsentForm = () => {
 
       if (result.IsSuccessed) {
         setSubmissionToken(result.ResultObj.SubmissionToken)
-
         setFormInfo(result.ResultObj.FormsResponse)
-
         setFieldInfos(result.ResultObj.FormFieldsResponse)
-
         setConsents(result.ResultObj.FormConsentsResponse)
+      } else {
+        ui.notiWarning(result.Message || '⚠️ Không thể tải biểu mẫu.')
+      }
+    } catch (err) {
+      // 🔹 Bắt lỗi HTTP từ Axios/fetchAuth
+      if (err.response) {
+        const status = err.response.status
+        const message = err.response.data?.Message || err.response.data?.title || ''
+
+        switch (status) {
+          case 400:
+            ui.notiWarning(`❌ Bad Request (400): ${message || 'Dữ liệu gửi lên không hợp lệ.'}`)
+            break
+          case 401:
+            ui.notiWarning(`⚠️ Unauthorized (401): Phiên đăng nhập hết hạn hoặc không hợp lệ.`)
+            break
+          case 403:
+            ui.notiWarning(`🚫 Forbidden (403): Bạn không có quyền truy cập biểu mẫu này.`)
+            break
+          case 404:
+            ui.notiWarning(`🔍 Not Found (404): Không tìm thấy biểu mẫu hoặc đường dẫn sai.`)
+            break
+          case 429:
+            ui.notiWarning(`⏳ Quá nhiều yêu cầu (429): Vui lòng thử lại sau vài phút.`)
+            break
+          case 500:
+            ui.notiWarning(`💥 Server Error (500): Lỗi máy chủ nội bộ.`)
+            break
+          default:
+            ui.notiWarning(`❗ Lỗi ${status}: ${message || 'Không xác định.'}`)
+            break
+        }
+      } else if (err.request) {
+        ui.notiWarning('⚠️ Không nhận được phản hồi từ máy chủ. Kiểm tra kết nối mạng.')
+      } else {
+        ui.notiWarning(`❌ Lỗi không xác định: ${err.message}`)
       }
 
+      console.error('Error fetching form:', err)
+    } finally {
       ui.setLoading(false)
-    } catch (error) {
-      alert('❌ Error 404.')
-      ui.setLoading(false)
-      console.error('Error fetching:', error)
     }
   }
 
@@ -251,47 +321,103 @@ const ConsentForm = () => {
   const handleFinalSubmit = async () => {
     ui.setLoading(true)
     try {
+      // 🔹 1. Tạo GUID duy nhất cho submission
       const mappedForm = {
         ...formInfo,
-        Client_GUID: crypto.randomUUID()
+        Client_GUID: crypto.randomUUID(),
+        Language: lang
       }
 
+      // 🔹 2. Lọc bỏ field "Attachment" khỏi danh sách fields
       const mappedFields = fieldInfos
-        .filter((f) => f.Field_Type !== 'Attachment') // loại bỏ field Attachment
-        .map((f) => ({
-          ...f,
-          ValueInput: inputValuesPage1[f.Field_Key] || ''
-        }))
+        .filter((f) => f.Field_Type !== 'Attachment')
+        .map((f) => {
+          // Lấy raw input từ UI
+          const rawValue = inputValuesPage1[f.Field_Key]
+
+          // Nếu field là checkbox → đổi true/false thành Yes/No
+          const formattedValue =
+            f.Field_Type === 'Checkbox' ? (rawValue ? 'Yes' : 'No') : rawValue || ''
+
+          return {
+            ...f,
+            ValueInput: formattedValue
+          }
+        })
+
+      // 🔹 3. Mapping các consents
       const mappedConsents = Consents.map((c) => ({
         ...c,
         Value: CheckboxValuesPage2[c.Consent_Code] || false
       }))
 
+      // 🔹 4. Chuẩn bị payload JSON
       const payload = {
+        Languague: lang,
         FormsSubmission: mappedForm,
         SubmissionToken: submissionToken,
         FormFieldsData: mappedFields,
         FormConsentsData: mappedConsents
       }
 
+      // 🔹 5. Lấy file upload (nếu có)
       const filesToUpload = inputValuesPage1?.CV || []
+      console.log('📎 Files to upload:', filesToUpload)
+
+      // 🔹 6. Gọi API submit
       const response = await submitResultsService(payload, filesToUpload)
 
-      if (response.IsSuccessed) {
+      if (response?.IsSuccessed) {
         const newToken = response.ResultObj.SubmissionToken
         setSubmissionTokenOTP(newToken)
         handleSendOtp(newToken)
-        //setCurrentPage((prev) => prev + 1)
+        ui.notiSuccess('Submit successfully')
+      } else {
+        ui.notiWarning(response?.Message || '❌ Submit failed from server.')
       }
-      // handleSendOtp()
-      // setCurrentPage((prev) => prev + 1)
-      ui.setLoading(false)
-
-      ui.notiSuccess('Submit successfully')
     } catch (error) {
-      ui.setLoading(false)
       console.error('Error submitting results:', error)
-      ui.notiWarning('Submission failed')
+
+      // 🔹 7. Xử lý lỗi chi tiết theo HTTP status
+      if (error.response) {
+        const status = error.response.status
+        const message = error.response.data?.Message || error.response.data?.title || ''
+
+        switch (status) {
+          case 400:
+            ui.notiWarning(`❌ Bad Request (400): ${message || 'Invalid input data.'}`)
+            break
+          case 401:
+            ui.notiWarning('⚠️ Unauthorized (401): Session expired or invalid token.')
+            break
+          case 403:
+            ui.notiWarning('🚫 Forbidden (403): You do not have permission to perform this action.')
+            break
+          case 404:
+            ui.notiWarning('🔍 Not Found (404): API endpoint not found.')
+            break
+          case 415:
+            ui.notiWarning(
+              '📄 Unsupported Media Type (415): Check Content-Type or FormData format.'
+            )
+            break
+          case 429:
+            ui.notiWarning('⏳ Too Many Requests (429): Please wait a moment before retrying.')
+            break
+          case 500:
+            ui.notiWarning('💥 Server Error (500): Internal error occurred.')
+            break
+          default:
+            ui.notiWarning(`❗ Error ${status}: ${message || 'Unknown error occurred.'}`)
+            break
+        }
+      } else if (error.request) {
+        ui.notiWarning('⚠️ No response from server. Please check your network connection.')
+      } else {
+        ui.notiWarning(`❌ Unexpected Error: ${error.message}`)
+      }
+    } finally {
+      ui.setLoading(false)
     }
   }
 
@@ -361,9 +487,14 @@ const ConsentForm = () => {
 
   const [pdfUrl, setPdfUrl] = useState(null)
 
-  const handleOpenPDF = (url) => {
-    setPdfUrl(url)
-    document.getElementById('pdfDialog').showModal()
+  const handleOpenPDF = (consent) => {
+    if (!consent) return
+    // setConsentDetailHtml(lang === 'vi' ? consent.ViewDetails_VI : consent.ViewDetails_EN)
+    setConsentDetailHtml(
+      '<div class="ExternalClassACBFCDF2A1784DBC98735DD6B245548E"><div style="font-family&#58;Calibri, Arial, Helvetica, sans-serif;font-size&#58;11pt;color&#58;rgb(50, 49, 48);background-color&#58;transparent;"><br></div><p><strong>Dữ Liệu Cá Nhân</strong></p><p><strong>1. Mục đích và phạm vi xử lý dữ liệu</strong><br><br>Tôi hiểu và đồng ý rằng Công ty TNHH United International Pharma (UIP) có thể thu thập, lưu trữ, xử lý và sử dụng Dữ liệu Cá nhân của tôi cho các mục đích hợp pháp của Công ty, bao gồm nhưng không giới hạn ở Mục Tuyển dụng.</p><p><strong>2. Cam kết của Công ty</strong><br><br>Công ty TNHH United International Pharma cam kết&#58;</p><ul><li><p>Bảo mật tuyệt đối Dữ liệu Cá nhân của tôi;</p></li><li><p>Chỉ sử dụng dữ liệu cho các mục đích đã được thông báo;</p></li><li><p>Không chia sẻ hoặc tiết lộ cho bên thứ ba nếu không có sự đồng ý của tôi, trừ trường hợp pháp luật yêu cầu.</p></li></ul><p><strong>3. Quyền của Chủ thể Dữ liệu</strong><br><br>Tôi có quyền&#58;</p><ul><li><p>Rút lại sự đồng ý hoặc yêu cầu hạn chế việc xử lý dữ liệu bằng văn bản hoặc điện tử theo hướng dẫn tại Chính Sách Bảo Vệ Dữ Liệu Cá Nhân của Công ty (tại <a rel="noopener">www.unitedpharma.com.vn<span></span></a>).</p></li></ul><p><strong>4. Hiệu lực cam kết</strong><br><br>Cam kết này có hiệu lực kể từ ngày ký và sẽ được duy trì cho đến khi tôi gửi văn bản yêu cầu chấm dứt hoặc theo quy định của pháp luật.</p></div>'
+    )
+    const dialog = document.getElementById('pdfDialog')
+    if (dialog) dialog.showModal()
   }
 
   const handleClosePDF = () => {
@@ -380,7 +511,6 @@ const ConsentForm = () => {
     const trimmed = name.trim()
 
     const words = trimmed.split(/\s+/)
-    if (words.length < 2) return false
 
     if (words.some((word) => word.length < 2)) return false
 
@@ -518,14 +648,14 @@ const ConsentForm = () => {
                   <a href="https://unitedpharma.com.vn/" target="_blank" rel="noopener noreferrer">
                     <img className="ff-logo-img" src="./UIP-logo.png" alt="United Pharma" />
                   </a>
-
+{/* 
                   {currentPage == 0 && (
                     <p>
-                      <a href="http://localhost:5173/consentform?lang=vi&GUID=8279c4c6876b&dept=HR_ADMIN">
+                      <a href="http://localhost:5173/consentform?lang=vi&guid=8279c4c6876b&dept=HR_ADMIN">
                         HR - full option -- demo
                       </a>
                       <br />
-                      <a href="http://localhost:5173/consentform?lang=vi&GUID=8279c4c6876c&dept=SALES">
+                      <a href="http://localhost:5173/consentform?lang=vi&guid=8279c4c6876c&dept=SALES">
                         SALES - 2 filed - 1 Attachment -- Test attachment + mail
                       </a>
                       <br />
@@ -576,23 +706,22 @@ const ConsentForm = () => {
                       <br />
                       {JSON.stringify(CheckboxValuesPage2, null, 2)}
                     </p>
-                  )}
+                  )} */}
 
                   {currentPage == 2 && (
-                    // <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
-                    //   { otpValues },
-                    //   null,
-                    //   2
-                    // )}}`}</p>
-                    <p>{` -> OTP: ${OTP} `}</p>
+                    <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
+                      { otpValues },
+                      null,
+                      2
+                    )}}`}</p>
                   )}
 
-                  <UIP_Button
+                  {/* <UIP_Button
                     content={`Back`}
                     type="red"
                     func={handleChangePage(currentPage - 1)}
                     tabIndex={7}
-                  />
+                  /> */}
 
                   <Select
                     value={lang}
@@ -810,60 +939,45 @@ const ConsentForm = () => {
                     </div>
                     <div className="home-page-content-start-screen-title">
                       <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
-                        {Consents
-                          // .filter((c) => (c.Status = 'Active'))
-                          .sort((a, b) => a.Consent_No - b.Consent_No)
-                          .map((c, idx) => (
-                            <table className="mt-checkbox-table" key={c.Consent_Code}>
-                              <tbody>
-                                <tr>
-                                  {/* Cột trái: Checkbox + text */}
-                                  <td className="mt-checkbox-left">
-                                    <UIP_Checkbox
-                                      key={c.Consent_Code}
-                                      // required={c.Is_Required}
-                                      field={c.Consent_Code}
-                                      value={CheckboxValuesPage2}
-                                      handleCheckboxChange={handleCheckboxChange}
-                                      lang={lang}
-                                    />
-                                    {/* <UIP_Checkbox
-                                      question={`${
-                                        lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
-                                      }`}
-                                      required={c.Is_Required}
-                                      field={c.Consent_Code}
-                                      value={CheckboxValuesPage2}
-                                      handleInputChange={handleInputChange}
-                                      handleCheckboxChange={handleCheckboxChange}
-                                      lang={lang}
-                                    /> */}
-                                  </td>
-                                  <td className="mt-checkbox-center">
-                                    <span className="mt-checkbox-text">
-                                      <p
-                                        style={{ display: 'inline' }}
-                                        dangerouslySetInnerHTML={{
-                                          __html:
-                                            lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
-                                        }}
-                                      />
-                                      {c.Is_Required && <span style={{ color: 'red' }}> *</span>}
-                                    </span>
-                                  </td>
+                        {Consents.sort((a, b) => a.Consent_No - b.Consent_No).map((c) => (
+                          <table className="mt-checkbox-table" key={c.Consent_Code}>
+                            <tbody>
+                              <tr>
+                                <td className="mt-checkbox-left">
+                                  <UIP_Checkbox
+                                    field={c.Consent_Code}
+                                    value={CheckboxValuesPage2}
+                                    handleCheckboxChange={handleCheckboxChange}
+                                    lang={lang}
+                                  />
+                                </td>
 
-                                  <td className="mt-checkbox-right">
-                                    <UIP_Button
-                                      className="fb-button-checkbox"
-                                      content={langData[lang].details}
-                                      type="checkbox"
-                                      func={() => handleOpenPDF('')}
+                                <td className="mt-checkbox-center">
+                                  <span className="mt-checkbox-text">
+                                    <p
+                                      style={{ display: 'inline' }}
+                                      dangerouslySetInnerHTML={{
+                                        __html:
+                                          lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
+                                      }}
                                     />
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          ))}
+                                    {c.Is_Required && <span style={{ color: 'red' }}> *</span>}
+                                  </span>
+                                </td>
+
+                                <td className="mt-checkbox-right">
+                                  <td class="spacer-col"></td>
+                                  <UIP_Button
+                                    className="fb-button-checkbox"
+                                    content={langData[lang].details}
+                                    type="checkbox"
+                                    func={() => handleOpenPDF(c)}
+                                  />
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        ))}
 
                         <dialog id="pdfDialog" className="pdf-dialog">
                           <div className="pdf-dialog-content">
@@ -873,14 +987,12 @@ const ConsentForm = () => {
                               </button>
                             </div>
 
-                            {pdfUrl ? (
-                              <iframe
-                                src={`https://unitedpharma.com.vn/vi/dieu-khoan-su-dung-chinh-sach-ve-quyen-rieng-tu/`}
-                                title="PDF Preview"
-                              />
-                            ) : (
-                              <p>PDF not available</p>
-                            )}
+                            <div
+                              style={{ padding: '16px' }}
+                              dangerouslySetInnerHTML={{
+                                __html: consentDetailHtml
+                              }}
+                            />
                           </div>
                         </dialog>
 
@@ -1040,7 +1152,7 @@ const ConsentForm = () => {
                                         setOtpValues(['', '', '', ''])
                                         setSendError(null)
                                         handleSendOtp(submissionTokenOTP)
-                                        setResendTimer(120) // ⏳ bắt đầu đếm 3 phút
+                                        setResendTimer(10) // ⏳ bắt đầu đếm 3 phút
                                       }}>
                                       {langData[lang].otpResendLink}
                                     </a>

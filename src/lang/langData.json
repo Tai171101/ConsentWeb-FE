@@ -8,6 +8,8 @@
     "submit": "Submit",
     "requiredConsent": "Please agree to all required items or select “I confirm my full consent to all the above“",
     "formName": "Personal Data User Conmitment",
+    "WithdrawTitle": "Withdraw Consent",
+    "WithdrawSubmit": "Withdraw Now",
     "otpTitle": "OTP VERIFICATION",
     "otpDesc1": "Please check your inbox, we have sent a verification email to you.",
     "otpDesc2": "You can verify directly from the email or enter the code below.",
@@ -38,7 +40,6 @@
     "cancel": "Cancel",
     "clearForm": "Clear Form",
     "clearFormConfirm": "Clearing form will permanently erase any information you have entered. Are you sure you want to proceed?",
-    "yourFeedback": "Thank you for completing the self-assessment! Your results and a link to schedule a consultation will be sent to your email shortly.",
     "thankYouMessage": "Thank you for completing the self-assessment questionnaire. Your responses will help us better understand your situation and provide appropriate recommendations. We will contact you shortly with your personalized results and next steps.",
     "required": "Required",
     "fieldRequired": "This field is required",
@@ -59,29 +60,29 @@
     "verifyHuman": "Please verify that you are not a robot.",
     "select_placeholder": "Select your answer",
     "others": "Others",
-       "uploadTooMany": "You can upload up to {max} files only.",
+    "uploadTooMany": "You can upload up to {max} files only.",
     "uploadTooLarge": "Each file must be smaller than {maxSize}MB.",
     "footer": {
       "contactTitle": "Contact us:",
       "emailLabel": "Email:",
       "websiteLabel": "Website:",
       "email": "h",
-      "website": "FVH.com",
+      "website": "",
       "details": [
         {
-          "text": "FVH (Thailand) Co., Ltd.",
+          "text": "Ltd.",
           "isBold": true,
           "isItalic": false,
           "isUnder": false
         },
         {
-          "text": "540 Mercury Tower, Unit No.501, 5th Floor, Phloen Chit Road, Lumpini Pathum Wan, Bangkok 10330",
+          "text": "Address",
           "isBold": false,
           "isItalic": false,
           "isUnder": false
         },
         {
-          "text": "Tel: +66 2028 3915, +66 2028 3918",
+          "text": "Tel: ",
           "isBold": true,
           "isItalic": false,
           "isUnder": false
@@ -114,6 +115,8 @@
     "details": "Chi tiết",
     "submit": "Xác nhận",
     "requiredConsent": "Vui lòng chọn tất cả các mục bắt buộc hoặc chọn “Tôi đồng ý toàn bộ“.",
+    "WithdrawTitle": "Rút lại sự đồng ý",
+    "WithdrawSubmit": "Xác nhận rút lại",
     "otpTitle": "MÃ XÁC NHẬN",
     "otpDesc1": "Vui lòng kiểm tra hộp thư, chúng tôi đã gửi email xác minh cho bạn.",
     "otpDesc2": "Bạn có thể xác minh trực tiếp từ email hoặc nhập mã vào ô bên dưới.",
@@ -146,7 +149,6 @@
     "cancel": "Bỏ qua",
     "clearForm": "Xoá hết câu trả lời",
     "clearFormConfirm": "Xoá hết câu trả lời ?",
-    "yourFeedback": "Cảm ơn bạn đã hoàn thành bài tự đánh giá! Kết quả và liên kết đặt hẹn tư vấn sẽ được gửi đến email của bạn trong ít phút.",
     "required": "Bắt buộc nhập",
     "fieldRequired": "Bắt buộc nhập",
     "completeRequiredFields": "Vui lòng điền đầy đủ thông tin",

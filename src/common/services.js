@@ -2,7 +2,7 @@ import { fetchAuth } from './fetch'
 import { fetchAxios } from './fetch'
 import endpoints from './endpoints'
 import config from './config'
-import axios from 'axios';
+import axios from 'axios'
 
 // Auth
 export const loginService = async (userName, password) =>
@@ -237,7 +237,7 @@ export const submitResultsService = async (data, files = []) => {
   const formData = new FormData()
   formData.append('jsonData', JSON.stringify(data))
 
-  files.forEach(file => formData.append('files', file))
+  files.forEach((file) => formData.append('files', file))
 
   return fetchAuth({
     url: 'Sharepoints/results',
@@ -245,3 +245,26 @@ export const submitResultsService = async (data, files = []) => {
     data: formData
   })
 }
+
+export const getWithdrawFormService = async (guid, dept) =>
+  fetchAuth({
+    url: '/Sharepoints/get-withdraw',
+    method: 'get',
+    params: { guid: guid, departmentName: dept },
+    headers: {
+      Accept: 'application/json;odata=nometadata'
+    }
+  })
+
+export const submitVerifyWithdraw = async (submissionToken) =>
+  fetchAuth({
+    url: '/Sharepoints/verify-withdraw',
+    method: 'POST',
+    headers: {
+      Accept: 'application/json;odata=nometadata',
+      'Content-Type': 'application/json'
+    },
+    data: {
+      SubmissionToken: submissionToken
+    }
+  })
