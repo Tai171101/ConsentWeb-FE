@@ -64,7 +64,7 @@ const UIP_Attachment = ({ question, required, field, value, handleInputChange, l
           type="file"
           ref={fileInputRef}
           multiple
-          accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.pptx,.ppt,.zip,.xlsx,.csv"
+          accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.pptx,.ppt,.xlsx,.csv"
           onChange={handleFilesChange}
           style={{ marginBottom: 8 }}
         />

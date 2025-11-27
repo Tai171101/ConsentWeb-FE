@@ -250,13 +250,13 @@ export const getWithdrawFormService = async (guid, dept) =>
   fetchAuth({
     url: '/Sharepoints/get-withdraw',
     method: 'get',
-    params: { guid: guid, departmentName: dept },
+    params: { guidSubmission: guid, departmentName: dept },
     headers: {
       Accept: 'application/json;odata=nometadata'
     }
   })
 
-export const submitVerifyWithdraw = async (submissionToken) =>
+export const submitVerifyWithdraw = async (submissionToken, guid, dept) =>
   fetchAuth({
     url: '/Sharepoints/verify-withdraw',
     method: 'POST',
@@ -265,6 +265,8 @@ export const submitVerifyWithdraw = async (submissionToken) =>
       'Content-Type': 'application/json'
     },
     data: {
-      SubmissionToken: submissionToken
+      SubmissionToken: submissionToken,
+      guidSubmission: guid,
+      departmentName: dept
     }
   })

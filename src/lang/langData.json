@@ -6,6 +6,9 @@
     "nextPageOTP": "Confirm & Send OTP",
     "details": "Details",
     "submit": "Submit",
+    "titleWithdraw": "Consent Withdrawal Successful",
+    "messageWithdraw":
+      "Your request to withdraw personal data consent has been successfully recorded.",
     "requiredConsent": "Please agree to all required items or select “I confirm my full consent to all the above“",
     "formName": "Personal Data User Conmitment",
     "WithdrawTitle": "Withdraw Consent",
@@ -114,6 +117,9 @@
     "nextPageOTP": "Xác nhận và gửi OTP",
     "details": "Chi tiết",
     "submit": "Xác nhận",
+    "titleWithdraw": "Rút Lại Sự Đồng Ý Thành Công",
+    "messageWithdraw":
+      "Yêu cầu rút lại sự đồng ý xử lý dữ liệu cá nhân của bạn đã được ghi nhận và cập nhật thành công.",
     "requiredConsent": "Vui lòng chọn tất cả các mục bắt buộc hoặc chọn “Tôi đồng ý toàn bộ“.",
     "WithdrawTitle": "Rút lại sự đồng ý",
     "WithdrawSubmit": "Xác nhận rút lại",

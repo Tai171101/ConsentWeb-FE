@@ -1762,6 +1762,42 @@ body {
   border: none;
 }
 
+.withdraw-success-page {
+  text-align: center;
+  padding: 20px;
+}
+
+.withdraw-success-title {
+  color: #28a745;
+  margin-bottom: 10px;
+}
+
+.withdraw-success-message {
+  font-size: 16px;
+  margin-bottom: 25px;
+}
+
+.success-icon-wrapper {
+  margin-bottom: 25px;
+}
+
+.success-icon-circle {
+  width: 95px;
+  height: 95px;
+  border-radius: 50%;
+  background-color: #e8f7ee;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.success-button-group {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
 
 //================================
 

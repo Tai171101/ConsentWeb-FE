@@ -85,6 +85,7 @@ const ConsentForm = () => {
   // 🧩 Lấy GUID từ URL (?GUID=....)
   const queryParams = new URLSearchParams(location.search)
   const GUID = queryParams.get('guid')
+
   const dept = queryParams.get('dept')
   const verifyType = queryParams.get('verify')
 
@@ -124,8 +125,8 @@ const ConsentForm = () => {
     // const newOtp = generateOTP()
     // setOTP(newOtp)
 
-    const title = '[E-Consent] '
-    const content = `Xin chào`
+    const title = ''
+    const content = ''
 
     setSendError(null)
     setIsSendingOtp(true)
@@ -138,7 +139,7 @@ const ConsentForm = () => {
         setIsSendingOtp(false)
         setOtpSent(true)
         setCurrentPage(2)
-        setResendTimer(10)
+        setResendTimer(60)
         setTimeout(() => {
           otpRefs.current?.[0]?.focus()
         }, 100)
@@ -178,17 +179,21 @@ const ConsentForm = () => {
 
   /* --- Xác nhận OTP --- */
   const handleSubmitOtp = async () => {
-    const code = otpValues.join('')
-    const verify = otpValues.join('')
-    if (code.length !== 4) {
+    const code = verifyType == 'link' ? queryParams.get('otp') : otpValues.join('')
+
+    if (code.length !== 4 && verifyType != 'link') {
       ui.notiWarning(langData[lang].otpEnterAllDigits)
       return
     }
 
-    const verifyLabel = verifyType === 'link' ? 'Link' : 'OTP'
+    const verifyLabel = verifyType == 'link' ? 'Link' : 'OTP'
 
     try {
-      const response = await postVerifyOTPService(submissionTokenOTP, code, verifyLabel)
+      const response = await postVerifyOTPService(
+        verifyType == 'link' ? localStorage.getItem('submissionToken') : submissionTokenOTP,
+        code,
+        verifyLabel
+      )
 
       if (response.IsSuccessed) {
         setIsSendingOtp(false)
@@ -197,15 +202,11 @@ const ConsentForm = () => {
         setTimeout(() => {
           otpRefs.current?.[0]?.focus()
         }, 100)
+        ui.notiSuccess(langData[lang].otpVerified)
 
-        if (response.ResultObj.Status === 'Verified' || code === OTP?.toString()) {
-          ui.notiSuccess(langData[lang].otpVerified)
-
-          setCurrentPage((prev) => prev + 1)
-        } else {
-          ui.notiWarning(langData[lang].otpIncorrect)
-        }
+        setCurrentPage((prev) => prev + 1)
       } else {
+        ui.notiWarning(langData[lang].otpIncorrect)
         ui.notiWarning(response.Message || langData[lang].otpFailed)
         setIsSendingOtp(false)
       }
@@ -266,6 +267,7 @@ const ConsentForm = () => {
 
       if (result.IsSuccessed) {
         setSubmissionToken(result.ResultObj.SubmissionToken)
+
         setFormInfo(result.ResultObj.FormsResponse)
         setFieldInfos(result.ResultObj.FormFieldsResponse)
         setConsents(result.ResultObj.FormConsentsResponse)
@@ -370,6 +372,7 @@ const ConsentForm = () => {
       if (response?.IsSuccessed) {
         const newToken = response.ResultObj.SubmissionToken
         setSubmissionTokenOTP(newToken)
+        localStorage.setItem('submissionToken', newToken)
         handleSendOtp(newToken)
         ui.notiSuccess('Submit successfully')
       } else {
@@ -490,9 +493,7 @@ const ConsentForm = () => {
   const handleOpenPDF = (consent) => {
     if (!consent) return
     // setConsentDetailHtml(lang === 'vi' ? consent.ViewDetails_VI : consent.ViewDetails_EN)
-    setConsentDetailHtml(
-      '<div class="ExternalClassACBFCDF2A1784DBC98735DD6B245548E"><div style="font-family&#58;Calibri, Arial, Helvetica, sans-serif;font-size&#58;11pt;color&#58;rgb(50, 49, 48);background-color&#58;transparent;"><br></div><p><strong>Dữ Liệu Cá Nhân</strong></p><p><strong>1. Mục đích và phạm vi xử lý dữ liệu</strong><br><br>Tôi hiểu và đồng ý rằng Công ty TNHH United International Pharma (UIP) có thể thu thập, lưu trữ, xử lý và sử dụng Dữ liệu Cá nhân của tôi cho các mục đích hợp pháp của Công ty, bao gồm nhưng không giới hạn ở Mục Tuyển dụng.</p><p><strong>2. Cam kết của Công ty</strong><br><br>Công ty TNHH United International Pharma cam kết&#58;</p><ul><li><p>Bảo mật tuyệt đối Dữ liệu Cá nhân của tôi;</p></li><li><p>Chỉ sử dụng dữ liệu cho các mục đích đã được thông báo;</p></li><li><p>Không chia sẻ hoặc tiết lộ cho bên thứ ba nếu không có sự đồng ý của tôi, trừ trường hợp pháp luật yêu cầu.</p></li></ul><p><strong>3. Quyền của Chủ thể Dữ liệu</strong><br><br>Tôi có quyền&#58;</p><ul><li><p>Rút lại sự đồng ý hoặc yêu cầu hạn chế việc xử lý dữ liệu bằng văn bản hoặc điện tử theo hướng dẫn tại Chính Sách Bảo Vệ Dữ Liệu Cá Nhân của Công ty (tại <a rel="noopener">www.unitedpharma.com.vn<span></span></a>).</p></li></ul><p><strong>4. Hiệu lực cam kết</strong><br><br>Cam kết này có hiệu lực kể từ ngày ký và sẽ được duy trì cho đến khi tôi gửi văn bản yêu cầu chấm dứt hoặc theo quy định của pháp luật.</p></div>'
-    )
+    setConsentDetailHtml( consent )
     const dialog = document.getElementById('pdfDialog')
     if (dialog) dialog.showModal()
   }
@@ -603,8 +604,19 @@ const ConsentForm = () => {
   }
 
   useEffect(() => {
-    fetchData()
+    // ⭐ GỌI AUTO NẾU verifyType === 'link'
+    const savedToken = localStorage.getItem('submissionToken')
+    if (savedToken && verifyType == 'link') {
+      setSubmissionToken(savedToken)
+      setSubmissionTokenOTP(savedToken)
+      setCurrentPage(2)
+      handleSubmitOtp()
+    } else {
+      fetchData()
+    }
+
     handleResize()
+
     window.addEventListener('resize', handleResize)
 
     // Set dayjs locale based on lang
@@ -648,7 +660,7 @@ const ConsentForm = () => {
                   <a href="https://unitedpharma.com.vn/" target="_blank" rel="noopener noreferrer">
                     <img className="ff-logo-img" src="./UIP-logo.png" alt="United Pharma" />
                   </a>
-{/* 
+                  {/* `{submissionToken}`
                   {currentPage == 0 && (
                     <p>
                       <a href="http://localhost:5173/consentform?lang=vi&guid=8279c4c6876b&dept=HR_ADMIN">
@@ -659,45 +671,12 @@ const ConsentForm = () => {
                         SALES - 2 filed - 1 Attachment -- Test attachment + mail
                       </a>
                       <br />
-                      {`-> Field: ${fieldInfos.length}(reqir: ${
-                        fieldInfos.filter((f) => f.Is_Required).length
-                      }) ->Consent: ${Consents.length}
-                      })`}
-                      <br />
-                      {JSON.stringify(inputValuesPage1, null, 2)}
-                      {Array.isArray(inputValuesPage1?.CV) && inputValuesPage1.CV.length > 0 && (
-                        <div style={{ marginTop: 10 }}>
-                          <ul style={{ listStyle: 'none', padding: 0 }}>
-                            {inputValuesPage1.CV.map((file, idx) => (
-                              <li
-                                key={idx}
-                                style={{
-                                  display: 'flex'
-                                }}>
-                                <pre
-                                  style={{
-                                    margin: 0,
-                                    fontSize: 10
-                                  }}>
-                                  {JSON.stringify(
-                                    {
-                                      name: file?.name,
-                                      size: file?.size,
-                                      type: file?.type,
-
-                                      lastModified: file?.lastModified
-                                    },
-                                    null,
-                                    2
-                                  )}
-                                </pre>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
+                      <a href="http://localhost:5173/consentform?lang=vi&guid=8279c4c6876c&dept=SALES&withdraw=true&guidSubmission=">
+                        Withdraw
+                      </a>
                     </p>
-                  )}
+                  )} */}
+                  {/* 
                   {currentPage == 1 && (
                     <p>
                       {`${submissionToken}-> Field: ${fieldInfos.length} ->Consent: ${
@@ -707,22 +686,28 @@ const ConsentForm = () => {
                       {JSON.stringify(CheckboxValuesPage2, null, 2)}
                     </p>
                   )} */}
+                  {/* {currentPage == 2 && (
+                    <p>
+                      <a
+                        href={`http://localhost:5173/consentform?lang=vi&guid=8279c4c6876c&dept=SALES&verify=link&otp=${OTP}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 underline">
+                        Link verify email OTP
+                      </a>
 
-                  {currentPage == 2 && (
-                    <p>{`->page: ${currentPage} -> OTP: ${OTP}  -- ${JSON.stringify(
-                      { otpValues },
-                      null,
-                      2
-                    )}}`}</p>
-                  )}
-
+                      <br />
+                      {`-> page: ${currentPage} -> OTP: ${OTP}`}
+                      <br />
+                      {JSON.stringify({ otpValues }, null, 2)}
+                    </p>
+                  )} */}
                   {/* <UIP_Button
                     content={`Back`}
                     type="red"
                     func={handleChangePage(currentPage - 1)}
                     tabIndex={7}
                   /> */}
-
                   <Select
                     value={lang}
                     className="ff-select-lang"
@@ -958,7 +943,7 @@ const ConsentForm = () => {
                                       style={{ display: 'inline' }}
                                       dangerouslySetInnerHTML={{
                                         __html:
-                                          lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
+                                          lang === 'vi' ? c.Consent_Name_VI : c.Consent_Name_EN
                                       }}
                                     />
                                     {c.Is_Required && <span style={{ color: 'red' }}> *</span>}
@@ -971,7 +956,7 @@ const ConsentForm = () => {
                                     className="fb-button-checkbox"
                                     content={langData[lang].details}
                                     type="checkbox"
-                                    func={() => handleOpenPDF(c)}
+                                    func={() => handleOpenPDF(    lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN)}
                                   />
                                 </td>
                               </tr>
@@ -1152,7 +1137,7 @@ const ConsentForm = () => {
                                         setOtpValues(['', '', '', ''])
                                         setSendError(null)
                                         handleSendOtp(submissionTokenOTP)
-                                        setResendTimer(10) // ⏳ bắt đầu đếm 3 phút
+                                        setResendTimer(60) // ⏳ bắt đầu đếm 3 phút
                                       }}>
                                       {langData[lang].otpResendLink}
                                     </a>
