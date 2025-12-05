@@ -285,8 +285,10 @@ const WithdrawTermsPage = () => {
                             justifyContent: 'right',
                             display: 'flex',
                             marginTop: '20px',
-                            marginBottom: '0px'
+                            marginBottom: '0px',
+                              marginRight: '13px'
                           }}>
+                            <div className="withdraw-section">
                           <UIP_Button
                             className="ff-btn-main withdraw-btn"
                             content={langData[lang].WithdrawSubmit}
@@ -294,6 +296,7 @@ const WithdrawTermsPage = () => {
                             func={handleSubmitWithdraw}
                             tabIndex={1}
                           />
+                          </div>
                         </div>
                       </nav>
                     </div>

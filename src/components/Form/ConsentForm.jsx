@@ -493,7 +493,7 @@ const ConsentForm = () => {
   const handleOpenPDF = (consent) => {
     if (!consent) return
     // setConsentDetailHtml(lang === 'vi' ? consent.ViewDetails_VI : consent.ViewDetails_EN)
-    setConsentDetailHtml( consent )
+    setConsentDetailHtml(consent)
     const dialog = document.getElementById('pdfDialog')
     if (dialog) dialog.showModal()
   }
@@ -510,11 +510,12 @@ const ConsentForm = () => {
     if (!name) return false
 
     const trimmed = name.trim()
-
     const words = trimmed.split(/\s+/)
 
-    if (words.some((word) => word.length < 2)) return false
+    // Yêu cầu phải có ít nhất 2 từ
+    if (words.length < 2) return false
 
+    // Chỉ cho chữ cái + dấu + khoảng trắng
     const regex = /^[a-zA-ZÀ-ỹ\s]+$/
     if (!regex.test(trimmed)) return false
 
@@ -939,24 +940,31 @@ const ConsentForm = () => {
 
                                 <td className="mt-checkbox-center">
                                   <span className="mt-checkbox-text">
-                                    <p
+                                    <div
                                       style={{ display: 'inline' }}
                                       dangerouslySetInnerHTML={{
-                                        __html:
-                                          lang === 'vi' ? c.Consent_Name_VI : c.Consent_Name_EN
+                                        __html: (lang === 'vi'
+                                          ? c.Consent_Name_VI
+                                          : c.Consent_Name_EN
+                                        ).replace(/class="/g, 'className="')
                                       }}
                                     />
-                                    {c.Is_Required && <span style={{ color: 'red' }}> *</span>}
+
+                                    {/* {c.Is_Required && <span style={{ color: 'red' }}> *</span>} */}
                                   </span>
                                 </td>
 
                                 <td className="mt-checkbox-right">
-                                  <td class="spacer-col"></td>
+                                  <span className="spacer-col"></span>
                                   <UIP_Button
                                     className="fb-button-checkbox"
                                     content={langData[lang].details}
                                     type="checkbox"
-                                    func={() => handleOpenPDF(    lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN)}
+                                    func={() =>
+                                      handleOpenPDF(
+                                        lang === 'vi' ? c.Consent_Desc_VI : c.Consent_Desc_EN
+                                      )
+                                    }
                                   />
                                 </td>
                               </tr>

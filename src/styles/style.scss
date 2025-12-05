@@ -863,6 +863,7 @@ body {
   background-size: cover;
   background-attachment: fixed;
   z-index: 0;
+   min-height: 100%;
 }
 
 .ff-content-layer {
@@ -878,7 +879,8 @@ body {
 .ff-card {
   max-width: 1500px; // modify Tai - tăng chiều rộng tối đa
   width: 95%;
-  max-height: 100vh;
+  min-height: 92vh;
+  max-height: 96vh;
   margin: 50px auto;
   background: #fff;
   border-radius: 20px;
@@ -1443,7 +1445,7 @@ body {
 
   .spacer-col {
    display: inline;
-   padding-inline: 24px;
+   padding-inline: 19px;
   }
   .fb-button-checkbox {
     width: auto;
@@ -1451,6 +1453,34 @@ body {
   }
 }
 
+/* --- Nút Withdraw chỉ áp dụng trong withdraw-section --- */
+.withdraw-section button.fb-button-red {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px 24px !important;
+  font-size: 16px !important;
+
+  min-width: 180px !important; /* to và đẹp hơn */
+  width: auto !important;      /* Không bị co 20% */
+  max-width: 100% !important;
+
+  border-radius: 10px !important;
+  white-space: nowrap !important;
+
+  background-color: #1057da !important; /* đỏ đậm dễ nhìn */
+  color: white !important;
+  border: none !important;
+}
+@media (max-width: 600px) {
+  .withdraw-section button.fb-button-red {
+    width: 100% !important;     /* full width */
+    min-width: unset !important;
+    padding: 14px 0 !important;
+    font-size: 18px !important;
+  }
+}
 
 //================================
 .pdf-dialog {
