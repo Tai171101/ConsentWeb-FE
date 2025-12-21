@@ -9,6 +9,8 @@ import * as services from '../common/services'
 import lists from './lists'
 import ConsentForm from '../components/Form/ConsentForm'
 import Withdraw from '../components/Form/withdraw_terms_page'
+import NotFound from '../components/Form/NotFound'
+import ErrorPage from '../components/Form/ErrorPage'
 
 const AppRoutes = () => {
   const location = useLocation()
@@ -18,6 +20,9 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={isWithdraw ? <Withdraw /> : <ConsentForm />} />
+      <Route path="/error" element={<ErrorPage />} />
+      <Route path="/404" element={<NotFound />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

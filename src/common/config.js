@@ -2,9 +2,9 @@ const config = {
   BASE_URL: import.meta.env.VITE_BASE_URL,
   TIMEOUT: 50000,
   PAGE_SIZE: 500,
-  TENANT_URL: 'https://motulap.sharepoint.com',
+  TENANT_URL: 'https://www.sbt-software.com',
   MAP_CUSTOMER_VOICE_SITE:
-    'https://motulap.sharepoint.com/sites/MAP-CUSTOMERVOICE-APP/MT-CUSTOMERVOICE-APP',
+    'https://www.sbt-software.com/sites/MAP-CUSTOMERVOICE-APP/MT-CUSTOMERVOICE-APP',
   LAST_VERSION: '2023-07-08 12:47',
   IN_TEST: import.meta.env.VITE_IN_TEST
 }

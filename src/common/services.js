@@ -217,7 +217,16 @@ export const postRequestOTPService = async (submissionToken, email, title, conte
       }
     }
   })
-
+  
+export const getStatusOTPService  = async (submissionToken) =>
+  fetchAuth({
+    url: '/Sharepoints/check-status-form-submission',
+    method: 'get',
+    params: {   submissiontoken : submissionToken },
+    headers: {
+      Accept: 'application/json;odata=nometadata'
+    }
+  })
 export const postVerifyOTPService = async (submissionToken, code, verify) =>
   fetchAuth({
     url: '/Sharepoints/verify-otp',

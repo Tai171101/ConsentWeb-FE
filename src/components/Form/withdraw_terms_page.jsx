@@ -26,6 +26,8 @@ const WithdrawTermsPage = () => {
   const initialLang = urlLang || localLang || 'en'
   const [lang, setLang] = useState(initialLang)
   const ui = useUI()
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
 
   const [submissionToken, setSubmissionToken] = useState(null)
 
@@ -49,6 +51,7 @@ const WithdrawTermsPage = () => {
   const getWithdrawFormSharepoint = async () => {
     try {
       ui.setLoading(true)
+      setLoading(true)
 
       const result = await getWithdrawFormService(guidSubmission, dept)
 
@@ -67,6 +70,7 @@ const WithdrawTermsPage = () => {
         switch (status) {
           case 400:
             ui.notiWarning(`❌ Bad Request (400): ${message || 'Dữ liệu gửi lên không hợp lệ.'}`)
+            navigate('/error')
             break
           case 401:
             ui.notiWarning(`⚠️ Unauthorized (401): Phiên đăng nhập hết hạn hoặc không hợp lệ.`)
@@ -76,12 +80,14 @@ const WithdrawTermsPage = () => {
             break
           case 404:
             ui.notiWarning(`🔍 Not Found (404): Không tìm thấy biểu mẫu hoặc đường dẫn sai.`)
+            navigate('/404')
             break
           case 429:
             ui.notiWarning(`⏳ Quá nhiều yêu cầu (429): Vui lòng thử lại sau vài phút.`)
             break
           case 500:
             ui.notiWarning(`💥 Server Error (500): Lỗi máy chủ nội bộ.`)
+            navigate('/error')
             break
           default:
             ui.notiWarning(`❗ Lỗi ${status}: ${message || 'Không xác định.'}`)
@@ -96,12 +102,13 @@ const WithdrawTermsPage = () => {
       console.error('Error fetching form:', err)
     } finally {
       ui.setLoading(false)
+      setLoading(false)
     }
   }
 
   const handleSubmitWithdraw = async () => {
     ui.setLoading(true)
-
+    setLoading(true)
     try {
       const response = await submitVerifyWithdraw(submissionToken, guidSubmission, dept)
 
@@ -123,15 +130,18 @@ const WithdrawTermsPage = () => {
         switch (status) {
           case 400:
             ui.notiWarning(`❌ Bad Request (400): ${message || 'Invalid input data.'}`)
+            navigate('/error')
             break
           case 401:
             ui.notiWarning('⚠️ Unauthorized (401): Session expired or invalid token.')
             break
           case 403:
             ui.notiWarning('🚫 Forbidden (403): You do not have permission to perform this action.')
+            navigate('/error')
             break
           case 404:
             ui.notiWarning('🔍 Not Found (404): API endpoint not found.')
+            navigate('/404')
             break
           case 415:
             ui.notiWarning(
@@ -143,6 +153,7 @@ const WithdrawTermsPage = () => {
             break
           case 500:
             ui.notiWarning('💥 Server Error (500): Internal error occurred.')
+            navigate('/error')
             break
           default:
             ui.notiWarning(`❗ Error ${status}: ${message || 'Unknown error occurred.'}`)
@@ -155,6 +166,7 @@ const WithdrawTermsPage = () => {
       }
     } finally {
       ui.setLoading(false)
+      setLoading(false)
     }
   }
 
@@ -207,7 +219,7 @@ const WithdrawTermsPage = () => {
                   <a href="https://unitedpharma.com.vn/" target="_blank" rel="noopener noreferrer">
                     <img className="ff-logo-img" src="./UIP-logo.png" alt="United Pharma" />
                   </a>
-                      {/* `{submissionToken}`
+                  {/* `{submissionToken}`
    {currentPage == 0 && (
                   <p>
                 
@@ -219,11 +231,12 @@ const WithdrawTermsPage = () => {
                       SALES - 2 filed - 1 Attachment -- Test attachment + mail
                     </a>
                     <br />
-                    <a href="http://localhost:5173/consentform?lang=vi&guid=8279c4c6876c&dept=SALES&withdraw=true&guidSubmission=">
+                    <a href="http://localhost:5173/consentform?lang=vi&guid=8279c4c6876c&dept=SALES&withdraw=true&guidSubmission=04d3bcab-c25e-4328-8073-e3e6cdc762a4">
                       Withdraw
                     </a>
                   </p>
                 )} */}
+                  {currentPage == 0 &&
                   <Select
                     value={lang}
                     className="ff-select-lang"
@@ -256,9 +269,9 @@ const WithdrawTermsPage = () => {
                         )
                       }
                     ]}
-                  />
+                  />}
                 </div>
-             
+
                 <div className="personal-section">
                   <h2 className="personal-title">{langData[lang].WithdrawTitle}</h2>
                 </div>
@@ -286,16 +299,16 @@ const WithdrawTermsPage = () => {
                             display: 'flex',
                             marginTop: '20px',
                             marginBottom: '0px',
-                              marginRight: '13px'
+                            marginRight: '13px'
                           }}>
-                            <div className="withdraw-section">
-                          <UIP_Button
-                            className="ff-btn-main withdraw-btn"
-                            content={langData[lang].WithdrawSubmit}
-                            type="red"
-                            func={handleSubmitWithdraw}
-                            tabIndex={1}
-                          />
+                          <div className="withdraw-section">
+                            <UIP_Button
+                              className="ff-btn-main withdraw-btn"
+                              content={langData[lang].WithdrawSubmit}
+                              type="red"
+                              func={handleSubmitWithdraw}
+                              tabIndex={1}
+                            />
                           </div>
                         </div>
                       </nav>
