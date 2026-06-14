@@ -4,8 +4,8 @@ import langData from '../../lang/langData'
 
 const UIP_Attachment = ({ question, required, field, value, handleInputChange, lang }) => {
   const fileInputRef = useRef()
-  const MAX_FILES = 2
-  const MAX_SIZE_MB = 3
+  const MAX_FILES = 3
+  const MAX_SIZE_MB = 5
 
   const handleFilesChange = (e) => {
     const newFiles = Array.from(e.target.files || [])

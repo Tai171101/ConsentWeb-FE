@@ -204,7 +204,8 @@ const ConsentForm = () => {
 
   /* --- Xác nhận OTP --- */
   const handleSubmitOtp = async () => {
-    const code = verifyType == 'link' ? queryParams.get('otp') : otpValues.join('')
+    //const code = verifyType == 'link' ? queryParams.get('otp') : otpValues.join('')
+    const code = otpValues.join('')
     try {
       if (
         (currentPageRef.current == 2 && localStorage.getItem('submissionToken')) ||
@@ -434,7 +435,12 @@ const ConsentForm = () => {
       }
 
       // 🔹 5. Lấy file upload (nếu có)
-      const filesToUpload = inputValuesPage1?.CV || []
+      const attachmentFields = fieldInfos.filter((f) => f.Field_Type === 'Attachment')
+
+      const filesToUpload = attachmentFields.flatMap((f) => {
+        return inputValuesPage1?.[f.Field_Key] || []
+      })
+
       console.log('📎 Files to upload:', filesToUpload)
 
       // 🔹 6. Gọi API submit
@@ -552,26 +558,31 @@ const ConsentForm = () => {
     })
   }
 
-  const handleNext = () => {
-    if (currentPage === 1) {
-      const requiredQs = Consents.filter((c) => c.Is_Required || c.Is_Required == true)
+const handleNext = () => {
+  if (currentPage !== 1) return
 
-      const allRequiredChecked = requiredQs.every((q) => {
-        const key = q.Consent_Code
-        const value = CheckboxValuesPage2[key]
-        return value !== undefined && value !== null && value !== false
-      })
-
-      if (!CheckboxValuesPage2.confirmAll && !allRequiredChecked) {
-        ui.notiWarning(langData[lang].requiredConsent)
-        return
-      }
-
-      if (currentPage === 1) {
-        handleFinalSubmit()
-      }
-    }
+  if (!Consents || Consents.length === 0) {
+    ui.notiWarning('Consent is loading...')
+    return
   }
+
+  const requiredQs = Consents.filter(c => c.Is_Required === true)
+
+  const allRequiredChecked = requiredQs.every(q => {
+    return CheckboxValuesPage2[q.Consent_Code] === true
+  })
+
+  const confirmAllChecked = CheckboxValuesPage2.confirmAll === true
+
+  if (!confirmAllChecked) {
+    ui.notiWarning(langData?.[lang]?.requiredConsent || 'Please accept required consents')
+    return
+  }
+
+  // PASS VALIDATION
+  handleFinalSubmit()
+}
+
 
   const handleOpenPDF = (consent) => {
     if (!consent) return
@@ -612,7 +623,7 @@ const ConsentForm = () => {
     }
 
     // ✅ Validate chỉ khi required
-    const currentField = fieldInfos.filter((f) => (f.Status = 'Active'))
+    const currentField = fieldInfos.filter((f) => f.Status === 'Active')
 
     const isRequired = (fieldName) => {
       const q = currentField.find((x) => x.Field_Key === fieldName)
@@ -646,7 +657,7 @@ const ConsentForm = () => {
       return
     }
 
-    const FieldOnTargetPage = fieldInfos.filter((f) => (f.Status = 'Active'))
+    const FieldOnTargetPage = fieldInfos.filter((f) => f.Status === 'Active')
 
     const requiredField = FieldOnTargetPage.filter((f) => f.Is_Required || f.Is_Required == true)
     const requiredLength = requiredField.length
@@ -662,6 +673,11 @@ const ConsentForm = () => {
       if (page === 2) setShowNotePage3(true)
       if (page === 3) setShowNotePage4(true)
       ui.notiWarning(langData[lang].completeRequiredFields + '{' + requiredLength + '}')
+      return
+    }
+    if (!allAnswered) {
+      const msg = langData?.[lang]?.completeRequiredFields
+      ui.notiWarning(`${msg} (${requiredFields.length})`)
       return
     }
 
@@ -689,7 +705,9 @@ const ConsentForm = () => {
 
   const checkVerifyStatus = async () => {
     try {
-      const response = await getStatusOTPService(localStorage.getItem('submissionToken'))
+      const response = await getStatusOTPService(
+        verifyType == 'link' ? submissionTokenLink : localStorage.getItem('submissionToken')
+      )
       // ❌ Không có response
       if (!response) {
         ui.notiWarning('No response from server')
@@ -733,7 +751,11 @@ const ConsentForm = () => {
       }
     }
   }
-
+  const currentPageRef = useRef(currentPage)
+  useEffect(() => {
+    currentPageRef.current = currentPage
+  }, [currentPage])
+  /*
   useEffect(() => {
     // ⭐ GỌI AUTO NẾU verifyType === 'link'
 
@@ -756,15 +778,6 @@ const ConsentForm = () => {
     // Set dayjs locale based on lang
     dayjs.locale(lang === 'vi' ? 'vi' : 'en')
 
-    // Load recaptcha v3 script
-    // const loadRecaptcha = () => {
-    //   const script = document.createElement('script')
-    //   script.src = `https://www.google.com/recaptcha/api.js?render=6Lejz0ErAAAAAOvskHrGNcCEKNsBi-NtBskmc0A3`
-    //   script.async = true
-    //   document.body.appendChild(script)
-    // }
-    // loadRecaptcha()
-
     // Keep URL in sync with lang
     if (lang !== urlLang) {
       setSearchParams((prev) => {
@@ -780,15 +793,13 @@ const ConsentForm = () => {
     }
   }, [lang])
 
-  const currentPageRef = useRef(currentPage)
-
-  useEffect(() => {
-    currentPageRef.current = currentPage
-  }, [currentPage])
-
   useEffect(() => {
     const handleFocus = () => {
-      if (currentPageRef.current == 2 && localStorage.getItem('submissionToken') && verifyType != 'link' ) {
+      if (
+        currentPageRef.current == 2 &&
+        localStorage.getItem('submissionToken') &&
+        verifyType != 'link'
+      ) {
         checkVerifyStatus()
       }
     }
@@ -797,11 +808,99 @@ const ConsentForm = () => {
     return () => window.removeEventListener('focus', handleFocus)
   }, [])
 
+*/
+
+  useEffect(() => {
+    const handleFocus = () => {
+      if (
+        currentPageRef.current === 2 &&
+        localStorage.getItem('submissionToken') &&
+        verifyType !== 'link'
+      ) {
+        checkVerifyStatus()
+      }
+    }
+
+    window.addEventListener('focus', handleFocus)
+    return () => window.removeEventListener('focus', handleFocus)
+  }, [])
+
+  const waitForHuman = () =>
+    new Promise((resolve) => {
+      if (sessionStorage.getItem('human') === '1') {
+        resolve()
+        return
+      }
+
+      const markHuman = () => {
+        sessionStorage.setItem('human', '1')
+        cleanup()
+        resolve()
+      }
+
+      const cleanup = () => {
+        window.removeEventListener('pointerdown', markHuman)
+        window.removeEventListener('keydown', markHuman)
+        window.removeEventListener('focus', markHuman)
+      }
+
+      window.addEventListener('pointerdown', markHuman, { once: true })
+      window.addEventListener('keydown', markHuman, { once: true })
+      window.addEventListener('focus', markHuman, { once: true })
+    })
+
+  useEffect(() => {
+    // ⭐ KHÔNG verify ngay khi link được mở
+    if (verifyType === 'link') {
+      setCurrentPage(2)
+      checkVerifyStatus()
+    } else {
+      if (GUID && dept) {
+        fetchData()
+      } else {
+        ui.notiWarning('⚠️ Missing GUID or Department in URL parameters.')
+        navigate('/404')
+      }
+    }
+
+    handleResize()
+    window.addEventListener('resize', handleResize)
+
+    dayjs.locale(lang === 'vi' ? 'vi' : 'en')
+
+    if (lang !== urlLang) {
+      setSearchParams((prev) => {
+        const newParams = new URLSearchParams(prev)
+        newParams.set('lang', lang)
+        return newParams
+      })
+    }
+
+    localStorage.setItem('lang', lang)
+
+    return () => {
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [lang])
+
+  useEffect(() => {
+    currentPageRef.current = currentPage
+  }, [currentPage])
+
+  // 🔹 Lấy OTP từ URL nếu verifyType là 'link'
+  const otpFromQuery = queryParams.get('otp')
+
+  useEffect(() => {
+    if (verifyType !== 'link') return
+    if (!otpFromQuery || otpFromQuery.length !== 4) return
+
+    setOtpValues(otpFromQuery.split(''))
+  }, [verifyType, otpFromQuery])
+
   return (
     <>
       {/* Fixed background layer */}
       <div className="ff-bg-fixed" />
-
       <div className="ff-content-layer">
         {
           <div className="home-page-start">
@@ -865,7 +964,7 @@ const ConsentForm = () => {
                           ? `Tôi ${
                               inputValuesPage1?.FullName || '__________'
                             } là Chủ thể Dữ liệu Cá nhân:`
-                          : `I, ${
+                          : `I ${
                               inputValuesPage1?.FullName || '__________'
                             } being the Personal Data Subject:`}
                       </p>
@@ -1025,9 +1124,18 @@ const ConsentForm = () => {
                 {/* // Page 1 - Consent */}
                 {currentPage == 1 && (
                   <div>
-                    <div style={{ textAlign: 'left' }}>
-                      <p className="ff-title-main">{langData[lang].headerTitlePage1}</p>
+                     <div style={{ textAlign: 'left' }}>
+                      <p className="ff-title-main">
+                      
+                        {lang === 'vi'
+                          ? `Tôi (Chủ thể dữ liệu) xác nhận rằng, tôi đã đọc, hiểu rõ và tự nguyện đồng ý:`
+                          : `I (Personal Data Subject) hereby confirm that I have read, understood, and voluntarily agree to the following:`}
+                      </p>
                     </div>
+                    {/* <div style={{ textAlign: 'left' }}>
+                      <p className="ff-title-main">{langData[lang].headerTitlePage1}</p>
+                      
+                    </div> */}
                     <div className="home-page-content-start-screen-title">
                       <div className="container" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
                         {Consents.sort((a, b) => a.Consent_No - b.Consent_No).map((c) => (
